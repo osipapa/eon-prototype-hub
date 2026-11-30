@@ -25,7 +25,7 @@ export function applyEdit(html: string, oldString: string, newString: string, re
   if (oldString === newString) return { ok: false, error: "old_string and new_string are identical, so there is nothing to change." };
   const firstIndex = html.indexOf(oldString);
   if (firstIndex === -1) {
-    return { ok: false, error: "old_string not found. The prototype may have changed: re-read it, then retry with the current text." };
+    return { ok: false, error: `old_string not found. ${nearMiss(html, oldString) ?? "The prototype may have changed: re-read it, then retry with the current text."}` };
   }
   const count = html.split(oldString).length - 1;
   if (count > 1 && !replaceAll) {
@@ -35,6 +35,26 @@ export function applyEdit(html: string, oldString: string, newString: string, re
     ? html.split(oldString).join(newString)
     : html.slice(0, firstIndex) + newString + html.slice(firstIndex + oldString.length);
   return { ok: true, html: next, count: replaceAll ? count : 1, firstIndex };
+}
+
+// Where a missed old_string probably belongs: the lines holding its first
+// line. The usual miss is whitespace or a quote a few lines further down.
+const NEAR_MISS_MAX = 8;
+export function nearMiss(html: string, oldString: string): string | null {
+  const probe = oldString.split("\n").map((line) => line.trim()).find((line) => line.length >= 4);
+  if (!probe) return null;
+  const places: string[] = [];
+  let total = 0;
+  html.split("\n").forEach((line, index) => {
+    const at = line.indexOf(probe);
+    if (at === -1) return;
+    total += 1;
+    if (places.length < 3) places.push(line.length > 500 ? `${index + 1} (char ${at})` : String(index + 1));
+  });
+  // A first line found all over the file (a bare <div>) points nowhere.
+  if (!total || total > NEAR_MISS_MAX) return null;
+  const where = `line${total === 1 ? "" : "s"} ${places.join(", ")}${total > places.length ? ` and ${total - places.length} more` : ""}`;
+  return `Its first line is on ${where}, so the text after it differs (often whitespace, quotes, or a teammate's edit). Re-read those lines and retry with the exact text.`;
 }
 
 export const PAGE_CHAR_BUDGET = 40_000;

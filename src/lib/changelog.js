@@ -20,12 +20,26 @@ export const GROUP_ORDER = ["New", "Design", "Behavior", "Under the hood", "Fixe
 export const CHANGELOG = [
   {
     date: "2026-11-30",
-    title: "No more crash on a ticket with an empty bullet",
+    title: "A crash fix, Linear links that follow a moved ticket, and a faster Claude connector",
     groups: [
+      {
+        label: "Behavior",
+        items: [
+          "When Claude gets a prototype's slug wrong, the connector names the ones that exist, and an edit that misses says which lines to re-read. Fewer wasted round trips.",
+        ],
+      },
+      {
+        label: "Under the hood",
+        items: [
+          "Every call through the Claude connector skips a sign-in check that added about a third of a second, and Claude no longer re-downloads a prototype it has just read or saved.",
+          "Listing prototypes and revisions through the connector no longer recomputes every checksum each time.",
+        ],
+      },
       {
         label: "Fixes",
         items: [
           "Opening a prototype's Linear ticket no longer freezes and crashes the tab when the ticket's description has an empty heading or bullet.",
+          "A prototype keeps following its Linear issue when the ticket moves to another team, such as Design to Engineering. The status stays live, and the saved link updates itself to the ticket's new key.",
         ],
       },
     ],

@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import type { SupabaseClient, User } from "npm:@supabase/supabase-js@2";
+import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { createApp } from "./app.ts";
 import { buildServer } from "./server.ts";
 
@@ -7,7 +7,7 @@ const app = createApp({
   functionUrl: "https://example.supabase.co/functions/v1/hub-mcp",
   authServerUrl: "https://example.supabase.co/auth/v1",
   authenticate: () => Promise.resolve({}),
-  buildServer: () => buildServer({} as SupabaseClient, { id: "u1", email: "tester@example.com" } as User, {}),
+  buildServer: () => buildServer({} as SupabaseClient, { id: "u1", email: "tester@example.com" }, {}),
 });
 
 Deno.test("initialize names the hub and serves the Eon icon from public/", async () => {

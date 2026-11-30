@@ -1,19 +1,48 @@
 // Stores over supabase-js with the caller's token: every query is RLS-scoped.
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
-import { type MediaStore, type PrototypeStore, RevisionNotFound, SlugTaken, VersionConflict } from "./tools.ts";
+import { createHtmlCache, type HtmlCache } from "./cache.ts";
+import { sha256Hex } from "./lib.ts";
+import { type MediaStore, type ProtoMeta, type PrototypeStore, RevisionNotFound, SlugTaken, VersionConflict } from "./tools.ts";
 import type { KbRow, KbStore } from "./kbTools.ts";
 
-const PROTO_FIELDS = "id,slug,title,prototype_html,html_version,controls,defaults";
+// Each query crosses from the function's region to the database's, so the
+// stores ask for as little as they can: no HTML when a tool only needs the
+// version, and no HTML again when the worker already holds that checksum.
+const META_FIELDS = "id,slug,title,html_version,controls,defaults";
+const PROTO_FIELDS = `${META_FIELDS},prototype_html`;
 const LIBRARY_FOLDER = "library/";
 
+// Per worker, shared by its requests.
+const htmlCache = createHtmlCache();
+const teamIds = new Map<string, string>();
+
+// A stale team id can't write anywhere it shouldn't: RLS checks every insert.
 async function teamId(db: SupabaseClient, userId: string): Promise<string> {
+  const known = teamIds.get(userId);
+  if (known) return known;
   const { data, error } = await db.from("profiles").select("team_id").eq("id", userId).single();
   if (error) throw error;
+  teamIds.set(userId, data.team_id);
   return data.team_id;
 }
 
-export function supabaseStore(db: SupabaseClient, userId: string): PrototypeStore {
+export function supabaseStore(db: SupabaseClient, userId: string, cache: HtmlCache = htmlCache): PrototypeStore {
+  const slugOf = new Map<string, string>(); // project id to slug, for rows this request has read
+
+  async function meta(slug: string): Promise<ProtoMeta | null> {
+    const { data, error } = await db.from("projects").select(`${META_FIELDS},html_bytes,html_sha256`).eq("slug", slug).maybeSingle();
+    if (error) throw error;
+    if (!data) return null;
+    slugOf.set(data.id, data.slug);
+    return {
+      id: data.id, slug: data.slug, title: data.title, html_version: data.html_version, controls: data.controls, defaults: data.defaults,
+      size: data.html_bytes ?? 0, sha256: data.html_sha256 ?? null,
+    };
+  }
+
   return {
+    meta,
+
     async list() {
       const { data, error } = await db.from("projects")
         .select("slug,title,group_name,status,html_version,updated_at,html_bytes,html_sha256")
@@ -26,9 +55,26 @@ export function supabaseStore(db: SupabaseClient, userId: string): PrototypeStor
     },
 
     async get(slug) {
-      const { data, error } = await db.from("projects").select(PROTO_FIELDS).eq("slug", slug).maybeSingle();
+      // Already holding HTML for this slug: ask for the checksum (small) and
+      // skip the download when it still matches.
+      if (cache.seen(slug)) {
+        const row = await meta(slug);
+        if (!row) return null;
+        const html = row.sha256 == null ? null : cache.get(row.sha256);
+        if (html !== undefined) {
+          return {
+            id: row.id, slug: row.slug, title: row.title, prototype_html: html, html_version: row.html_version,
+            controls: row.controls, defaults: row.defaults, sha256: row.sha256,
+          };
+        }
+      }
+      const { data, error } = await db.from("projects").select(`${PROTO_FIELDS},html_sha256`).eq("slug", slug).maybeSingle();
       if (error) throw error;
-      return data;
+      if (!data) return null;
+      const { html_sha256: sha256, ...row } = data;
+      slugOf.set(row.id, row.slug);
+      if (row.prototype_html != null && sha256) cache.set(row.slug, sha256, row.prototype_html);
+      return { ...row, sha256: sha256 ?? null };
     },
 
     async swap(id, html, baseVersion) {
@@ -38,7 +84,11 @@ export function supabaseStore(db: SupabaseClient, userId: string): PrototypeStor
         .eq("html_version", baseVersion)
         .select("html_version");
       if (error) throw error;
-      return data?.length ? data[0].html_version : null;
+      if (!data?.length) return null;
+      // The next read or edit of this prototype starts from what was just saved.
+      const slug = slugOf.get(id);
+      if (slug) cache.set(slug, await sha256Hex(html), html);
+      return data[0].html_version;
     },
 
     async revisions(projectId) {
@@ -70,18 +120,21 @@ export function supabaseStore(db: SupabaseClient, userId: string): PrototypeStor
 
     // Same row the hub's new-prototype dialog inserts (src/routes/Hub.jsx).
     async create(input) {
-      const team = await teamId(db, userId);
-      const { count, error: countError } = await db.from("projects").select("id", { count: "exact", head: true });
+      const [team, { count, error: countError }] = await Promise.all([
+        teamId(db, userId),
+        db.from("projects").select("id", { count: "exact", head: true }),
+      ]);
       if (countError) throw countError;
+      // The HTML was just sent: don't ask for it back.
       const { data, error } = await db.from("projects")
         .insert({ ...input, team_id: team, controls: [], defaults: {}, sort_order: count ?? 0, created_by: userId })
-        .select(PROTO_FIELDS)
+        .select(META_FIELDS)
         .single();
       if (error) {
         if (error.code === "23505") throw new SlugTaken();
         throw error;
       }
-      return data;
+      return { ...data, prototype_html: input.prototype_html };
     },
 
     async setStates(id, controls, defaults) {

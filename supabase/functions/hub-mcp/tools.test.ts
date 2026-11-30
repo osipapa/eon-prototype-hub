@@ -14,6 +14,8 @@ function fakeStore(initial: Record<string, string | null>) {
   const byId = (id: string) => [...rows.values()].find((row) => row.id === id)!;
   const state = {
     swaps: 0,
+    // Full reads, HTML included: tools that only need the version shouldn't make any.
+    gets: 0,
     // Runs inside swap before the version check: simulates another writer.
     beforeSwap: null as null | ((row: ProtoRow) => void),
     revisionList: [] as RevisionSummary[],
@@ -25,7 +27,16 @@ function fakeStore(initial: Record<string, string | null>) {
       slug: row.slug, title: row.title, group_name: "G", status: "Exploration",
       html_version: row.html_version, size: (row.prototype_html ?? "").length, sha256: null, updated_at: "2026-09-25T00:00:00Z",
     }))),
-    get: (slug) => Promise.resolve(rows.has(slug) ? { ...rows.get(slug)! } : null),
+    get: (slug) => {
+      state.gets += 1;
+      return Promise.resolve(rows.has(slug) ? { ...rows.get(slug)! } : null);
+    },
+    meta: async (slug) => {
+      const row = rows.get(slug);
+      if (!row) return null;
+      const { prototype_html: html, ...rest } = row;
+      return { ...rest, size: new TextEncoder().encode(html ?? "").length, sha256: html == null ? null : await sha256Hex(html) };
+    },
     swap: (id, html, base) => {
       state.swaps += 1;
       const row = byId(id);
@@ -90,7 +101,7 @@ Deno.test("read_prototype: unknown slug and no uploaded HTML", async () => {
   const tools = createTools(store);
   const missing = await tools.read_prototype({ slug: "nope" });
   assert(missing.isError);
-  assertStringIncludes(missing.text, "list_prototypes");
+  assertStringIncludes(missing.text, "The slugs are: builtin.");
   const empty = await tools.read_prototype({ slug: "builtin" });
   assert(empty.isError);
   assertStringIncludes(empty.text, "base_version 0");
@@ -239,6 +250,45 @@ Deno.test("restore_revision maps conflicts and missing revisions", async () => {
   const ok = await tools.restore_revision({ slug: "home", version: 1, base_version: 3 });
   assertStringIncludes(ok.text, "Restored version 1 as version 4");
   assertStringIncludes(ok.text, await sha256Hex("<p>a</p>"));
+});
+
+Deno.test("a wrong slug names the close ones, so it doesn't cost a list_prototypes call", async () => {
+  const { store } = fakeStore({ "checkout-v2": "<p>a</p>", "checkout-mobile": "<p>b</p>", settings: "<p>c</p>" });
+  const tools = createTools(store);
+  const close = await tools.read_prototype({ slug: "checkout" });
+  assert(close.isError);
+  assertStringIncludes(close.text, "Did you mean: checkout-v2, checkout-mobile?");
+  const far = await tools.edit_prototype({ slug: "zzz", old_string: "a", new_string: "b" });
+  assert(far.isError);
+  assertStringIncludes(far.text, "The slugs are: checkout-v2, checkout-mobile, settings.");
+  const none = await createTools(fakeStore({}).store).get_states({ slug: "zzz" });
+  assertStringIncludes(none.text, "list_prototypes");
+});
+
+Deno.test("tools that only need the version never download the HTML", async () => {
+  const { store, state, rows } = fakeStore({ home: "<p>a</p>" });
+  const tools = createTools(store);
+  state.restoreImpl = () => Promise.resolve(2);
+  assert(!(await tools.write_prototype({ slug: "home", html: "<p>b</p>", base_version: 1 })).isError);
+  assert((await tools.write_prototype({ slug: "home", html: "<p>c</p>", base_version: 1 })).isError);
+  assert(!(await tools.list_revisions({ slug: "home" })).isError);
+  const restored = await tools.restore_revision({ slug: "home", version: 1, base_version: 2 });
+  assertStringIncludes(restored.text, `8 bytes · sha256 ${await sha256Hex(rows.get("home")!.prototype_html!)}`);
+  assertEquals(state.gets, 0);
+});
+
+Deno.test("read_prototype reports the database's checksum when the store has it", async () => {
+  const { store, rows } = fakeStore({ home: "<p>a</p>" });
+  rows.get("home")!.sha256 = "from-the-database";
+  const r = await createTools(store).read_prototype({ slug: "home" });
+  assertStringIncludes(r.text, "sha256 from-the-database");
+});
+
+Deno.test("edit_prototype says where a missed old_string probably belongs", async () => {
+  const { store } = fakeStore({ home: "<ul>\n  <li>One</li>\n  <li>Two</li>\n</ul>" });
+  const r = await createTools(store).edit_prototype({ slug: "home", old_string: "<li>One</li>\n<li>Two</li>", new_string: "<li>1</li>" });
+  assert(r.isError);
+  assertStringIncludes(r.text, "old_string not found. Its first line is on line 2");
 });
 
 Deno.test("guard turns unexpected errors into tool errors", async () => {

@@ -20,6 +20,13 @@ const DEFAULT_HUB_URL = "https://osipapa.github.io/eon-prototype-hub/";
 export type ProtoRow = {
   id: string; slug: string; title: string; prototype_html: string | null; html_version: number;
   controls?: unknown; defaults?: unknown;
+  // The database's checksum of prototype_html, when the store has it.
+  sha256?: string | null;
+};
+// A prototype without its HTML: enough for tools that only need the id and version.
+export type ProtoMeta = {
+  id: string; slug: string; title: string; html_version: number; controls?: unknown; defaults?: unknown;
+  size: number; sha256: string | null;
 };
 export type ProtoSummary = {
   slug: string; title: string; group_name: string; status: string; html_version: number;
@@ -43,6 +50,8 @@ export class SlugTaken extends Error {
 export interface PrototypeStore {
   list(): Promise<ProtoSummary[]>;
   get(slug: string): Promise<ProtoRow | null>;
+  // Like get, without downloading the HTML. sha256 is null when there is none.
+  meta(slug: string): Promise<ProtoMeta | null>;
   // Saves only if html_version still equals baseVersion. New version, or null on conflict.
   swap(id: string, html: string, baseVersion: number): Promise<number | null>;
   revisions(projectId: string): Promise<RevisionSummary[]>;
@@ -74,9 +83,19 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const isObject = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === "object" && !Array.isArray(value);
 // Size and checksum of saved HTML: compare with `shasum -a 256 file.html`.
-const stamp = async (html: string) => `${bytes(html).toLocaleString("en-US")} bytes · sha256 ${await sha256Hex(html)}`;
+const stampOf = (size: number, sha256: string) => `${size.toLocaleString("en-US")} bytes · sha256 ${sha256}`;
+const stamp = async (html: string, sha256?: string | null) => stampOf(bytes(html), sha256 || await sha256Hex(html));
 
-const notFound = (slug: string) => fail(`No prototype with slug "${slug}". Call list_prototypes for the slugs.`);
+// Names the slugs that exist, so a wrong slug doesn't cost another call.
+async function notFound(store: PrototypeStore, slug: string): Promise<ToolResult> {
+  const slugs = await store.list().then((rows) => rows.map((row) => row.slug)).catch(() => [] as string[]);
+  if (!slugs.length) return fail(`No prototype with slug "${slug}". Call list_prototypes for the slugs.`);
+  const wanted = slug.toLowerCase();
+  const close = slugs.filter((known) => known.includes(wanted) || wanted.includes(known));
+  const shown = (close.length ? close : slugs).slice(0, 40);
+  const more = !close.length && slugs.length > shown.length ? `, and ${slugs.length - shown.length} more (list_prototypes shows all)` : "";
+  return fail(`No prototype with slug "${slug}". ${close.length ? "Did you mean" : "The slugs are"}: ${shown.join(", ")}${more}${close.length ? "?" : "."}`);
+}
 const noHtml = (slug: string) =>
   fail(`"${slug}" has no uploaded HTML yet (it shows a built-in demo or a placeholder). To give it HTML, call write_prototype with base_version 0.`);
 const tooBig = () => fail("That HTML is over the 2 MB limit. Keep prototypes self-contained but lean: move large images to the Media library with extract_media or upload_media.");
@@ -105,7 +124,7 @@ type Saved<T> = { version: number; html: string; before: string; change: { ok: t
 async function saveChange<T>(store: PrototypeStore, slug: string, change: (html: string) => Change<T>): Promise<Saved<T>> {
   for (let attempt = 0; attempt < EDIT_ATTEMPTS; attempt++) {
     const row = await store.get(slug);
-    if (!row) return { failed: notFound(slug) };
+    if (!row) return { failed: await notFound(store, slug) };
     if (row.prototype_html == null) return { failed: noHtml(slug) };
     const next = change(row.prototype_html);
     if (!next.ok) return { failed: fail(next.error) };
@@ -194,19 +213,19 @@ export function createTools(store: PrototypeStore, deps: ToolDeps = {}) {
       { slug, start_line, end_line, start_char }: { slug: string; start_line?: number; end_line?: number; start_char?: number },
     ): Promise<ToolResult> {
       const row = await store.get(slug);
-      if (!row) return notFound(slug);
+      if (!row) return notFound(store, slug);
       if (row.prototype_html == null) return noHtml(slug);
       const page = pageLines(row.prototype_html, start_line ?? 1, end_line, undefined, start_char ?? 0);
       const from = page.startChar ? ` (line ${page.startLine} from char ${page.startChar})` : "";
       const next = page.nextStartChar ? `start_line=${page.nextStartLine}, start_char=${page.nextStartChar}` : `start_line=${page.nextStartLine}`;
       const more = page.nextStartLine ? ` · more: call read_prototype with ${next}` : "";
-      const head = `slug: ${slug} · version: ${row.html_version} · ${await stamp(row.prototype_html)}`;
+      const head = `slug: ${slug} · version: ${row.html_version} · ${await stamp(row.prototype_html, row.sha256)}`;
       return ok(`${head}\nlines ${page.startLine}-${page.endLine} of ${page.totalLines}${from}${more}\n\n${page.text}`);
     },
 
     async search_prototype({ slug, pattern, regex }: { slug: string; pattern: string; regex?: boolean }): Promise<ToolResult> {
       const row = await store.get(slug);
-      if (!row) return notFound(slug);
+      if (!row) return notFound(store, slug);
       if (row.prototype_html == null) return noHtml(slug);
       const found = searchLines(row.prototype_html, pattern, regex ?? false);
       if ("error" in found) return fail(found.error);
@@ -235,29 +254,29 @@ export function createTools(store: PrototypeStore, deps: ToolDeps = {}) {
 
     async write_prototype({ slug, html, base_version }: { slug: string; html: string; base_version: number }): Promise<ToolResult> {
       if (bytes(html) > MAX_HTML_BYTES) return tooBig();
-      const row = await store.get(slug);
-      if (!row) return notFound(slug);
+      const row = await store.meta(slug);
+      if (!row) return notFound(store, slug);
       const version = await store.swap(row.id, html, base_version);
       if (version === null) {
-        const current = (await store.get(slug))?.html_version ?? row.html_version;
+        const current = (await store.meta(slug))?.html_version ?? row.html_version;
         return fail(`version_conflict: someone saved since version ${base_version}. Current version is ${current}. Re-read, re-apply your change, and pass base_version=${current}.`);
       }
       return ok(`Saved version ${version} · ${await stamp(html)}`);
     },
 
     async list_revisions({ slug }: { slug: string }): Promise<ToolResult> {
-      const row = await store.get(slug);
-      if (!row) return notFound(slug);
+      const row = await store.meta(slug);
+      if (!row) return notFound(store, slug);
       return ok({ current_version: row.html_version, revisions: await store.revisions(row.id) });
     },
 
     async restore_revision({ slug, version, base_version }: { slug: string; version: number; base_version: number }): Promise<ToolResult> {
-      const row = await store.get(slug);
-      if (!row) return notFound(slug);
+      const row = await store.meta(slug);
+      if (!row) return notFound(store, slug);
       try {
         const next = await store.restore(row.id, version, base_version);
-        const html = (await store.get(slug))?.prototype_html;
-        return ok(`Restored version ${version} as version ${next}${html == null ? "." : ` · ${await stamp(html)}`}`);
+        const now = await store.meta(slug);
+        return ok(`Restored version ${version} as version ${next}${now?.sha256 ? ` · ${stampOf(now.size, now.sha256)}` : "."}`);
       } catch (error) {
         if (error instanceof VersionConflict) {
           return fail(`version_conflict: current version is ${error.current}. Check list_revisions, then pass base_version=${error.current} to restore anyway.`);
@@ -294,7 +313,7 @@ export function createTools(store: PrototypeStore, deps: ToolDeps = {}) {
 
     async get_states({ slug }: { slug: string }): Promise<ToolResult> {
       const row = await store.get(slug);
-      if (!row) return notFound(slug);
+      if (!row) return notFound(store, slug);
       return ok(statesReport(row));
     },
 
@@ -302,7 +321,7 @@ export function createTools(store: PrototypeStore, deps: ToolDeps = {}) {
       { slug, controls, defaults, use_file }: { slug: string; controls?: Control[]; defaults?: Record<string, string>; use_file?: boolean },
     ): Promise<ToolResult> {
       const row = await store.get(slug);
-      if (!row) return notFound(slug);
+      if (!row) return notFound(store, slug);
       if (use_file) {
         if (controls || defaults) return fail("use_file clears the states saved in the hub so the file's eon-config applies: don't pass controls or defaults with it.");
         await store.setStates(row.id, [], {});
@@ -335,7 +354,7 @@ export function createTools(store: PrototypeStore, deps: ToolDeps = {}) {
       { slug, theme, viewport }: { slug: string; theme?: "light" | "dark"; viewport?: string },
     ): Promise<ToolResult> {
       const row = await store.get(slug);
-      if (!row) return notFound(slug);
+      if (!row) return notFound(store, slug);
       const config = readConfig(row.prototype_html ?? "");
       const effective = effectiveStates(row.controls, row.defaults, config);
       const frame = viewport ?? (VIEWPORT_KEYS.includes(config.viewport as string) ? config.viewport as string : "laptop");
@@ -364,14 +383,16 @@ export function createTools(store: PrototypeStore, deps: ToolDeps = {}) {
 
     async check_prototype({ slug, html }: { slug?: string; html?: string }): Promise<ToolResult> {
       if (!slug && html == null) return fail("Pass slug to check the saved HTML, or html to check a draft.");
-      const row = slug ? await store.get(slug) : null;
-      if (slug && !row) return notFound(slug);
+      const [row, assets] = await Promise.all([
+        slug ? store.get(slug) : null,
+        media ? media.assets() : {} as Record<string, string>,
+      ]);
+      if (slug && !row) return notFound(store, slug);
       const source = html ?? row?.prototype_html;
       if (source == null) return noHtml(slug!);
-      const assets = media ? await media.assets() : {};
       const findings = checkPrototype(source, { savedControls: row?.controls, savedDefaults: row?.defaults, assets });
       const what = html != null ? `draft${slug ? ` for ${slug}` : ""}` : `${slug} · version ${row!.html_version}`;
-      return ok(`Checked ${what} · ${await stamp(source)}\n\n${formatFindings(findings)}`);
+      return ok(`Checked ${what} · ${await stamp(source, html == null ? row?.sha256 : null)}\n\n${formatFindings(findings)}`);
     },
 
     async upload_media(
@@ -418,7 +439,7 @@ export function createTools(store: PrototypeStore, deps: ToolDeps = {}) {
       const keyProblem = badKey(key);
       if (keyProblem) return keyProblem;
       const row = await store.get(slug);
-      if (!row) return notFound(slug);
+      if (!row) return notFound(store, slug);
       if (row.prototype_html == null) return noHtml(slug);
       const found = inlineMedia(row.prototype_html).filter((item) => extensionFor(item.type));
       if (!found.length) return fail(`"${slug}" has no inline base64 images or videos to move.`);

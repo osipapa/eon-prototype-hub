@@ -1,8 +1,29 @@
 // Reads a Linear issue server-side so the Linear API token never reaches the
 // client. Callers must be signed-in team members. The key lives in Supabase
-// Vault (or a LINEAR_API_KEY env secret). Looks up by human identifier (e.g.
-// "DES-418") via team key + issue number.
-import { createClient } from "npm:@supabase/supabase-js@2";
+// Vault (or a LINEAR_API_KEY env secret).
+//
+// Looks the issue up by its key (e.g. "DES-418"). When an issue moves to
+// another team its key changes (DES-418 becomes ENG-1052), but Linear keeps
+// resolving the old one, so the hub keeps following the issue. Prototypes
+// that still store the old key are then repointed at the new key and URL.
+import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
+
+type Linked = { id: string; issue_url: string | null; issue_id: string | null };
+
+// Same rule as the hub: the issue URL wins, then the stored key.
+const storedKey = (project: Linked) =>
+  (project.issue_url?.match(/\/issue\/([A-Za-z][A-Za-z0-9]*-\d+)/i)?.[1] || project.issue_id || "").toUpperCase();
+
+// Runs as the caller, so RLS keeps it to their team's prototypes. `from` is a
+// validated TEAM-123 key, safe inside the filter. Best effort.
+async function repoint(db: SupabaseClient, from: string, issue: { identifier: string; url: string }): Promise<number> {
+  const { data } = await db.from("projects").select("id,issue_url,issue_id")
+    .or(`issue_id.ilike.${from},issue_url.ilike.*/issue/${from}*`);
+  const ids = ((data ?? []) as Linked[]).filter((project) => storedKey(project) === from).map((project) => project.id);
+  if (!ids.length) return 0;
+  const { error } = await db.from("projects").update({ issue_url: issue.url, issue_id: issue.identifier }).in("id", ids);
+  return error ? 0 : ids.length;
+}
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -26,8 +47,7 @@ Deno.serve(async (req: Request) => {
     if (!id || typeof id !== "string") return json({ error: "identifier required" }, 400);
     const m = id.match(/^([A-Za-z][A-Za-z0-9]*)-(\d+)$/);
     if (!m) return json({ error: "identifier must look like TEAM-123" }, 400);
-    const teamKey = m[1].toUpperCase();
-    const number = Number(m[2]);
+    const requested = id.toUpperCase();
 
     const caller = createClient(
       Deno.env.get("SUPABASE_URL")!,
@@ -57,26 +77,30 @@ Deno.serve(async (req: Request) => {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: token },
       body: JSON.stringify({
-        query: `query Issue($team: String!, $number: Float!) {
-          issues(filter: { team: { key: { eq: $team } }, number: { eq: $number } }, first: 1) {
-            nodes {
-              identifier title description url updatedAt priorityLabel
-              team { key name }
-              state { name color type }
-              assignee { name displayName avatarUrl }
-              labels { nodes { name color } }
-            }
+        // issue(id:) takes a key, including one the issue had before it moved
+        // teams. A team + number filter only finds the current key.
+        query: `query Issue($id: String!) {
+          issue(id: $id) {
+            identifier title description url updatedAt priorityLabel
+            team { key name }
+            state { name color type }
+            assignee { name displayName avatarUrl }
+            labels { nodes { name color } }
           }
         }`,
-        variables: { team: teamKey, number },
+        variables: { id: requested },
       }),
     });
     const payload = await res.json();
-    const issue = payload?.data?.issues?.nodes?.[0];
+    const issue = payload?.data?.issue;
     if (!issue) return json({ error: payload?.errors?.[0]?.message ?? "issue not found" }, 404);
     // Flatten labels for the client.
     issue.labels = (issue.labels?.nodes ?? []).map((l: { name: string; color: string }) => ({ name: l.name, color: l.color }));
-    return json({ issue });
+
+    const moved = typeof issue.identifier === "string" && issue.identifier.toUpperCase() !== requested;
+    if (!moved) return json({ issue });
+    const repointed = await repoint(caller, requested, issue).catch(() => 0);
+    return json({ issue, moved_from: requested, repointed });
   } catch (e) {
     return json({ error: String((e as Error)?.message ?? e) }, 500);
   }

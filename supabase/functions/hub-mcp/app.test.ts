@@ -3,10 +3,12 @@ import { McpServer } from "npm:@modelcontextprotocol/sdk@1.25.3/server/mcp.js";
 import { createApp } from "./app.ts";
 
 const FUNCTION_URL = "https://example.supabase.co/functions/v1/hub-mcp";
+const logged: Record<string, unknown>[] = [];
 const app = createApp({
+  log: (entry) => logged.push(entry),
   functionUrl: FUNCTION_URL,
   authServerUrl: "https://example.supabase.co/auth/v1",
-  authenticate: (token) => Promise.resolve(token === "good" ? { who: "tester" } : null),
+  authenticate: (token) => Promise.resolve(token === "good" ? { who: "tester", auth: "keys" } : null),
   buildServer: () => {
     const server = new McpServer({ name: "test", version: "1.0.0" });
     server.registerTool("ping", { description: "ping", inputSchema: {} }, () =>
@@ -61,4 +63,41 @@ Deno.test("POST tools/list with a valid token lists the tools", async () => {
   assertEquals(res.status, 200);
   const json = await res.json();
   assert(json.result.tools.some((tool: { name: string }) => tool.name === "ping"));
+});
+
+Deno.test("each request logs its method, tool, status, and timings, never its arguments", async () => {
+  logged.length = 0;
+  const res = await call("POST", { authorization: "Bearer good", "mcp-protocol-version": "2025-06-18" },
+    { jsonrpc: "2.0", id: 7, method: "tools/call", params: { name: "ping", arguments: { secret: "do-not-log" } } });
+  assertEquals((await res.json()).result.content[0].text, "pong");
+  assertEquals(logged.length, 1);
+  const { auth_ms, ms, ...entry } = logged[0];
+  assertEquals(entry, { rpc: "tools/call", tool: "ping", status: 200, protocol: "2025-06-18", auth: "keys" });
+  assert(typeof auth_ms === "number" && typeof ms === "number");
+  assert(!JSON.stringify(logged).includes("do-not-log"));
+});
+
+Deno.test("a rejected request logs why, and invalid JSON still gets the SDK's parse error", async () => {
+  logged.length = 0;
+  const unsupported = await call("POST", { authorization: "Bearer good", "mcp-protocol-version": "1999-01-01" },
+    { jsonrpc: "2.0", id: 1, method: "tools/list" });
+  await unsupported.body?.cancel();
+  assertEquals(unsupported.status, 400);
+  assertStringIncludes(String(logged[0].error), "Unsupported protocol version: 1999-01-01");
+  const request = logged[0].request as { headers: string[]; session: boolean; keys: string[]; params: string[] };
+  assert(request.headers.includes("mcp-protocol-version") && !request.headers.includes("authorization"));
+  assertEquals([request.session, request.keys, request.params], [false, ["jsonrpc", "id", "method"], []]);
+
+  const broken = await app.fetch(new Request("http://localhost/hub-mcp", {
+    method: "POST",
+    headers: { authorization: "Bearer good", "content-type": "application/json", accept: "application/json, text/event-stream" },
+    body: "{nope",
+  }));
+  assertEquals(broken.status, 400);
+  assertStringIncludes((await broken.json()).error.message, "Invalid JSON");
+  assertEquals(logged[1].rpc, "invalid-json");
+
+  const denied = await call("POST", { authorization: "Bearer nope" }, { jsonrpc: "2.0", id: 1, method: "tools/list" });
+  await denied.body?.cancel();
+  assertEquals(logged[2].status, 401);
 });

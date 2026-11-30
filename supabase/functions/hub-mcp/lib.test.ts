@@ -1,6 +1,6 @@
 import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert@1";
 import {
-  applyEdit, applyEdits, clipAround, contextAround, decodeJwtPayload, PAGE_CHAR_BUDGET, pageLines, searchLines, sha256Hex,
+  applyEdit, applyEdits, clipAround, contextAround, decodeJwtPayload, nearMiss, PAGE_CHAR_BUDGET, pageLines, searchLines, sha256Hex,
 } from "./lib.ts";
 
 const b64url = (value: unknown) =>
@@ -143,4 +143,22 @@ Deno.test("sha256Hex matches the standard test vector", async () => {
   // UTF-8 bytes, like shasum on a saved file: "é" is c3 a9.
   const utf8 = new Uint8Array(await crypto.subtle.digest("SHA-256", new Uint8Array([0xc3, 0xa9])));
   assertEquals(await sha256Hex("é"), Array.from(utf8, (b) => b.toString(16).padStart(2, "0")).join(""));
+});
+
+Deno.test("nearMiss points at the lines holding old_string's first line", () => {
+  const html = "<ul>\n  <li>One</li>\n  <li>Two</li>\n</ul>\n<li>One</li>";
+  assertStringIncludes(nearMiss(html, "<li>One</li>\n<li>Two</li>") ?? "", "on lines 2, 5,");
+  assertStringIncludes(nearMiss(html, "\n   <li>Two</li>\n<b>x</b>") ?? "", "on line 3,");
+  assertEquals(nearMiss(html, "<li>Three</li>"), null);
+  assertEquals(nearMiss(html, "x"), null);
+  const many = Array.from({ length: 5 }, () => "<p>same</p>").join("\n");
+  assertStringIncludes(nearMiss(many, "<p>same</p>\n<p>other</p>") ?? "", "lines 1, 2, 3 and 2 more");
+  assertEquals(nearMiss(Array.from({ length: 9 }, () => "<div>").join("\n"), "<div>\n<p>x</p>"), null);
+  assertStringIncludes(nearMiss(`${"a".repeat(600)}<b>hit</b>`, "<b>hit</b>\nmore") ?? "", "line 1 (char 600)");
+});
+
+Deno.test("applyEdit keeps the plain not-found message when nothing is close", () => {
+  const r = applyEdit("<p>a</p>", "<h1>zzz</h1>", "x");
+  assert(!r.ok);
+  if (!r.ok) assertStringIncludes(r.error, "re-read it");
 });

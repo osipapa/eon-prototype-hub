@@ -73,26 +73,38 @@ Deno.serve(async (req: Request) => {
     const identifier = linearIdentifier(project);
     const url = prototypeUrl(slug);
 
+    // Resolve the issue first. Linear still answers to a key the issue had
+    // before it moved teams (DES-418, now ENG-1052), so links are matched by
+    // the issue's id, which never changes, not by its key.
+    let issue: { id: string; identifier: string } | null = null;
+    if (project && identifier) {
+      try {
+        issue = (await linear(`query($id: String!) { issue(id: $id) { id identifier } }`, { id: identifier })).issue ?? null;
+      } catch (e) {
+        // A missing issue means there is nothing to attach to. Anything else
+        // (Linear down, a bad token) stops here, before any link is removed.
+        if (!/not found/i.test(String((e as Error)?.message ?? e))) throw e;
+      }
+    }
+
     // Drop this prototype's links from issues it no longer belongs to, and any
     // left behind under an old slug.
     const stale = [url, ...(previousSlug && previousSlug !== slug ? [prototypeUrl(previousSlug)] : [])];
     let removed = 0;
     for (const link of stale) {
       const found = await linear(
-        `query($url: String!) { attachmentsForURL(url: $url) { nodes { id url metadata issue { identifier } } } }`,
+        `query($url: String!) { attachmentsForURL(url: $url) { nodes { id url metadata issue { id identifier } } } }`,
         { url: link },
       );
       for (const node of found.attachmentsForURL.nodes) {
         if (node.metadata?.source !== SOURCE) continue;
-        if (node.url === url && identifier && node.issue?.identifier === identifier) continue;
+        if (node.url === url && issue && node.issue?.id === issue.id) continue;
         await linear(`mutation($id: String!) { attachmentDelete(id: $id) { success } }`, { id: node.id });
         removed++;
       }
     }
 
     if (!project || !identifier) return json({ removed, attached: null });
-
-    const issue = (await linear(`query($id: String!) { issue(id: $id) { id identifier } }`, { id: identifier })).issue;
     if (!issue) return json({ removed, attached: null, error: `${identifier} not found` });
 
     // Creating with the same issue and URL updates the existing link.

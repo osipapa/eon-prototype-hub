@@ -73,9 +73,9 @@ export function createKbTools(store: KbStore, { hubUrl }: { hubUrl: string }) {
     async kb_search({ query, type }: { query: string; type?: string }): Promise<ToolResult> {
       const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
       if (!terms.length) return fail("query is empty.");
-      const rows = await store.list();
+      const [rows, hits] = await Promise.all([store.list(), store.search(query)]);
       const bySlug = new Map(rows.map((row) => [row.slug, row]));
-      let ranked = (await store.search(query)).map((slug) => bySlug.get(slug)).filter((row): row is KbRow => Boolean(row));
+      let ranked = hits.map((slug) => bySlug.get(slug)).filter((row): row is KbRow => Boolean(row));
       // Token names like --spacing-16 split oddly in full-text search; fall back to plain text.
       if (!ranked.length) {
         ranked = rows
@@ -125,11 +125,10 @@ export function createKbTools(store: KbStore, { hubUrl }: { hubUrl: string }) {
       if (args.refs !== undefined) patch.refs = args.refs.map((ref) => ref.replace(/^kb:/, ""));
       if (bytes(patch.body_md ?? "") > MAX_BODY_BYTES) return fail("That page is over 256 KB. Split it into several pages.");
 
-      const existing = await store.get(args.slug);
+      const [existing, rows] = await Promise.all([store.get(args.slug), store.list()]);
       const merged = { ...(existing ?? { slug: args.slug, type: "concept", title: "", summary: "", group_path: "", status: "published", body_md: "", refs: [] }), ...patch };
       const problems = entryProblems(merged);
       if (problems.length) return fail(problems.join(" "));
-      const rows = await store.list();
       const warnings = validateRefs([...rows.filter((row) => row.slug !== args.slug), merged])
         .filter((problem: { from: string }) => problem.from === args.slug)
         .map((problem: { ref: string; problem: string }) => `${problem.ref} (${problem.problem})`);

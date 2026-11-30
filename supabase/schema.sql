@@ -739,12 +739,23 @@ returns int language sql stable set search_path = public as $$
   select coalesce(octet_length(p.prototype_html), 0)
 $$;
 
+-- SHA-256 of HTML as hex, the same value as `shasum -a 256` on a local copy.
+-- convert_to() is only STABLE; in this UTF8 database the result for a given
+-- text never changes, which is what the generated column below needs.
+create or replace function public.text_sha256(t text)
+returns text language sql immutable strict parallel safe set search_path = '' as $$
+  select encode(sha256(convert_to(t, 'UTF8')), 'hex')
+$$;
+revoke execute on function public.text_sha256(text) from public, anon;
+grant execute on function public.text_sha256(text) to authenticated, service_role;
+
 create table if not exists public.prototype_revisions (
   id uuid primary key default gen_random_uuid(),
   team_id uuid not null references public.teams(id) on delete cascade,
   project_id uuid not null references public.projects(id) on delete cascade,
   version int not null,
   html text not null,
+  sha256 text generated always as (public.text_sha256(html)) stored,
   bytes int not null,
   author_id uuid references public.profiles(id) on delete set null,
   source text not null check (source in ('hub', 'claude')),
@@ -761,6 +772,26 @@ drop policy if exists "team read prototype revisions" on public.prototype_revisi
 create policy "team read prototype revisions" on public.prototype_revisions for select
   using (team_id = public.current_team_id());
 -- No insert/update/delete policies: only the trigger below writes.
+
+-- Checksums for the Claude connector, as computed columns like html_bytes:
+-- select=html_sha256 on projects, select=revision_sha256 on revisions.
+create or replace function public.revision_sha256(r public.prototype_revisions)
+returns text language sql stable set search_path = public as $$
+  select r.sha256
+$$;
+
+-- Every HTML change writes (or folds into) a revision at the new html_version,
+-- so that revision's checksum is the prototype's. Hashes the HTML itself only
+-- when that revision is missing.
+create or replace function public.html_sha256(p public.projects)
+returns text language sql stable set search_path = public as $$
+  select case when p.prototype_html is null then null else coalesce(
+    (select r.sha256 from public.prototype_revisions r
+      where r.project_id = p.id and r.version = p.html_version
+      order by r.created_at desc
+      limit 1),
+    public.text_sha256(p.prototype_html)) end
+$$;
 
 create or replace function public.record_prototype_revision()
 returns trigger language plpgsql security definer set search_path = public as $$

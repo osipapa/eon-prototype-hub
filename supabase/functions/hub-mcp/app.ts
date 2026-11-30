@@ -23,9 +23,35 @@ export type AppOptions<Ctx> = {
   // Resolves a bearer token to the caller's context, or null when invalid.
   authenticate: (token: string) => Promise<Ctx | null>;
   buildServer: (ctx: Ctx) => McpServer;
+  // One line per MCP request: what was asked and how long each part took.
+  log?: (entry: Record<string, unknown>) => void;
 };
 
-export function createApp<Ctx>({ functionUrl, authServerUrl, authenticate, buildServer }: AppOptions<Ctx>) {
+const keysOf = (value: unknown) => value && typeof value === "object" && !Array.isArray(value) ? Object.keys(value) : [];
+
+// What a rejected request looked like: names only, never values.
+function shape(request: Request, body: unknown) {
+  const first = Array.isArray(body) ? body[0] : body;
+  return {
+    headers: [...request.headers.keys()].filter((name) => name !== "authorization" && !name.startsWith("cf-") && !name.startsWith("x-")),
+    session: request.headers.has("mcp-session-id"),
+    batch: Array.isArray(body) ? body.length : undefined,
+    keys: keysOf(first),
+    params: keysOf((first as { params?: unknown } | null)?.params),
+  };
+}
+
+// The JSON-RPC method (and tool name) of a request body, for the log line.
+function describe(body: unknown): { rpc: string; tool?: string } {
+  const one = (message: unknown) => {
+    const m = message as { method?: unknown; params?: { name?: unknown } } | null;
+    return { rpc: typeof m?.method === "string" ? m.method : "response", tool: typeof m?.params?.name === "string" ? m.params.name : undefined };
+  };
+  if (!Array.isArray(body)) return one(body);
+  return { rpc: body.map((message) => one(message).rpc).join(",") };
+}
+
+export function createApp<Ctx>({ functionUrl, authServerUrl, authenticate, buildServer, log }: AppOptions<Ctx>) {
   const metadataUrl = `${functionUrl}/.well-known/oauth-protected-resource`;
 
   // Tells Claude where to sign in (RFC 9728 + MCP authorization spec).
@@ -52,10 +78,15 @@ export function createApp<Ctx>({ functionUrl, authServerUrl, authenticate, build
     })));
 
   app.all("*", async (c) => {
+    const started = performance.now();
     const token = c.req.header("Authorization")?.match(/^Bearer\s+(.+)$/i)?.[1];
     if (!token) return unauthorized();
     const ctx = await authenticate(token);
-    if (!ctx) return unauthorized();
+    const authMs = Math.round(performance.now() - started);
+    if (!ctx) {
+      log?.({ rpc: "unauthorized", status: 401, auth_ms: authMs });
+      return unauthorized();
+    }
 
     // Stateless: there is no session to stream to (GET) or end (DELETE). The
     // SDK would hold a GET stream open until the platform kills the worker.
@@ -72,7 +103,33 @@ export function createApp<Ctx>({ functionUrl, authServerUrl, authenticate, build
       enableJsonResponse: true,
     });
     await server.connect(transport);
-    return withCors(await transport.handleRequest(c.req.raw));
+
+    // Parse the body once: the transport takes it parsed, and the log line
+    // needs the method. Invalid JSON goes through as text for the SDK's error.
+    const text = await c.req.raw.text();
+    let parsedBody: unknown;
+    let valid = true;
+    try { parsedBody = JSON.parse(text); } catch { valid = false; }
+    const response = valid
+      ? await transport.handleRequest(c.req.raw, { parsedBody })
+      : await transport.handleRequest(new Request(c.req.raw.url, { method: "POST", headers: c.req.raw.headers, body: text }));
+    if (log) {
+      const entry: Record<string, unknown> = {
+        ...(valid ? describe(parsedBody) : { rpc: "invalid-json" }),
+        status: response.status,
+        protocol: c.req.header("mcp-protocol-version") ?? null,
+        // How the token was checked, when the context says ("keys" or "server:<why>").
+        auth: (ctx as { auth?: unknown }).auth ?? null,
+        auth_ms: authMs,
+        ms: Math.round(performance.now() - started),
+      };
+      if (response.status >= 400) {
+        entry.error = (await response.clone().text()).slice(0, 300);
+        entry.request = shape(c.req.raw, parsedBody);
+      }
+      log(entry);
+    }
+    return withCors(response);
   });
 
   return app;

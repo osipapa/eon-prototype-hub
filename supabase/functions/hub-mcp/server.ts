@@ -1,7 +1,7 @@
 // The MCP server for one request: whoami, the prototype and media tools, and
 // the Eon Design knowledge base tools, bound to the caller's RLS-scoped client.
 import { McpServer } from "npm:@modelcontextprotocol/sdk@1.25.3/server/mcp.js";
-import type { SupabaseClient, User } from "npm:@supabase/supabase-js@2";
+import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@^4.1.13";
 import { createTools, guard, MAX_EDITS, STATUSES, type ToolResult } from "./tools.ts";
 import { createKbTools } from "./kbTools.ts";
@@ -17,12 +17,14 @@ const ICONS = [
 ];
 
 type Claims = Record<string, unknown>;
+export type HubUser = { id: string; email?: string | null };
 
-export function buildServer(db: SupabaseClient, user: User, claims: Claims) {
+export function buildServer(db: SupabaseClient, user: HubUser, claims: Claims) {
   const server = new McpServer(
-    { name: "eon-hub", version: "1.2.0", websiteUrl: HUB_URL, icons: ICONS },
+    { name: "eon-hub", version: "1.3.0", websiteUrl: HUB_URL, icons: ICONS },
     {
       instructions: "Eon Prototype Hub. Tools read and edit the team's shared prototype HTML as the signed-in teammate. Edits appear live for everyone in the hub. " +
+        "In a large file, find the place with search_prototype and read only those lines (start_line, end_line) instead of paging through it. " +
         "Send related changes as one multi_edit_prototype call: it saves one version. Every save returns the file's sha256, the same value as `shasum -a 256` on a local copy. " +
         "Run check_prototype before you finish: it checks the file against the hub guide. Keep images out of the HTML: upload_media or extract_media saves them to the Media library and you reference them as {{key}}. " +
         "get_states and set_states read and change the State options; create_prototype adds a prototype. " +
@@ -42,7 +44,7 @@ export function buildServer(db: SupabaseClient, user: User, claims: Claims) {
     async () => ({
       content: [{
         type: "text" as const,
-        text: JSON.stringify({ email: user.email, user_id: user.id, client_id: claims.client_id ?? null }, null, 2),
+        text: JSON.stringify({ email: user.email ?? null, user_id: user.id, client_id: claims.client_id ?? null }, null, 2),
       }],
     }),
   );
