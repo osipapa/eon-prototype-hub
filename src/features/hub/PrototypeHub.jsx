@@ -8,6 +8,7 @@ import {
   ImageOff, Link2, MoreHorizontal, RotateCcw,
 } from "lucide-react";
 import { VIEWPORTS, MEDIA, PRESET_MEDIA, renderStory, currentArgs, stateCombos, safeMediaUrl, isVideoUrl } from "./prototypes";
+import { markdownBlocks } from "./markdownBlocks";
 import { buildSetupPrompt } from "./setupPrompt";
 import { MEDIA_IMAGE_TYPES, MEDIA_VIDEO_TYPES, mediaFileProblem, uploadMedia } from "@/lib/data";
 
@@ -53,73 +54,24 @@ function renderMarkdownInline(value, keyPrefix) {
 }
 
 function MarkdownText({ children }) {
-  const lines = String(children || "").replace(/\r\n?/g, "\n").split("\n");
-  const blocks = [];
-  const startsBlock = (line) => /^(#{1,6})\s+|^\s*[-*+]\s+|^\s*\d+[.)]\s+|^\s*>\s?|^\s*```/.test(line);
-  let index = 0;
-
-  while (index < lines.length) {
-    const line = lines[index];
-    if (!line.trim()) { index += 1; continue; }
-
-    const fence = line.match(/^\s*```\s*([^\s]*)/);
-    if (fence) {
-      const code = [];
-      index += 1;
-      while (index < lines.length && !/^\s*```/.test(lines[index])) code.push(lines[index++]);
-      if (index < lines.length) index += 1;
-      blocks.push(<pre key={`code-${index}`}><code data-language={fence[1] || undefined}>{code.join("\n")}</code></pre>);
-      continue;
+  const blocks = markdownBlocks(children).map((block) => {
+    const { at } = block;
+    if (block.type === "code") return <pre key={`code-${at}`}><code data-language={block.language}>{block.text}</code></pre>;
+    if (block.type === "heading") {
+      const Heading = block.level <= 2 ? "h3" : "h4";
+      return <Heading key={`heading-${at}`}>{renderMarkdownInline(block.text, `heading-${at}`)}</Heading>;
     }
-
-    const heading = line.match(/^(#{1,6})\s+(.+)/);
-    if (heading) {
-      const Heading = heading[1].length <= 2 ? "h3" : "h4";
-      blocks.push(<Heading key={`heading-${index}`}>{renderMarkdownInline(heading[2], `heading-${index}`)}</Heading>);
-      index += 1;
-      continue;
+    if (block.type === "bullets" || block.type === "ordered") {
+      const List = block.type === "bullets" ? "ul" : "ol";
+      return (
+        <List key={`${block.type}-${at}`}>
+          {block.items.map((item) => <li key={`item-${item.at}`}>{renderMarkdownInline(item.text, `item-${item.at}`)}</li>)}
+        </List>
+      );
     }
-
-    const bullet = line.match(/^\s*[-*+]\s+(.+)/);
-    if (bullet) {
-      const items = [];
-      while (index < lines.length) {
-        const item = lines[index].match(/^\s*[-*+]\s+(.+)/);
-        if (!item) break;
-        items.push(<li key={`bullet-${index}`}>{renderMarkdownInline(item[1], `bullet-${index}`)}</li>);
-        index += 1;
-      }
-      blocks.push(<ul key={`list-${index}`}>{items}</ul>);
-      continue;
-    }
-
-    const ordered = line.match(/^\s*\d+[.)]\s+(.+)/);
-    if (ordered) {
-      const items = [];
-      while (index < lines.length) {
-        const item = lines[index].match(/^\s*\d+[.)]\s+(.+)/);
-        if (!item) break;
-        items.push(<li key={`ordered-${index}`}>{renderMarkdownInline(item[1], `ordered-${index}`)}</li>);
-        index += 1;
-      }
-      blocks.push(<ol key={`ordered-list-${index}`}>{items}</ol>);
-      continue;
-    }
-
-    if (/^\s*>/.test(line)) {
-      const quote = [];
-      while (index < lines.length && /^\s*>/.test(lines[index])) quote.push(lines[index++].replace(/^\s*>\s?/, ""));
-      blocks.push(<blockquote key={`quote-${index}`}>{renderMarkdownInline(quote.join(" "), `quote-${index}`)}</blockquote>);
-      continue;
-    }
-
-    const paragraph = [];
-    while (index < lines.length && lines[index].trim() && !startsBlock(lines[index])) {
-      paragraph.push(lines[index].trim());
-      index += 1;
-    }
-    blocks.push(<p key={`paragraph-${index}`}>{renderMarkdownInline(paragraph.join(" "), `paragraph-${index}`)}</p>);
-  }
+    if (block.type === "quote") return <blockquote key={`quote-${at}`}>{renderMarkdownInline(block.text, `quote-${at}`)}</blockquote>;
+    return <p key={`paragraph-${at}`}>{renderMarkdownInline(block.text, `paragraph-${at}`)}</p>;
+  });
 
   return <div className="eon-linear-markdown">{blocks}</div>;
 }

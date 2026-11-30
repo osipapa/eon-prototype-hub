@@ -57,7 +57,12 @@ addEventListener("message",function(e){var m=e.data&&e.data.demoSelect;if(!m)ret
 
 // Stands in for the linear-issue edge function, so status sections render.
 const PREVIEW_ISSUES = {
-  "DES-706": { title: "Rate your trip", state: { name: "In Review", color: "#4CB782", type: "started" } },
+  // The description ends the way a real ticket did: an empty heading and an
+  // empty bullet. That once sent the Linear card into an endless loop.
+  "DES-706": {
+    title: "Rate your trip", state: { name: "In Review", color: "#4CB782", type: "started" },
+    description: "## Problem\n\nRenters skip the review after a trip.\n\n## Solution\n\n* Ask once, right after drop-off\n* One tap to rate\n\n## \n\n* ",
+  },
   "DES-712": { title: "Checkout concept", state: { name: "In Progress", color: "#F2C94C", type: "started" } },
 };
 const loadPreviewIssue = (identifier) => new Promise((resolve) => {

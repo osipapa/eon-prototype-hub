@@ -19,6 +19,18 @@ export const GROUP_ORDER = ["New", "Design", "Behavior", "Under the hood", "Fixe
 
 export const CHANGELOG = [
   {
+    date: "2026-11-30",
+    title: "No more crash on a ticket with an empty bullet",
+    groups: [
+      {
+        label: "Fixes",
+        items: [
+          "Opening a prototype's Linear ticket no longer freezes and crashes the tab when the ticket's description has an empty heading or bullet.",
+        ],
+      },
+    ],
+  },
+  {
     date: "2026-11-20",
     title: "State pills that hold still on hover",
     image: "changelog/2026-11-20-state-pills.png",
