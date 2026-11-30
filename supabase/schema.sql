@@ -762,6 +762,9 @@ create table if not exists public.prototype_revisions (
   kind text not null default 'save' check (kind in ('initial', 'save', 'restore')),
   created_at timestamptz not null default now()
 );
+-- For a database whose table predates the stored checksum.
+alter table public.prototype_revisions
+  add column if not exists sha256 text generated always as (public.text_sha256(html)) stored;
 -- Versions only grow per prototype, so version order is recency order, even
 -- for several saves inside one transaction (where now() is constant).
 create index if not exists prototype_revisions_project_version_idx
