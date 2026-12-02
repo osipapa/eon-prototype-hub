@@ -14,7 +14,7 @@ import DeviceShell from "./DeviceShell";
 export default function CanvasPane({
   c, story, sourceProject, args, html, theme, viewport, zoom, onPinch, media, canvasBg,
   layout, gridBy, setupControlSource, active, frameRef, onScale, renderFrameOverlay,
-  pane = null, children,
+  pane = null, reloadKey = 0, children,
 }) {
   const canvasRef = useRef(null);
   const localFrameRef = useRef(null);
@@ -119,7 +119,7 @@ export default function CanvasPane({
               style={{ width: frameWidth, height: frameHeight, flexShrink: 0, position: "relative", "--device-scale": frameScale }}>
               {viewport === "mobile" && <DeviceShell frame={media.iPhone} scale={frameScale} />}
               <iframe data-tutorial={active ? "prototype-frame" : undefined} ref={setFrame} className="eon-prototype-frame"
-                key={`${story.id}-${JSON.stringify(args)}-${theme}`}
+                key={`${story.id}-${JSON.stringify(args)}-${theme}-${reloadKey}`}
                 title={story.title} srcDoc={html}
                 sandbox={PROTOTYPE_SANDBOX}
                 referrerPolicy="no-referrer"

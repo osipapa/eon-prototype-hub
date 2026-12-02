@@ -42,7 +42,7 @@ import { fullViewUrl } from "@/lib/mirror";
 import PrototypeSwitcher, { SHORTCUT_MOD, rememberRecent } from "./PrototypeSwitcher";
 import { isForeignChange, reconnectPlan } from "./fileSyncGuard";
 import {
-  anchorMatchesState, anchorPoint, anchorStateLabel, anchorTarget, injectAnchorBridge, injectFullViewExit, isBridgeMessage, suggestionBody,
+  anchorMatchesState, anchorPoint, anchorStateLabel, anchorTarget, injectAnchorBridge, injectFullViewExit, isBridgeMessage, suggestionBody, trailOf,
 } from "./anchorBridge";
 import {
   ensureReadPermission, ensureWritePermission, forgetFileLink, pickHtmlFile, recallFileLink,
@@ -238,6 +238,11 @@ export default function PrototypeWorkspace({
   const [activeAnchorId, setActiveAnchorId] = useState(null);
   // Reveal waiting for the iframe to remount into the pin's canvas state.
   const pendingRevealRef = useRef(null);
+  // The last reveal sent, kept so a frame that asks to be reloaded gets the
+  // same reveal back once, on a fresh frame (never one the prototype wrote).
+  const lastRevealRef = useRef(null);
+  // Bumped per prototype to remount its frame for a clean trail replay.
+  const [frameReload, setFrameReload] = useState({});
   const frameRef = useRef(null);
   const seenStorageKey = `eon-review-seen:${profile?.id || "anonymous"}`;
   const [seenComments, setSeenComments] = useState(() => readStoredJson(seenStorageKey));
@@ -465,6 +470,14 @@ export default function PrototypeWorkspace({
         setAnchorScroll(message.scroll || { x: 0, y: 0 });
       } else if (message.type === "eon-anchor-cancel") {
         setAnchorMode(false);
+      } else if (message.type === "eon-anchor-reload") {
+        // The pin is behind taps this frame can't replay from where it is.
+        const reveal = lastRevealRef.current;
+        lastRevealRef.current = null;
+        if (reveal && story) {
+          pendingRevealRef.current = { ...reveal, fresh: true };
+          setFrameReload((current) => ({ ...current, [story.id]: (current[story.id] || 0) + 1 }));
+        }
       } else if (message.type === "eon-anchor-click") {
         setPendingAnchor({
           selector: message.selector || null,
@@ -475,6 +488,7 @@ export default function PrototypeWorkspace({
           rel_x: message.rel_x, rel_y: message.rel_y,
           x_pct: message.x_pct, y_pct: message.y_pct,
           doc_x: message.doc_x, doc_y: message.doc_y,
+          ...trailOf(message),
           viewport, args, theme: protoTheme,
         });
         setAnchorMode(false);
@@ -492,6 +506,7 @@ export default function PrototypeWorkspace({
             rel_x: message.rel_x, rel_y: message.rel_y,
             x_pct: message.x_pct, y_pct: message.y_pct,
             doc_x: message.doc_x, doc_y: message.doc_y,
+            ...trailOf(message),
             viewport, args, theme: protoTheme,
           },
         } : null);
@@ -499,7 +514,7 @@ export default function PrototypeWorkspace({
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [anchorMode, watchedTargets, viewport, args, protoTheme]);
+  }, [anchorMode, watchedTargets, viewport, args, protoTheme, story?.id]);
 
   // A pane switch hands the pins to a frame that is already loaded and will
   // not say "ready" again, so the new active frame is told directly.
@@ -585,6 +600,7 @@ export default function PrototypeWorkspace({
     setAnchorRects({});
     setAnchorScroll({ x: 0, y: 0 });
     pendingRevealRef.current = null;
+    lastRevealRef.current = null;
   }, [story?.id]);
 
   // Restore the exact canvas state a pin was placed in, then scroll the
@@ -600,12 +616,19 @@ export default function PrototypeWorkspace({
     const reveal = {
       type: "eon-anchor-reveal", selector: anchor.selector || null, doc_x: anchor.doc_x, doc_y: anchor.doc_y,
       ...(anchor.selector && typeof anchor.text === "string" ? { text: anchor.text, heading: anchor.heading || "" } : {}),
+      // The taps that opened what the pin sits on (a modal, a sheet, a step).
+      ...trailOf(anchor),
     };
-    // Theme and argument changes remount the iframe because its key includes both.
-    // Wait for the new frame's "ready" before revealing. Otherwise post now.
-    const willRemount = (anchor.theme && anchor.theme !== protoTheme)
+    lastRevealRef.current = reveal;
+    // Theme and argument changes remount the iframe because its key includes both,
+    // and the state grid has no frame until single view mounts one. Wait for the
+    // new frame's "ready" before revealing. Otherwise post now, or once a new
+    // viewport has laid out, since that can change what is visible.
+    const willRemount = layout !== "single"
+      || (anchor.theme && anchor.theme !== protoTheme)
       || Object.entries(anchor.args || {}).some(([key, value]) => String(value) !== String(args[key]));
     if (willRemount) pendingRevealRef.current = reveal;
+    else if (VIEWPORTS[anchor.viewport] && anchor.viewport !== viewport) setTimeout(() => postToFrame(reveal), 150);
     else postToFrame(reveal);
   };
 
@@ -1597,6 +1620,7 @@ export default function PrototypeWorkspace({
                   theme={protoTheme} viewport={viewport} zoom={zoom} onPinch={pinchZoom} media={media} canvasBg={canvasBg}
                   layout={layout} gridBy={effGridBy} setupControlSource={controlSourceOf(pane.project, pane.story)}
                   active={pane.active} frameRef={pane.active ? frameRef : undefined} onScale={setActiveScale}
+                  reloadKey={frameReload[pane.project.id] || 0}
                   renderFrameOverlay={pane.active ? ({ frameScale }) => (
                     <PinOverlay
                       c={c} pins={visiblePins} pendingAnchor={pendingAnchor} rects={anchorRects} scroll={anchorScroll}

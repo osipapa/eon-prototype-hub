@@ -23,6 +23,9 @@
      { eon:1, type:"eon-shot-result", blob | error }
      { eon:1, type:"eon-sync-event", event }        a tap, typed value, or scroll: { kind, selector, ... }
      { eon:1, type:"eon-frame-pointer" }            any press inside (split view makes this pane active)
+     { eon:1, type:"eon-anchor-reload", reveal }    the pin needs its trail replayed on a fresh frame
+   click and select carry trail: [{ kind:"click"|"value", selector, value? }] (omitted when empty or over the cap);
+   reveal may carry trail and fresh
 
    Multi-screen prototypes (stepped flows toggling [hidden] or display:none)
    report anchors on inactive screens as {hidden:true}. The hub draws no pin
@@ -47,11 +50,35 @@
    canvas frame scale. The script is inert until the hub speaks to it.
 
    Sync only reports trusted events, and replays are synthetic, so a replayed
-   tap never echoes back. Scrolls fired by a replay are muted for a moment. */
+   tap never echoes back. Scrolls fired by a replay are muted for a moment.
+
+   Trail: from load, the bridge keeps the taps and typed values that got the
+   prototype where it is (not pin-mode clicks, not scrolls), capped at
+   TRAIL_MAX steps; past the cap it gives up and saves none. Clicks and
+   selections carry it, so a pin on something only an interaction opens (a
+   modal, a sheet, a class-toggled screen) can get back there. Reveal with a
+   trail: a pin already visible just scrolls; else a fresh frame replays the
+   trail step by step, then reveals; a used frame answers eon-anchor-reload
+   and the hub remounts it and sends the reveal again with fresh:true.
+   Replayed steps join the trail, so a pin placed after a jump keeps the path. */
 
 const BRIDGE_SCRIPT = `<script>(function(){
 var mode=false,watched=[],queued=false,hl=null,lastSent="",moTimer=0,swallow=false,down=false,downX=0,downY=0,hadSel=false,selTimer=0,selStyle=null;
-function post(m){m.eon=1;parent.postMessage(m,"*");}
+var trail=[],trailOver=false,TRAIL_MAX=50,replaying=false,lastLabel=null;
+function post(m){
+  m.eon=1;
+  if((m.type==="eon-anchor-click"||(m.type==="eon-anchor-select"&&m.quote))&&!trailOver&&trail.length)m.trail=trail.slice();
+  parent.postMessage(m,"*");
+}
+/* One step on the way here. Typing into the same field again replaces its last
+   value instead of adding a step per keystroke. */
+function record(s){
+  if(trailOver)return;
+  var last=trail[trail.length-1];
+  if(s.kind==="value"&&last&&last.kind==="value"&&last.selector===s.selector){last.value=s.value;return;}
+  trail.push(s);
+  if(trail.length>TRAIL_MAX){trailOver=true;trail=[];}
+}
 function selectorFor(el){
   var parts=[];
   while(el&&el.nodeType===1&&el.tagName!=="BODY"&&el.tagName!=="HTML"){
@@ -146,12 +173,45 @@ function reportSelection(){
 function queueSelection(){clearTimeout(selTimer);selTimer=setTimeout(reportSelection,180);}
 function rectOf(el){var r=el.getBoundingClientRect();return{x:r.left,y:r.top,w:r.width,h:r.height};}
 function shown(el){return el.getClientRects().length>0;}
+/* Laid out is not the same as seen: a closed modal can sit at opacity 0 or
+   visibility hidden, a closed sheet can slide out of a fixed layer, and a
+   carousel or list clips what is outside its box. */
+function visible(el){
+  if(!shown(el))return false;
+  try{
+    if(getComputedStyle(el).visibility==="hidden")return false;
+    var r=el.getBoundingClientRect(),fixed=false;
+    for(var a=el;a&&a.nodeType===1&&a!==document.documentElement;a=a.parentElement){
+      var s=getComputedStyle(a);
+      if(parseFloat(s.opacity)<0.05)return false;
+      if(s.position==="fixed")fixed=true;
+      if(a!==el&&a!==document.body&&/hidden|clip|auto|scroll/.test(s.overflowX+s.overflowY)){
+        var c=a.getBoundingClientRect();
+        if(r.right<=c.left||r.left>=c.right||r.bottom<=c.top||r.top>=c.bottom)return false;
+      }
+    }
+    if(fixed&&(r.right<=0||r.bottom<=0||r.left>=innerWidth||r.top>=innerHeight))return false;
+  }catch(e){}
+  return true;
+}
+/* Scroll every scrolling box around the element, then the page, to centre it. */
+function bringIntoView(el){
+  for(var a=el.parentElement;a&&a!==document.body&&a!==document.documentElement;a=a.parentElement){
+    var s=getComputedStyle(a);
+    if(!/auto|scroll/.test(s.overflowX+s.overflowY))continue;
+    var r=el.getBoundingClientRect(),c=a.getBoundingClientRect();
+    if(a.scrollHeight>a.clientHeight)a.scrollTop+=r.top+r.height/2-(c.top+c.height/2);
+    if(a.scrollWidth>a.clientWidth)a.scrollLeft+=r.left+r.width/2-(c.left+c.width/2);
+  }
+  var p=el.getBoundingClientRect();
+  scrollTo(pageXOffset+p.left+p.width/2-innerWidth/2,pageYOffset+p.top+p.height/2-innerHeight/2);
+}
 function sendRects(force){
   queued=false;
   var rects={};
   watched.forEach(function(t){
     var el=locate(t);
-    var rect=el?(shown(el)?rectOf(el):{hidden:true}):(typeof t.text==="string"?{hidden:true}:null);
+    var rect=el?(visible(el)?rectOf(el):{hidden:true}):(typeof t.text==="string"?{hidden:true}:null);
     if(rect&&!rect.hidden&&t.quote){var marks=marksOf(el,t.quote);if(marks.length)rect.marks=marks;}
     rects[t.key]=rect;
   });
@@ -198,7 +258,7 @@ function onMove(e){if(!mode)return;highlight(e.target===document.documentElement
    that follows the release is not a second pin. A press that barely moved is
    a plain pin, even if it caught a character on the way. */
 function onUp(e){
-  if(!mode)return;
+  if(!mode||replaying)return;
   if(Math.abs(e.clientX-downX)+Math.abs(e.clientY-downY)<8){
     var s=window.getSelection&&getSelection();
     if(s&&!s.isCollapsed)s.removeAllRanges();
@@ -211,7 +271,7 @@ function onUp(e){
   post(info);
 }
 function onClick(e){
-  if(!mode)return;
+  if(!mode||replaying)return;
   e.preventDefault();e.stopPropagation();
   if(swallow){swallow=false;return;}
   var el=e.target===document.documentElement?document.body:e.target;
@@ -230,6 +290,71 @@ function setMode(on){
   else if(!on&&selStyle){selStyle.remove();selStyle=null;}
   if(!on)highlight(null);
 }
+function reveal(m){
+  var pinned=typeof m.text==="string",el=locate(m);
+  if(!el&&pinned){
+    /* The pinned screen may just be hidden: show it, then look again. A pin
+       on another step of the same node stays put, with nothing to flash. */
+    var at=resolve(m.selector);
+    if(at&&!shown(at)){forceShow(at);el=locate(m);}
+  }
+  if(el){
+    if(!shown(el))forceShow(el);
+    bringIntoView(el);
+    if(m.flash)flash(el);
+  }
+  else if(!pinned&&typeof m.doc_x==="number"&&typeof m.doc_y==="number")scrollTo(m.doc_x-innerWidth/2,m.doc_y-innerHeight/2);
+  queueRects();
+}
+/* "ready" is posted before the prototype's own load handlers run. */
+function whenLoaded(cb){
+  if(document.readyState==="complete")setTimeout(cb,120);
+  else addEventListener("load",function(){setTimeout(cb,120);});
+}
+function targetOf(sel){return sel==="body"?document.body:resolve(sel);}
+/* Replay the trail one step at a time. Each target gets about a second to
+   appear (async renders), and each step a moment to settle (transitions). */
+function runTrail(steps,done){
+  var i=0;
+  replaying=true;
+  function next(){
+    if(i>=steps.length){replaying=false;done();return;}
+    var s=steps[i++],tries=0;
+    if(!s||typeof s.selector!=="string"){next();return;}
+    (function attempt(){
+      var el=targetOf(s.selector);
+      if(!el&&tries++<20){setTimeout(attempt,50);return;}
+      if(el)replay(s);
+      record(s.kind==="value"?{kind:"value",selector:s.selector,value:String(s.value==null?"":s.value)}
+        :s.kind==="key"?{kind:"key",selector:s.selector,key:s.key}:{kind:"click",selector:s.selector});
+      setTimeout(next,el?260:0);
+    })();
+  }
+  next();
+}
+function stepSelector(t){return t===document.body||t===document.documentElement?"body":selectorFor(t);}
+/* The trail records what a person does: trusted taps, typed values, and
+   Enter or Escape. A label tap also clicks its control; that echo is skipped,
+   since replaying the label click produces it again. */
+function onTrailClick(e){
+  var t=e.target;
+  if(mode||replaying||!e.isTrusted||!t||t.nodeType!==1||(t.closest&&t.closest("[data-eon-overlay]")))return;
+  if(lastLabel&&lastLabel.control===t&&Date.now()-lastLabel.at<100){lastLabel=null;return;}
+  var lab=t.closest&&t.closest("label");
+  lastLabel=lab&&lab.control?{control:lab.control,at:Date.now()}:null;
+  record({kind:"click",selector:stepSelector(t)});
+}
+function onTrailValue(e){
+  var el=e.target;
+  if(mode||replaying||!e.isTrusted||!el||el.nodeType!==1||el.type==="checkbox"||el.type==="radio"||!("value" in el))return;
+  if(e.type==="change"&&el.tagName!=="SELECT")return;
+  record({kind:"value",selector:selectorFor(el),value:String(el.value).slice(0,500)});
+}
+function onTrailKey(e){
+  if(mode||replaying||!e.isTrusted||(e.key!=="Enter"&&e.key!=="Escape"))return;
+  var t=e.target&&e.target.nodeType===1?e.target:document.body;
+  record({kind:"key",selector:stepSelector(t),key:e.key});
+}
 addEventListener("message",function(e){
   var m=e.data;
   if(!m||m.eon!==1)return;
@@ -237,21 +362,15 @@ addEventListener("message",function(e){
   else if(m.type==="eon-anchor-query"){watched=Array.isArray(m.targets)?m.targets.filter(function(t){return t&&t.key&&t.selector;}):[];sendRects(true);}
   else if(m.type==="eon-anchor-deselect"){var s=window.getSelection&&getSelection();if(s)s.removeAllRanges();}
   else if(m.type==="eon-anchor-reveal"){
-    var pinned=typeof m.text==="string",el=locate(m);
-    if(!el&&pinned){
-      /* The pinned screen may just be hidden: show it, then look again. A pin
-         on another step of the same node stays put, with nothing to flash. */
-      var at=resolve(m.selector);
-      if(at&&!shown(at)){forceShow(at);el=locate(m);}
-    }
-    if(el){
-      if(!shown(el))forceShow(el);
-      var r=el.getBoundingClientRect();
-      scrollTo(pageXOffset+r.left+r.width/2-innerWidth/2,pageYOffset+r.top+r.height/2-innerHeight/2);
-      if(m.flash)flash(el);
-    }
-    else if(!pinned&&typeof m.doc_x==="number"&&typeof m.doc_y==="number")scrollTo(m.doc_x-innerWidth/2,m.doc_y-innerHeight/2);
-    queueRects();
+    var steps=Array.isArray(m.trail)?m.trail.slice(0,TRAIL_MAX):[];
+    if(!steps.length){reveal(m);return;}
+    /* Already on screen: just go there. Otherwise the pin needs the taps that
+       led to it, replayed on a frame nobody has touched yet. */
+    var now=locate(m);
+    if(now&&shown(now))bringIntoView(now);
+    if(now&&visible(now))reveal(m);
+    else if((trail.length||trailOver)&&!m.fresh)post({type:"eon-anchor-reload"});
+    else whenLoaded(function(){runTrail(steps,function(){reveal(m);});});
   }
   else if(m.type==="eon-shot"){
     var fail=function(err){post({type:"eon-shot-result",error:String(err&&err.message||err)});};
@@ -263,7 +382,15 @@ addEventListener("message",function(e){
     }catch(err){fail(err);}
   }
   else if(m.type==="eon-sync")sync=!!m.on;
-  else if(m.type==="eon-sync-apply")replay(m.event);
+  else if(m.type==="eon-sync-apply"){
+    replay(m.event);
+    /* Taps mirrored from the phone count toward the trail too. */
+    var ev=m.event;
+    if(ev&&typeof ev.selector==="string"&&!mode){
+      if(ev.kind==="click")record({kind:"click",selector:ev.selector||"body"});
+      else if(ev.kind==="value")record({kind:"value",selector:ev.selector,value:String(ev.value==null?"":ev.value).slice(0,500)});
+    }
+  }
 });
 var sync=false,quiet={},scrollTimers={};
 function report(ev){if(sync)post({type:"eon-sync-event",event:ev});}
@@ -292,8 +419,14 @@ function replay(ev){
     if(target){quiet[ev.selector]=Date.now()+300;target.scrollTo(ev.x||0,ev.y||0);}
     return;
   }
-  var el=resolve(ev.selector);
+  var el=targetOf(ev.selector);
   if(!el)return;
+  if(ev.kind==="key"){
+    var k={key:ev.key,code:ev.key,bubbles:true,cancelable:true};
+    el.dispatchEvent(new KeyboardEvent("keydown",k));
+    el.dispatchEvent(new KeyboardEvent("keyup",k));
+    return;
+  }
   if(ev.kind==="value"){
     el.value=ev.value;
     el.dispatchEvent(new Event("input",{bubbles:true}));
@@ -321,6 +454,10 @@ document.addEventListener("selectionchange",function(){if(!mode)queueSelection()
 addEventListener("scroll",function(){if(hadSel)queueSelection();},true);
 addEventListener("click",onClick,true);
 addEventListener("click",onSyncClick,true);
+addEventListener("click",onTrailClick,true);
+addEventListener("input",onTrailValue,true);
+addEventListener("change",onTrailValue,true);
+addEventListener("keydown",onTrailKey,true);
 addEventListener("input",onSyncValue,true);
 addEventListener("change",onSyncValue,true);
 addEventListener("scroll",onSyncScroll,true);
@@ -415,6 +552,22 @@ export function anchorTarget(key, anchor) {
     ...(typeof anchor.text === "string" ? { text: anchor.text, heading: anchor.heading || "" } : {}),
     ...(anchor.quote ? { quote: anchor.quote } : {}),
   };
+}
+
+// The taps and typed values that led to a pin, as { trail } to spread into an
+// anchor or a reveal, or {} when there are none. The bridge caps the trail;
+// this re-checks it, since the message comes from inside the prototype.
+export function trailOf(source) {
+  const steps = source?.trail;
+  if (!Array.isArray(steps) || !steps.length || steps.length > 50) return {};
+  const clean = steps
+    .filter((step) => step && typeof step.selector === "string" && ["click", "value", "key"].includes(step.kind))
+    .map((step) => ({
+      kind: step.kind, selector: step.selector.slice(0, 600),
+      ...(step.kind === "value" ? { value: String(step.value ?? "").slice(0, 500) } : {}),
+      ...(step.kind === "key" ? { key: step.key === "Escape" ? "Escape" : "Enter" } : {}),
+    }));
+  return clean.length ? { trail: clean } : {};
 }
 
 // The comment text a copy suggestion carries when it has no note of its own.

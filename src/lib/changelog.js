@@ -20,7 +20,7 @@ export const GROUP_ORDER = ["New", "Design", "Behavior", "Under the hood", "Fixe
 export const CHANGELOG = [
   {
     date: "2026-12-02",
-    title: "Sign-in as a blueprint sheet",
+    title: "Sign-in as a blueprint sheet, and pins that reopen where they were left",
     image: "changelog/2026-12-02-sign-in-blueprint.png",
     imageAlt: "The sign-in screen: a black glass card on a black sheet of blueprint lines.",
     groups: [
@@ -30,6 +30,13 @@ export const CHANGELOG = [
           "The sign-in screen is black, like the loading screen, with drafting lines behind the card: axes, a dotted guide circle and square, corner crosses and a measure.",
           "The sign-in card is a black glass tile with a lit rim, and carries the Eon Design tile logo.",
           "On the sign-in screen the focus ring is white, not pink.",
+        ],
+      },
+      {
+        label: "Behavior",
+        items: [
+          "A pin on something you had to tap open (a modal, a sheet, a later step) reopens it: clicking the comment replays those taps and lands on the pin.",
+          "Pins hide while what they sit on is hidden: a closed modal, a sheet off screen, or a row scrolled out of its list.",
         ],
       },
     ],
