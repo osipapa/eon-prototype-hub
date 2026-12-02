@@ -19,6 +19,22 @@ export const GROUP_ORDER = ["New", "Design", "Behavior", "Under the hood", "Fixe
 
 export const CHANGELOG = [
   {
+    date: "2026-12-02",
+    title: "Sign-in as a blueprint sheet",
+    image: "changelog/2026-12-02-sign-in-blueprint.png",
+    imageAlt: "The sign-in screen: a black glass card on a black sheet of blueprint lines.",
+    groups: [
+      {
+        label: "Design",
+        items: [
+          "The sign-in screen is black, like the loading screen, with drafting lines behind the card: axes, a dotted guide circle and square, corner crosses and a measure.",
+          "The sign-in card is a black glass tile with a lit rim, and carries the Eon Design tile logo.",
+          "On the sign-in screen the focus ring is white, not pink.",
+        ],
+      },
+    ],
+  },
+  {
     date: "2026-11-30",
     title: "A crash fix, Linear links that follow a moved ticket, and a faster Claude connector",
     groups: [

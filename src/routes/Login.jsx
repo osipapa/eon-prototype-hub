@@ -1,10 +1,8 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { AlertCircle, Eye, EyeOff, Loader2 } from "lucide-react";
-import EonMark from "../components/EonMark";
+import { EonBlueprintTile } from "../components/EonGlyph";
 import { useAuth } from "../lib/auth";
-import { cacheEonLogo, readCachedEonLogo } from "../lib/branding";
-import { getPublicEonLogo } from "../lib/data";
 import "./routes.css";
 
 function PasswordVisibilityIcon({ visible }) {
@@ -16,31 +14,44 @@ function PasswordVisibilityIcon({ visible }) {
   );
 }
 
+// The drafting sheet behind the card, in the loading screen's vocabulary: the
+// page's axes, one dotted guide circle with its bounding square, ticks where
+// the circle meets the axes, registration crosses at the square's corners and
+// a measure. The small circle and the diagonal sit where the Eon mark's dot
+// and cut would be if the guide circle were its ring. Decoration only.
+const SHEET_R = 360;
+const SHEET_DOT = [226, -249, 87];
+function BlueprintSheet() {
+  const R = SHEET_R;
+  const [dx, dy, dr] = SHEET_DOT;
+  return (
+    <div className="auth-sheet-clip" aria-hidden="true">
+      <svg className="auth-sheet" viewBox="-600 -450 1200 900">
+        <path className="auth-sheet-line" d="M-3000 0H3000M0 -3000V3000M-241 224L330 -356" />
+        <circle className="auth-sheet-dotted" r={R} />
+        <path className="auth-sheet-dotted" d={`M${-R} ${-R}h${R * 2}v${R * 2}h${-R * 2}Z`} />
+        <circle className="auth-sheet-dotted" cx={dx} cy={dy} r={dr} />
+        <path className="auth-sheet-hair" d={[R, -R].map((x) => `M${x} -6V6M-6 ${x}H6`).join("")} />
+        <path className="auth-sheet-hair" d={[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sy]) => `M${sx * (R + 20) - 7} ${sy * (R + 20)}h14M${sx * (R + 20)} ${sy * (R + 20) - 7}v14`).join("")} />
+        <path className="auth-sheet-hair" d={`M${-R - 40} ${-R}V${R}M${-R - 47} ${-R}h14M${-R - 47} ${R}h14`} />
+        <g transform={`rotate(-90 ${-R - 52} 0)`}>
+          <text x={-R - 52} y="0" textAnchor="middle">⌀ {R * 2}</text>
+        </g>
+        <text x={dx + dr + 8} y={dy - dr + 4}>⌀ {dr * 2}</text>
+      </svg>
+    </div>
+  );
+}
+
 export default function Login() {
   const { user, configured, signInWithPassword } = useAuth();
   const location = useLocation();
   const from = typeof location.state?.from === "string" && location.state.from.startsWith("/") ? location.state.from : "/";
-  const [branding, setBranding] = useState(() => {
-    const url = readCachedEonLogo();
-    return { url, loading: !url };
-  });
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
-
-  useEffect(() => {
-    if (!configured) return undefined;
-    let active = true;
-    getPublicEonLogo().then((url) => {
-      if (!active) return;
-      setBranding({ url: cacheEonLogo(url), loading: false });
-    }).catch(() => {
-      if (active) setBranding((current) => ({ ...current, loading: false }));
-    });
-    return () => { active = false; };
-  }, [configured]);
 
   if (user) return <Navigate to={from === "/login" ? "/" : from} replace />;
 
@@ -61,12 +72,13 @@ export default function Login() {
   };
 
   return (
-    <main className="route-shell auth-shell">
+    <main className="route-shell auth-shell auth-shell--blueprint">
+      <BlueprintSheet />
       <div className="auth-layout">
         <section className="route-card auth-card" aria-labelledby="login-title">
           <div className="auth-card-brand route-brand">
-            <EonMark src={branding.url} className="route-brand-mark route-brand-logo" size={28} loading={configured && branding.loading} />
-            <span>Eon</span>
+            <EonBlueprintTile size={44} />
+            <span>Eon Design</span>
           </div>
           <div className="auth-card-heading">
             <h2 id="login-title">Welcome back</h2>
