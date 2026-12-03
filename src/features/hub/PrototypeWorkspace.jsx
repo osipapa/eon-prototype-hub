@@ -769,7 +769,7 @@ export default function PrototypeWorkspace({
   useEffect(() => {
     if (!(breakpoints.navDrawer || breakpoints.inspectorDrawer)) return undefined;
     const closeOnEscape = (event) => {
-      if (event.key !== "Escape") return;
+      if (event.key !== "Escape" || coveredAtEscape(null)) return;
       if (breakpoints.inspectorDrawer && inspectorOpen) setInspectorOpen(false);
       else if (breakpoints.navDrawer && navOpen) setNavOpen(false);
     };
@@ -3848,6 +3848,19 @@ function NewPrototypeDialog({ c, groups, restoreFocus, onClose, onCreate }) {
   );
 }
 
+/* Escape closes one layer at a time: a drawer or sheet stays while a dialog,
+   sheet, or menu opened over it is still up. That layer's own handler can run
+   first and take it out of the page, so what is open is read on the way down,
+   before any handler has run. */
+const ESCAPE_LAYERS = ".eon-modal-overlay, .eon-sheet, .eon-design-switcher-menu";
+let layersAtEscape = [];
+if (typeof window !== "undefined") {
+  window.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") layersAtEscape = [...document.querySelectorAll(ESCAPE_LAYERS)];
+  }, true);
+}
+const coveredAtEscape = (panel) => layersAtEscape.some((layer) => layer !== panel);
+
 function useDrawerFocus(active, onClose) {
   const panelRef = useRef(null);
   const closeRef = useRef(onClose);
@@ -3862,7 +3875,7 @@ function useDrawerFocus(active, onClose) {
 
     const onKeyDown = (event) => {
       if (event.key === "Escape") {
-        closeRef.current?.();
+        if (!coveredAtEscape(panel)) closeRef.current?.();
         return;
       }
       if (event.key !== "Tab") return;

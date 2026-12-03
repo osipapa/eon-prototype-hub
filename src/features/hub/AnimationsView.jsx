@@ -27,7 +27,7 @@ export default function AnimationsView({ project, focusId }) {
     <div className={`${hubTheme === "dark" ? "" : "light"} eon-anim-page`} style={{ background: c.bg, color: c.text }}>
       <header className="eon-anim-top" style={{ background: c.nav, borderColor: c.border }}>
         <a className="eon-buttonish eon-anim-back" href={`#/p/${encodeURIComponent(project.slug)}`} style={{ color: c.secondary }}>
-          <ArrowLeft size={15} aria-hidden="true" /> {project.title}
+          <ArrowLeft size={15} aria-hidden="true" /> <span>{project.title}</span>
         </a>
         <div className="eon-anim-switches">
           <LiquidSegmentedControl

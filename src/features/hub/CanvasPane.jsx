@@ -6,6 +6,10 @@ import { isBridgeMessage } from "./anchorBridge";
 import { startPrototypeDrag } from "./SplitDropZones";
 import DeviceShell from "./DeviceShell";
 
+// The bars that float over the bottom of a canvas. The view controls' popover
+// opens upward from the same wrapper, so only its zoom cluster counts.
+const BAR_SELECTOR = ":scope > .eon-ctlbar-float, :scope > .eon-controls-trigger, :scope > .eon-zoom-float, :scope > .eon-viewctl-float > .eon-zoom";
+
 /* One prototype on the canvas: its frame at the shared device, zoom, and
    theme, or its grid of states. Split view shows two of these, each under a
    header. The active one owns the frame the hub talks to (pins, screenshots,
@@ -17,8 +21,12 @@ export default function CanvasPane({
   pane = null, reloadKey = 0, children,
 }) {
   const canvasRef = useRef(null);
+  const zoneRef = useRef(null);
   const localFrameRef = useRef(null);
   const [size, setSize] = useState({ width: 960, height: 640 });
+  const [barsHeight, setBarsHeight] = useState(56);
+  const barsObserver = useRef(null);
+  const measureBars = useRef(null);
   const vp = VIEWPORTS[viewport];
   // Listeners bind once; these keep them reading the latest props.
   const onPinchRef = useRef(onPinch);
@@ -41,14 +49,38 @@ export default function CanvasPane({
     return () => observer.disconnect();
   }, []);
 
-  // Single view keeps its familiar fit. A split pane is narrower and shorter,
-  // so it also leaves room for the phone shell and the stage's padding (the
-  // bottom of which is the pill bar's), or the frame would start out clipped
-  // under the header or scrolling sideways.
-  const shell = pane && viewport === "mobile" ? 34 : 0;
+  // The pill bars float over the bottom of the canvas, and the state bar wraps
+  // onto more rows as a prototype gains controls, so how much they cover is
+  // measured. Sizes that change without a render here (a bar wrapping) come in
+  // through the observer.
+  useLayoutEffect(() => {
+    const zone = zoneRef.current;
+    if (!zone) return;
+    const bars = zone.querySelectorAll(BAR_SELECTOR);
+    const measure = () => {
+      const bottom = zone.getBoundingClientRect().bottom;
+      let top = bottom;
+      zone.querySelectorAll(BAR_SELECTOR).forEach((bar) => { top = Math.min(top, bar.getBoundingClientRect().top); });
+      const next = Math.round(bottom - top);
+      setBarsHeight((current) => (current === next ? current : next));
+    };
+    if (!barsObserver.current) barsObserver.current = new ResizeObserver(() => measureBars.current?.());
+    measureBars.current = measure;
+    bars.forEach((bar) => barsObserver.current.observe(bar));
+    measure();
+  });
+  useEffect(() => () => barsObserver.current?.disconnect(), []);
+
+  // Fit leaves room for what is drawn around the frame: the phone shell, a
+  // margin above it, and the pill bars below. Without that the phone starts
+  // out clipped at the top, tucked under the bars, and the canvas scrolls at
+  // 100%. A split pane sits under a header, so it keeps a little more.
+  const shell = viewport === "mobile" ? 34 : 0;
+  const padTop = pane ? 32 : 16;
+  const padBottom = Math.max(pane ? 96 : 72, barsHeight + 16);
   const scale = Math.min(
     Math.max(0.2, (size.width - 64) / (vp.w + shell)),
-    Math.max(0.2, (size.height - (pane ? 128 : 64)) / (vp.h + shell)),
+    Math.max(0.2, (size.height - padTop - padBottom) / (vp.h + shell)),
     1,
   );
   useEffect(() => { if (active) onScale?.(scale); }, [active, scale, onScale]);
@@ -102,7 +134,7 @@ export default function CanvasPane({
   const deviceMargin = viewport === "mobile" ? 34 * frameScale : 0;
 
   return (
-    <div data-pane-id={story.id} className={`eon-canvas-zone${pane ? " is-pane" : ""}${pane && active ? " is-active" : ""}`}
+    <div ref={zoneRef} data-pane-id={story.id} className={`eon-canvas-zone${pane ? " is-pane" : ""}${pane && active ? " is-active" : ""}`}
       style={pane ? { flex: `${pane.flex} 1 0%`, order: pane.side === "left" ? 0 : 2 } : undefined}
       onPointerDownCapture={pane && !active
         // The header has its own controls: its title activates, and dragging it
@@ -114,7 +146,12 @@ export default function CanvasPane({
       <section data-tutorial={active ? "prototype-canvas" : undefined} ref={canvasRef} className="eon-canvas" tabIndex={-1}
         aria-label={`${story.title} prototype canvas`} style={{ background: canvasBg }}>
         {layout === "single" ? (
-          <div className="eon-canvas-stage" style={{ width: Math.max(size.width, frameWidth + deviceMargin + 64), height: Math.max(size.height, frameHeight + deviceMargin + 64) }}>
+          <div className="eon-canvas-stage" style={{
+            width: Math.max(size.width, frameWidth + deviceMargin + 64),
+            height: Math.max(size.height, frameHeight + deviceMargin + padTop + padBottom),
+            paddingTop: padTop + deviceMargin / 2,
+            paddingBottom: padBottom + deviceMargin / 2,
+          }}>
             <div className={`eon-stage-frame${viewport === "mobile" ? " is-device" : ""}${viewport === "mobile" && media.iPhone ? " has-mockup" : ""}`}
               style={{ width: frameWidth, height: frameHeight, flexShrink: 0, position: "relative", "--device-scale": frameScale }}>
               {viewport === "mobile" && <DeviceShell frame={media.iPhone} scale={frameScale} />}

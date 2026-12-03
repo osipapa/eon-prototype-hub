@@ -839,6 +839,14 @@
   font-size: 12px;
 }
 
+/* Touch screens get 16px fields so iOS doesn't zoom in on focus, and at that
+   size "Member" needs more than 116px. */
+@media (pointer: coarse) {
+  .admin-role-control .route-select {
+    width: 140px;
+  }
+}
+
 .admin-role-control .route-spinner {
   color: var(--route-brand);
 }

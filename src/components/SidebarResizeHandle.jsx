@@ -4,6 +4,18 @@ function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
 }
 
+/* What the panel measures on screen, and how wide it may get. A docked panel
+   can only take what the canvas beside it has to spare (its CSS min-width), so
+   resizing starts from the width you see and stops when the canvas runs out. */
+function measure(handle, storedWidth, max) {
+  const panel = handle.parentElement;
+  const rendered = panel?.getBoundingClientRect().width || storedWidth;
+  const main = panel?.parentElement?.querySelector(":scope > main");
+  if (!main) return { rendered, limit: max };
+  const spare = main.getBoundingClientRect().width - (parseFloat(getComputedStyle(main).minWidth) || 0);
+  return { rendered, limit: Math.min(max, rendered + Math.max(0, spare)) };
+}
+
 export function useResizableSidebar(
   storageKey,
   { initial = 284, min = 240, max = 440, edge = "right" } = {},
@@ -33,7 +45,7 @@ export function useResizableSidebar(
       if (event.button !== 0) return;
       event.preventDefault();
       const startX = event.clientX;
-      const startWidth = width;
+      const { rendered: startWidth, limit } = measure(event.currentTarget, width, max);
       const direction = edge === "left" ? -1 : 1;
       const previousCursor = document.body.style.cursor;
       const previousSelection = document.body.style.userSelect;
@@ -41,7 +53,7 @@ export function useResizableSidebar(
       document.body.style.userSelect = "none";
 
       const move = (moveEvent) => {
-        setWidth(clamp(startWidth + ((moveEvent.clientX - startX) * direction), min, max));
+        setWidth(clamp(startWidth + ((moveEvent.clientX - startX) * direction), min, Math.max(min, limit)));
       };
       const finish = () => {
         document.body.style.cursor = previousCursor;
@@ -58,17 +70,18 @@ export function useResizableSidebar(
     onKeyDown(event) {
       if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
       event.preventDefault();
+      const { rendered, limit } = measure(event.currentTarget, width, max);
       if (event.key === "Home") {
         setWidth(min);
         return;
       }
       if (event.key === "End") {
-        setWidth(max);
+        setWidth(Math.max(min, limit));
         return;
       }
       const direction = edge === "left" ? -1 : 1;
       const keyboardDelta = (event.key === "ArrowRight" ? 12 : -12) * direction;
-      setWidth((current) => clamp(current + keyboardDelta, min, max));
+      setWidth(clamp(rendered + keyboardDelta, min, Math.max(min, limit)));
     },
   }), [edge, max, min, width]);
 

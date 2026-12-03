@@ -49,6 +49,21 @@ export const CHANGELOG = [
           "The State menu and grid hold up to 24 states, up from 16.",
         ],
       },
+      {
+        label: "Fixes",
+        items: [
+          "The phone frame fits the canvas whole at 100%, clear of the toolbar and of the state bar however many rows it wraps to. The canvas no longer scrolls there.",
+          "Side panels dragged wide can't squeeze the canvas: it keeps at least 480px.",
+          "Escape closes one thing at a time: the dialog or menu first, then the drawer under it.",
+          "Long dialogs scroll on a phone instead of running off the bottom of the screen.",
+          "Connect Claude has its heading back: the title on its own line, the description under it.",
+          "The toolbar keeps more of a long prototype title when space is tight.",
+          "On touch screens, comment actions, reactions, zoom, and the view switches take a tap from a wider area.",
+          "A toast that arrives while a sheet or dialog is open on a phone shows at the top, not over its buttons.",
+          "Team members: the role picker shows Member in full on a phone.",
+          "Animations: the header fits a phone, with the title on one line and the two switches side by side.",
+        ],
+      },
     ],
   },
   {
