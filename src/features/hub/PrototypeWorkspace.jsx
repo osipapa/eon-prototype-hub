@@ -26,7 +26,7 @@ import {
   Tablet, Trash2, Upload, X,
 } from "lucide-react";
 import {
-  CANVAS_PRESETS, HUB, PROTOTYPE_SANDBOX, VIEWPORTS, currentArgs,
+  HUB, PROTOTYPE_SANDBOX, VIEWPORTS, currentArgs,
   effectiveStory, insetCropStyle, parsePrototypeConfig, renderStory, stateCombos, tabsStyle,
 } from "./prototypes";
 import {
@@ -163,19 +163,13 @@ export default function PrototypeWorkspace({
   const [layout, setLayout] = useStoredState("eon-layout", "single");
   const [gridBy, setGridBy] = useState("states");
   const [query, setQuery] = useState("");
-  // "auto" means the canvas takes its cue from the prototype theme: white for
-  // light, black for dark, so a prototype never opens on a colour it was not
-  // designed against. Picking a swatch pins it; picking the one auto would have
-  // chosen anyway hands it back, so it keeps following the theme.
-  // The old grey default is read as auto so existing sessions get the fix too.
-  const [storedCanvasBg, setStoredCanvasBg] = useStoredState("eon-canvas-background", "auto");
-  const canvasBg = (storedCanvasBg === "auto" || storedCanvasBg === "#808080")
-    ? (protoTheme === "dark" ? "#000000" : "#FFFFFF")
-    : storedCanvasBg;
-  const setCanvasBg = useCallback((next) => {
-    const auto = protoTheme === "dark" ? "#000000" : "#FFFFFF";
-    setStoredCanvasBg(next === auto ? "auto" : next);
-  }, [protoTheme, setStoredCanvasBg]);
+  // "auto" is the default surface of the prototype's theme, so a prototype never
+  // opens on a colour it was not designed against. Picking a swatch pins it;
+  // picking the default hands it back, so it keeps following the theme.
+  const defaultCanvasBg = HUB[protoTheme].bg;
+  const [storedCanvasBg, setStoredCanvasBg] = useStoredState("eon-canvas", "auto");
+  const canvasBg = storedCanvasBg === "auto" ? defaultCanvasBg : storedCanvasBg;
+  const setCanvasBg = useCallback((next) => setStoredCanvasBg(next === defaultCanvasBg ? "auto" : next), [defaultCanvasBg, setStoredCanvasBg]);
   const [liveArgs, setLiveArgs] = useState({});
   const [showUpload, setShowUpload] = useState(false);
   const [dragId, setDragId] = useState(null);
@@ -2387,17 +2381,7 @@ function CanvasControlBar({
     <>
       {!(layout === "grid" && effGridBy === "themes") && <ToolGroup label="Theme" c={c}>{segmented(["light", "dark"], protoTheme, setProtoTheme)}</ToolGroup>}
       <ToolGroup label="Background" c={c}>
-        <div className="eon-swatches">
-          {CANVAS_PRESETS.map((background) => (
-            <button className="eon-buttonish eon-swatch-hit" key={background} onClick={() => setCanvasBg(background)} title={background === "#FFFFFF" ? "White canvas" : "Black canvas"} aria-label={`Canvas background ${background}`} aria-pressed={canvasBg === background}>
-              <span style={{ background, boxShadow: canvasBg === background ? `0 0 0 2px ${c.brand}` : `0 0 0 1px ${c.border}` }} />
-            </button>
-          ))}
-          <label className="eon-swatch-hit" title="Custom canvas color">
-            <span className="eon-color-swatch" />
-            <input type="color" value={canvasBg} onChange={(event) => setCanvasBg(event.target.value)} aria-label="Custom canvas background color" />
-          </label>
-        </div>
+        <CanvasSwatches c={c} theme={protoTheme} value={canvasBg} onChange={setCanvasBg} />
       </ToolGroup>
     </>
   );
@@ -2485,17 +2469,7 @@ function CanvasViewControls({
             <ToolGroup label="Theme" c={c}>{segmented(["light", "dark"], protoTheme, setProtoTheme)}</ToolGroup>
           )}
           <ToolGroup label="Background" c={c}>
-            <div className="eon-swatches">
-              {CANVAS_PRESETS.map((background) => (
-                <button className="eon-buttonish eon-swatch-hit" key={background} onClick={() => setCanvasBg(background)} title={background === "#FFFFFF" ? "White canvas" : "Black canvas"} aria-label={`Canvas background ${background}`} aria-pressed={canvasBg === background}>
-                  <span style={{ background, boxShadow: canvasBg === background ? `0 0 0 2px ${c.brand}` : `0 0 0 1px ${c.border}` }} />
-                </button>
-              ))}
-              <label className="eon-swatch-hit" title="Custom canvas color">
-                <span className="eon-color-swatch" />
-                <input type="color" value={canvasBg} onChange={(event) => setCanvasBg(event.target.value)} aria-label="Custom canvas background color" />
-              </label>
-            </div>
+            <CanvasSwatches c={c} theme={protoTheme} value={canvasBg} onChange={setCanvasBg} />
           </ToolGroup>
         </div>
       )}
@@ -2706,6 +2680,22 @@ function ReviewInspector({
   );
 }
 
+function CanvasSwatches({ c, theme, value, onChange }) {
+  return (
+    <div className="eon-swatches">
+      {[["Default", HUB[theme].bg], ["White", "#FFFFFF"], ["Black", "#000000"]].map(([name, background]) => (
+        <button className="eon-buttonish eon-swatch-hit" key={name} onClick={() => onChange(background)} title={`${name} canvas`} aria-label={`${name} canvas`} aria-pressed={value === background}>
+          <span style={{ background, boxShadow: value === background ? `0 0 0 2px ${c.brand}` : `0 0 0 1px ${c.border}` }} />
+        </button>
+      ))}
+      <label className="eon-swatch-hit" title="Custom canvas color">
+        <span className="eon-color-swatch" />
+        <input type="color" value={value} onChange={(event) => onChange(event.target.value)} aria-label="Custom canvas background color" />
+      </label>
+    </div>
+  );
+}
+
 /* ---- A row menu inside a scrolling, transformed panel cannot escape its
    clipping with z-index alone, so it renders in a portal, fixed to where the
    trigger was, and flips above the trigger when the bottom is close. ---- */
@@ -2779,7 +2769,7 @@ function SourceSheet({ c, story, onClose, children }) {
     <>
       <button className="eon-sheet-scrim" aria-label="Close prototype source" onClick={onClose} />
       <section ref={sheetRef} className="eon-sheet" role="dialog" aria-modal="true" aria-labelledby="eon-source-title"
-        style={{ background: c.nav, borderColor: c.border, color: c.text, boxShadow: hubShadow(c) }}>
+        style={{ background: c.panel, borderColor: c.border, color: c.text, boxShadow: hubShadow(c) }}>
         <div className="eon-sheet-head" style={{ borderColor: c.border }}>
           <div>
             <strong id="eon-source-title">Prototype source</strong>

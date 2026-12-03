@@ -8,13 +8,13 @@ export const HUB = {
   // Neutral shadcn-style surfaces do the structural work. The vivid Eon accent
   // stays a supporting brand cue, while primary actions use high-contrast ink.
   //
-  // Dark elevation ladder, deepest first. Every surface picks the rung that
-  // matches how far it sits from the page, so borders stop carrying the whole
-  // structure on their own:
-  //   bg      base       the canvas well and inset cards
-  //   nav     primary    chrome: sidebar, toolbar, context panel
-  //   panel   elevated   floating bars, menus, sheets, cards
-  //   raised  control    inputs, segment tracks, counters inside a panel
+  // Elevation ladder, deepest first. Every surface picks the rung that matches
+  // how far it sits from the page, so borders stop carrying the whole structure
+  // on their own:
+  //   nav     sunken     chrome (sidebar, toolbar, context panel), inset areas
+  //   bg      default    the page, and the canvas a prototype starts on
+  //   panel   overlay    floating bars, menus, dialogs, sheets, cards
+  //   raised  control    inputs, segment tracks, counters
   //
   // `selected` is the segmented-control pill and has to read as "on" from
   // across the room, so it is ink against its track, not another shade of it:
@@ -23,16 +23,16 @@ export const HUB = {
   // from the well's inset shadow rather than from the pill's own colour.
   // Values are Safari design system tokens. Surfaces are opaque because some of
   // them float over the prototype.
-  dark: { bg: "#080808", nav: "#151618", panel: "#1C1D1F", raised: "#2C2D30", border: "rgba(201,206,214,0.15)",
+  dark: { bg: "#0B0D10", nav: "#080808", panel: "#1C1D1F", raised: "#2C2D30", border: "rgba(201,206,214,0.15)",
     text: "#FBFBFA", muted: "rgba(251,251,250,0.56)", secondary: "rgba(251,251,250,0.64)",
-    active: "#303134", brand: "#E15CF7",
+    active: "rgba(201,206,214,0.15)", brand: "#E15CF7",
     danger: "#FB4649", dangerSoft: "rgba(251,70,73,0.15)", dangerText: "#0B0D10",
     primary: "#F5D2EC", primaryText: "#0B0D10",
     selected: "#FBFBFA", selectedText: "#0B0D10",
     well: "inset 0 0 0 1px rgba(201,206,214,0.09)" },
-  light: { bg: "#F3F3F3", nav: "#FFFFFF", panel: "#FFFFFF", raised: "#E1E3E6", border: "rgba(107,114,128,0.20)",
+  light: { bg: "#FBFBFA", nav: "#F3F3F3", panel: "#FFFFFF", raised: "#E1E3E6", border: "rgba(107,114,128,0.20)",
     text: "#0B0D10", muted: "rgba(11,13,16,0.60)", secondary: "rgba(11,13,16,0.68)",
-    active: "#E1E3E6", brand: "#A30FB8",
+    active: "rgba(107,114,128,0.20)", brand: "#A30FB8",
     danger: "#9F0C13", dangerSoft: "rgba(251,70,73,0.20)", dangerText: "#FFFFFF",
     primary: "#0B0D10", primaryText: "#FFFFFF",
     selected: "#FFFFFF", selectedText: "#0B0D10",
@@ -76,8 +76,6 @@ export const STATUS_COLOR = {
   "Handoff": ["rgba(246,152,0,0.15)", "#F69800", "#8F4006"],
   "Shipped": ["rgba(64,198,90,0.15)", "#40C65A", "#0C672A"],
 };
-
-export const CANVAS_PRESETS = ["#FFFFFF", "#000000"];
 
 // Preset placeholder photos available in every prototype as {{token}} without
 // any setup. Seeded picsum URLs so each token always resolves to the same

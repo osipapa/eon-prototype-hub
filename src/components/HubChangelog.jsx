@@ -93,7 +93,7 @@ export function HubChangelogDialog({ c, open, onClose, newSince = "" }) {
         aria-modal="true"
         aria-labelledby="eon-changelog-title"
         className="eon-modal eon-changelog-dialog"
-        style={{ background: c.nav, borderColor: c.border }}
+        style={{ background: c.panel, borderColor: c.border }}
       >
         <div className="eon-modal-head" style={{ borderColor: c.border }}>
           <strong id="eon-changelog-title" style={{ color: c.text }}>What's new</strong>

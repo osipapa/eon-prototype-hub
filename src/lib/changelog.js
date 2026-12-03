@@ -37,7 +37,7 @@ export const CHANGELOG = [
       {
         label: "Design",
         items: [
-          "The hub's colours now come from the new Safari design system: purple accents, neutral greys, lighter side panels in dark mode, and pink main buttons there.",
+          "The hub's colours now come from the new Safari design system: purple accents, neutral greys, and pink main buttons in dark mode. The canvas starts on its default background.",
         ],
       },
       {

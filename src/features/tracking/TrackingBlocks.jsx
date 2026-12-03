@@ -72,11 +72,11 @@ function TapToEvent({ c }) {
       caption="One tap, one event, four typed properties. Numbers, booleans, and strings each look different in a report, so the type is part of the contract.">
       <Arrow id="eon-fig-tap" c={c} />
       {/* phone */}
-      <rect x={30} y={16} width={200} height={268} rx="24" fill={c.bg} stroke={c.border} strokeWidth="1.5" />
+      <rect x={30} y={16} width={200} height={268} rx="24" fill={c.nav} stroke={c.border} strokeWidth="1.5" />
       <rect x={38} y={24} width={184} height={252} rx="18" fill={c.panel} />
       <rect x={104} y={30} width={52} height="6" rx="3" fill={c.border} />
       <text x={130} y={64} textAnchor="middle" fill={c.text} fontSize="11.5" fontWeight="650">Trip Summary</text>
-      <rect x={50} y={80} width={160} height={110} rx="12" fill={c.bg} stroke={c.border} />
+      <rect x={50} y={80} width={160} height={110} rx="12" fill={c.nav} stroke={c.border} />
       <text x={130} y={104} textAnchor="middle" fill={c.text} fontSize="11" fontWeight="600">Rate your trip</text>
       {[0, 1, 2, 3, 4].map((i) => star(78 + i * 26, 130, i < 4))}
       <circle cx={156} cy={130} r="15" fill="none" stroke={c.brand} strokeWidth="1.2" strokeDasharray="3 2" />
@@ -88,7 +88,7 @@ function TapToEvent({ c }) {
       <text x={261} y={118} textAnchor="middle" fill={c.muted} fontSize="9.5" fontStyle="italic">fires</text>
 
       {/* event */}
-      <rect x={294} y={40} width={272} height={200} rx="12" fill={c.bg} stroke={c.brand} strokeWidth="1.5" />
+      <rect x={294} y={40} width={272} height={200} rx="12" fill={c.nav} stroke={c.brand} strokeWidth="1.5" />
       <text x={310} y={66} fill={c.muted} fontSize="9.5">event</text>
       <text x={310} y={86} fill={c.text} fontSize="13" fontWeight="650">Trip Reviewed</text>
       <text x={310} y={112} fill={c.muted} fontSize="9.5">properties</text>
@@ -98,7 +98,7 @@ function TapToEvent({ c }) {
       <text x={597} y={118} textAnchor="middle" fill={c.muted} fontSize="9.5" fontStyle="italic">to</text>
 
       {/* mixpanel */}
-      <rect x={630} y={92} width={116} height={76} rx="12" fill={c.bg} stroke={c.border} />
+      <rect x={630} y={92} width={116} height={76} rx="12" fill={c.nav} stroke={c.border} />
       <text x={688} y={124} textAnchor="middle" fill={c.text} fontSize="12" fontWeight="650">Mixpanel</text>
       <text x={688} y={142} textAnchor="middle" fill={c.muted} fontSize="9.5">Live View, then reports</text>
 
@@ -147,11 +147,11 @@ function ReviewFlow({ c }) {
       <Arrow id="eon-fig-flow" c={c} />
       {stops.map((stop, i) => (
         <g key={stop.event}>
-          <rect x={stop.x} y={20} width={172} height={64} rx="10" fill={c.bg} stroke={c.border} />
+          <rect x={stop.x} y={20} width={172} height={64} rx="10" fill={c.nav} stroke={c.border} />
           <text x={stop.x + 12} y={42} fill={c.text} fontSize="11" fontWeight="600">{stop.screen}</text>
           <text x={stop.x + 12} y={60} fill={c.muted} fontSize="9.5" fontStyle="italic">{stop.action}</text>
           <path d={`M${stop.x + 86},84 L${stop.x + 86},110`} {...line} />
-          <rect x={stop.x} y={112} width={172} height={58} rx="10" fill={c.bg} stroke={c.brand} strokeWidth="1.2" />
+          <rect x={stop.x} y={112} width={172} height={58} rx="10" fill={c.nav} stroke={c.brand} strokeWidth="1.2" />
           <text x={stop.x + 12} y={134} fill={c.text} fontSize="10.5" fontWeight="650">{stop.event}</text>
           <text x={stop.x + 12} y={152} fill={c.muted} fontSize="9" fontStyle="italic">{stop.note}</text>
           {i < stops.length - 1 && <path d={`M${stop.x + 172},52 L${stop.x + 186},52`} {...line} />}
@@ -369,7 +369,7 @@ function Arrow({ id, c }) {
 function Box({ c, x, y, w, h, title, sub, accent, mono }) {
   return (
     <g>
-      <rect x={x} y={y} width={w} height={h} rx="10" fill={c.bg} stroke={accent ? c.brand : c.border} strokeWidth={accent ? 1.5 : 1} />
+      <rect x={x} y={y} width={w} height={h} rx="10" fill={c.nav} stroke={accent ? c.brand : c.border} strokeWidth={accent ? 1.5 : 1} />
       <text x={x + w / 2} y={y + (sub ? h / 2 - 4 : h / 2 + 4)} textAnchor="middle" fill={c.text} fontSize="11.5" fontWeight="600" fontFamily={mono ? MONO : undefined}>{title}</text>
       {sub && <text x={x + w / 2} y={y + h / 2 + 12} textAnchor="middle" fill={c.muted} fontSize="9.5">{sub}</text>}
     </g>
@@ -403,7 +403,7 @@ function Line({ c, x, y, size = 10.5, parts }) {
 function Panel({ c, x, y, w, h, title, accent }) {
   return (
     <>
-      <rect x={x} y={y} width={w} height={h} rx="10" fill={c.bg} stroke={accent ? c.brand : c.border} strokeWidth={accent ? 1.5 : 1} />
+      <rect x={x} y={y} width={w} height={h} rx="10" fill={c.nav} stroke={accent ? c.brand : c.border} strokeWidth={accent ? 1.5 : 1} />
       <text x={x + 14} y={y + 20} fill={c.text} fontSize="11.5" fontWeight="600">{title}</text>
     </>
   );
@@ -576,7 +576,7 @@ function StepOutcome({ c }) {
       <StepTitle c={c}>6 · What each side ends up with</StepTitle>
       {cols.map((col) => (
         <g key={col.title}>
-          <rect x={col.x} y={40} width={236} height={186} rx="10" fill={c.bg} stroke={c.border} />
+          <rect x={col.x} y={40} width={236} height={186} rx="10" fill={c.nav} stroke={c.border} />
           <text x={col.x + 14} y={62} fill={c.text} fontSize="11.5" fontWeight="600">{col.title}</text>
           <text x={col.x + 14} y={78} fill={c.muted} fontSize="9.5" fontStyle="italic">{col.sub}</text>
           {col.chips.map(([k, text], i) => (
@@ -652,7 +652,7 @@ function ButtonFlow({ c }) {
     <Figure c={c} viewBox="0 0 760 210" label="A button with two attributes becomes a OneLink from the script's table on page load, and the campaign details are added when it is tapped."
       caption="Two attributes in Webflow. The script supplies the URL on page load and the campaign details on tap.">
       <Arrow id="eon-fig-btn" c={c} />
-      <rect x={12} y={30} width={216} height={150} rx="10" fill={c.bg} stroke={c.border} />
+      <rect x={12} y={30} width={216} height={150} rx="10" fill={c.nav} stroke={c.border} />
       <text x={24} y={52} fill={c.text} fontSize="11.5" fontWeight="600">In Webflow</text>
       {row(24, 78, '<a', true)}
       {row(36, 96, 'data-onelink="subscription"')}
@@ -664,7 +664,7 @@ function ButtonFlow({ c }) {
       <path d="M228,105 L268,105" {...line} />
       <Note c={c} x={248} y={92}>on load</Note>
 
-      <rect x={272} y={30} width={216} height={150} rx="10" fill={c.bg} stroke={c.brand} strokeWidth="1.5" />
+      <rect x={272} y={30} width={216} height={150} rx="10" fill={c.nav} stroke={c.brand} strokeWidth="1.5" />
       <text x={284} y={52} fill={c.text} fontSize="11.5" fontWeight="600">The script's table</text>
       {row(284, 78, 'book         → …/eonrides')}
       {row(284, 96, 'download     → …/download_app')}
@@ -675,7 +675,7 @@ function ButtonFlow({ c }) {
       <path d="M488,105 L528,105" {...line} />
       <Note c={c} x={508} y={92}>on tap</Note>
 
-      <rect x={532} y={30} width={216} height={150} rx="10" fill={c.bg} stroke={c.border} />
+      <rect x={532} y={30} width={216} height={150} rx="10" fill={c.nav} stroke={c.border} />
       <text x={544} y={52} fill={c.text} fontSize="11.5" fontWeight="600">The link, as tapped</text>
       {row(544, 78, 'go.eonrides.com/nQbG/subs', true)}
       {row(544, 96, '+ campaign, as af_channel…')}
@@ -703,17 +703,17 @@ function DeepLinkPhone({ c }) {
       <Note c={c} x={458} y={54} anchor="end">opens this screen</Note>
       <Note c={c} x={458} y={248} anchor="end">shows this popup</Note>
 
-      <rect x={470} y={16} width={230} height={268} rx="26" fill={c.bg} stroke={c.border} strokeWidth="1.5" />
+      <rect x={470} y={16} width={230} height={268} rx="26" fill={c.nav} stroke={c.border} strokeWidth="1.5" />
       <rect x={478} y={24} width={214} height={252} rx="20" fill={c.panel} />
       <rect x={555} y={30} width={60} height="6" rx="3" fill={c.border} />
       <text x={585} y={70} textAnchor="middle" fill={c.text} fontSize="13" fontWeight="650">Subscriptions</text>
       {[92, 120, 148].map((y, i) => (
         <g key={y}>
-          <rect x={492} y={y} width={186} height="20" rx="6" fill={c.bg} />
+          <rect x={492} y={y} width={186} height="20" rx="6" fill={c.nav} />
           <rect x={500} y={y + 6} width={i === 1 ? 90 : 70} height="8" rx="4" fill={c.border} />
         </g>
       ))}
-      <rect x={490} y={196} width={190} height={66} rx="12" fill={c.bg} stroke={c.brand} strokeWidth="1.2" />
+      <rect x={490} y={196} width={190} height={66} rx="12" fill={c.nav} stroke={c.brand} strokeWidth="1.2" />
       <text x={585} y={222} textAnchor="middle" fill={c.text} fontSize="11.5" fontWeight="600">Promo code applied</text>
       <text x={585} y={242} textAnchor="middle" fill={c.brand} fontSize="12" fontWeight="650" fontFamily={MONO}>EON99</text>
     </Figure>

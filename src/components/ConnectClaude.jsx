@@ -192,7 +192,7 @@ function ConnectClaudeDialog({ c, isAdmin, initialPlatform, onClose }) {
   return (
     <div className="eon-modal-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="eon-connect-title"
-        className="eon-modal eon-connect-dialog" style={{ background: c.nav, borderColor: c.border }}>
+        className="eon-modal eon-connect-dialog" style={{ background: c.panel, borderColor: c.border }}>
         <div className="eon-modal-head" style={{ borderColor: c.border }}>
           <span className="eon-changelog-mark eon-accent-icon" style={{ background: c.active, color: c.brand }}>
             <Plug size={15} />

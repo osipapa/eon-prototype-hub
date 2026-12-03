@@ -216,7 +216,7 @@ export function LinearCard({ c, story, live, identifier, issueUrl }) {
   const clickable = Boolean(safeIssueUrl);
   return (
     <div className="eon-linear-card"
-      style={{ flex: "1 1 auto", minHeight: 240, borderRadius: 12, border: `1px solid ${c.border}`, background: c.bg, padding: 16, display: "flex", flexDirection: "column", color: c.text, overflow: "hidden" }}>
+      style={{ flex: "1 1 auto", minHeight: 240, borderRadius: 12, border: `1px solid ${c.border}`, background: c.nav, padding: 16, display: "flex", flexDirection: "column", color: c.text, overflow: "hidden" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
         <LinearIcon size={15} style={{ color: c.muted }} />
         <span style={{ fontSize: 12, fontWeight: 500, color: c.muted, background: c.raised, padding: "3px 8px", borderRadius: 6 }}>{live?.identifier || identifier || "ISSUE"}</span>
@@ -328,12 +328,12 @@ export function UploadPanel({
             : "Drag & drop a .html file here, or"}
         </span>
         <button type="button" onClick={() => fileInputRef.current?.click()}
-          style={{ minHeight: 32, padding: "0 12px", border: `1px solid ${c.border}`, borderRadius: 8, background: c.bg, color: c.brand, cursor: "pointer", fontSize: 13, flexShrink: 0 }}>
+          style={{ minHeight: 32, padding: "0 12px", border: `1px solid ${c.border}`, borderRadius: 8, background: c.nav, color: c.brand, cursor: "pointer", fontSize: 13, flexShrink: 0 }}>
           {hasHtml ? "Re-upload" : "Browse files"}
         </button>
         {canLinkFile && (
           <button type="button" onClick={onLinkFile} title="Render this prototype from a file on disk. Every editor save syncs automatically"
-            style={{ minHeight: 32, padding: "0 12px", border: `1px solid ${c.border}`, borderRadius: 8, background: c.bg, color: c.brand, cursor: "pointer", fontSize: 13, flexShrink: 0 }}>
+            style={{ minHeight: 32, padding: "0 12px", border: `1px solid ${c.border}`, borderRadius: 8, background: c.nav, color: c.brand, cursor: "pointer", fontSize: 13, flexShrink: 0 }}>
             Link local file
           </button>
         )}
@@ -599,8 +599,8 @@ export function MediaManager({ c, assets, onSetAsset, onDeleteAsset }) {
         <form className="eon-media-draft" onSubmit={(event) => { event.preventDefault(); addImage(); }}
           style={{ background: c.panel, borderColor: c.border }}>
           {draft.mode === "file" && (draft.file.type.startsWith("video/")
-            ? <video src={stagedPreview} className="eon-media-draft-thumb" muted autoPlay loop playsInline style={{ background: c.bg }} />
-            : <img src={stagedPreview} alt="" className="eon-media-draft-thumb" style={{ background: c.bg }} />)}
+            ? <video src={stagedPreview} className="eon-media-draft-thumb" muted autoPlay loop playsInline style={{ background: c.nav }} />
+            : <img src={stagedPreview} alt="" className="eon-media-draft-thumb" style={{ background: c.nav }} />)}
           <div className="eon-media-draft-fields">
             {draft.mode === "file"
               ? <span className="eon-media-draft-file" style={{ color: c.muted }}><span style={{ color: c.text }}>{draft.file.name}</span> · {formatBytes(draft.file.size)}</span>
@@ -658,8 +658,8 @@ export function MediaManager({ c, assets, onSetAsset, onDeleteAsset }) {
             </div>
             <Input value={ph.label} onChange={(e) => setPh({ ...ph, label: e.target.value })} placeholder={`Label (default ${ph.w}×${ph.h})`} aria-label="Placeholder label" style={{ ...field, marginBottom: 8 }} />
             <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
-              <input type="color" value={ph.bg} onChange={(e) => setPh({ ...ph, bg: e.target.value })} aria-label="Placeholder background color" style={{ flex: 1, height: 34, borderRadius: 8, border: `1px solid ${c.border}`, background: c.bg }} />
-              <input type="color" value={ph.fg} onChange={(e) => setPh({ ...ph, fg: e.target.value })} aria-label="Placeholder foreground color" style={{ flex: 1, height: 34, borderRadius: 8, border: `1px solid ${c.border}`, background: c.bg }} />
+              <input type="color" value={ph.bg} onChange={(e) => setPh({ ...ph, bg: e.target.value })} aria-label="Placeholder background color" style={{ flex: 1, height: 34, borderRadius: 8, border: `1px solid ${c.border}`, background: c.nav }} />
+              <input type="color" value={ph.fg} onChange={(e) => setPh({ ...ph, fg: e.target.value })} aria-label="Placeholder foreground color" style={{ flex: 1, height: 34, borderRadius: 8, border: `1px solid ${c.border}`, background: c.nav }} />
             </div>
             <div style={{ display: "flex", gap: 6 }}>
               <Input value={ph.name} onChange={(e) => setPh({ ...ph, name: e.target.value })} placeholder="Save as (e.g. blankHero)" aria-label="Placeholder asset name" style={field} />
@@ -667,7 +667,7 @@ export function MediaManager({ c, assets, onSetAsset, onDeleteAsset }) {
             </div>
             <p style={{ fontSize: 11, color: c.muted, marginTop: 8 }}>Or drop <code style={{ color: c.text }}>{'{{placeholder:320x180}}'}</code> straight into a prototype.</p>
           </div>
-          <div style={{ border: `1px solid ${c.border}`, borderRadius: 10, overflow: "hidden", display: "flex", justifyContent: "center", background: c.bg, padding: 12 }}>
+          <div style={{ border: `1px solid ${c.border}`, borderRadius: 10, overflow: "hidden", display: "flex", justifyContent: "center", background: c.nav, padding: 12 }}>
             <img src={phData} alt="placeholder" style={{ maxWidth: "100%", maxHeight: 180, objectFit: "contain" }} />
           </div>
         </div>
@@ -724,7 +724,7 @@ function MediaTile({ c, item, busy, copied, onCopyToken, onCopyLink, onPickFile,
       onDragOver={(event) => { if (!dragsFiles(event)) return; event.preventDefault(); event.stopPropagation(); setDragOver(true); }}
       onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setDragOver(false); }}
       onDrop={(event) => { if (!dragsFiles(event)) return; event.preventDefault(); event.stopPropagation(); setDragOver(false); onDropFile(event.dataTransfer.files?.[0]); }}>
-      <div className="eon-media-thumb" style={{ background: c.bg }}>
+      <div className="eon-media-thumb" style={{ background: c.nav }}>
         {item.previewHtml
           ? <span dangerouslySetInnerHTML={{ __html: item.previewHtml }} />
           : item.previewSrc && !broken
