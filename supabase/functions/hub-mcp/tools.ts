@@ -2,8 +2,8 @@
 // MediaStore, so the compare-and-swap logic is tested against fakes.
 import { applyEdit, applyEdits, contextAround, type EditSpec, pageLines, searchLines, sha256Hex } from "./lib.ts";
 import {
-  checkPrototype, type Control, controlProblems, defaultsProblems, effectiveStates, fileControls, formatFindings, readConfig,
-  VIEWPORT_KEYS,
+  checkPrototype, type Control, controlProblems, defaultsProblems, effectiveStates, fileControls, formatFindings, MAX_STATES,
+  readConfig, VIEWPORT_KEYS,
 } from "./check.ts";
 import {
   decodeBase64, extensionFor, type InlineMedia, inlineMedia, kb, MAX_VIDEO_BYTES, MEDIA_KEY, mediaProblem,
@@ -154,7 +154,7 @@ function statesReport(row: ProtoRow): string {
 }
 
 // Every combination of the controls' options, capped like the hub's grid.
-function stateCombos(controls: Control[], cap = 16): Record<string, string>[] {
+function stateCombos(controls: Control[], cap = MAX_STATES): Record<string, string>[] {
   let out: Record<string, string>[] = [{}];
   for (const control of controls) {
     out = out.flatMap((combo) => control.options.map((option) => ({ ...combo, [control.key]: option }))).slice(0, cap);

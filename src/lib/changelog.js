@@ -40,6 +40,7 @@ export const CHANGELOG = [
           "Clicking any comment left in a popup, menu or later step opens it again, older comments included.",
           "A pin keeps its place when the prototype around it is edited. If its spot is gone, the comment says so.",
           "With a popup open, pins on the page behind it are hidden.",
+          "The State menu and grid hold up to 24 states, up from 16.",
         ],
       },
     ],

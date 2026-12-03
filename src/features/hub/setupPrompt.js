@@ -1,4 +1,4 @@
-import { MAPBOX, MOBILE_SAFE_AREA, PRESET_MEDIA, VIEWPORTS, isVideoUrl, safeMediaUrl } from "./prototypes.js";
+import { MAPBOX, MAX_STATES, MOBILE_SAFE_AREA, PRESET_MEDIA, VIEWPORTS, isVideoUrl, safeMediaUrl } from "./prototypes.js";
 
 const CONTROL_KEY = /^[a-z][a-z0-9_-]*$/;
 const MEDIA_KEY = /^[A-Za-z0-9][A-Za-z0-9_.-]*$/;
@@ -131,8 +131,8 @@ export function buildSetupPrompt({
     },
   };
 
-  const combinationWarning = combinations > 16
-    ? `\nIMPORTANT: the current controls produce ${combinations} combinations. The hub renders at most 16 state tiles. Reduce or consolidate options unless the brief explicitly requires all of them.`
+  const combinationWarning = combinations > MAX_STATES
+    ? `\nIMPORTANT: the current controls produce ${combinations} combinations. The hub renders at most ${MAX_STATES} state tiles. Reduce or consolidate options unless the brief explicitly requires all of them.`
     : "";
   const defaultLiteral = JSON.stringify(effectiveDefaults);
   const mapsSection = MAPBOX.accessToken ? `5) MAPS
@@ -150,7 +150,7 @@ export function buildSetupPrompt({
       config: { basemap: { lightPreset: story.theme === "dark" ? "night" : "day" } },
     });
 - Default to New York unless the brief names somewhere else. Use fixed mock coordinates for places, routes, and the user's position; the sandbox has no geolocation, so never call navigator.geolocation.
-- Create at most one map per document, and skip intro fly-to animations; the hub reloads the frame on every state change and the state grid can render 16 frames at once.
+- Create at most one map per document, and skip intro fly-to animations; the hub reloads the frame on every state change and the state grid can render ${MAX_STATES} frames at once.
 - Draw markers as HTML elements (new mapboxgl.Marker({ element })) styled with the prototype's own tokens, and routes as a GeoJSON line layer added on the map's load event.
 - The map is a full-bleed background: it runs edge to edge under the Dynamic Island and the home indicator, while text, sheets, and controls stay inside the safe areas.
 - Keep the Mapbox logo and attribution visible; the terms require them. Compact attribution in a corner clear of the home indicator is fine.
@@ -197,7 +197,7 @@ ${JSON.stringify(context, null, 2)}${combinationWarning}
 - New keys must match ${CONTROL_KEY}, be unique, and use non-empty unique string options. Every default must reference an existing key and one of its options.
 - Stored project controls take precedence over eon-config controls. Stored defaults override matching eon-config defaults. The generated context already reflects that merge.
 - Every declared option must produce a meaningfully distinct, complete state. Handle missing or unknown arguments with a safe default.
-- Keep the Cartesian product of control options at 16 or fewer because the state grid caps previews at 16.
+- Keep the Cartesian product of control options at ${MAX_STATES} or fewer because the state grid caps previews at ${MAX_STATES}.
 
 4) LIVE MEDIA VARIABLES
 - Use only the exact availableMediaTokens from the generated context. They are current shared variables; adding, removing, or replacing an asset changes the next generated prompt.

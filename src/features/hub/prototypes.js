@@ -363,12 +363,15 @@ export function parsePrototypeConfig(html) {
   } catch { return {}; }
 }
 
+// The most states the grid shows. hub-mcp checks for the same number (check.ts).
+export const MAX_STATES = 24;
+
 // All combinations of a story's controls, e.g. plan×state -> [{plan,state},...].
 // Returns null when the story has no controls.
-export function stateCombos(project, cap = 16) {
+export function stateCombos(project, cap = MAX_STATES) {
   const controls = project?.controls || [];
   if (!controls.length) return null;
-  const limit = Number.isFinite(cap) ? Math.max(0, Math.floor(cap)) : 16;
+  const limit = Number.isFinite(cap) ? Math.max(0, Math.floor(cap)) : MAX_STATES;
   if (limit === 0) return [];
   let out = [{}];
   for (const ctrl of controls) {

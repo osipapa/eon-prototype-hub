@@ -6,7 +6,7 @@ import { inlineMedia, isVideoUrl, kb, PRESET_MEDIA_KEYS } from "./media.ts";
 
 export const VIEWPORT_KEYS = ["desktop", "laptop", "tablet", "mobile"];
 export const CONTROL_KEY = /^[a-z][a-z0-9_-]*$/;
-export const MAX_STATES = 16;
+export const MAX_STATES = 24;
 const ANIMATION_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const LARGE_INLINE_BYTES = 50 * 1024;
 const MAX_HTML_BYTES = 2 * 1024 * 1024;

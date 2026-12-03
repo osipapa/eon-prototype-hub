@@ -32,20 +32,20 @@ Deno.test("deliverable: doctype, fence, meta tags, local files", () => {
   assert(!has(fine, "References local files"));
 });
 
-Deno.test("states: invalid JSON, bad viewport, keys, defaults, and the 16-state cap", () => {
+Deno.test("states: invalid JSON, bad viewport, keys, defaults, and the state cap", () => {
   assert(has(checkPrototype(page("", "", "{ controls: [] }")), "isn't valid JSON", "error"));
   const findings = checkPrototype(page("", "", JSON.stringify({
     viewport: "watch",
     controls: [
       { key: "Plan", options: ["a", "b", "c"] },
       { key: "state", options: ["x", "y", "z"] },
-      { key: "size", options: ["s", "m"] },
+      { key: "size", options: ["s", "m", "l"] },
     ],
     defaults: { state: "w", missing: "a" },
   })));
   assert(has(findings, 'viewport "watch"', "error"));
   assert(has(findings, 'key "Plan" must match', "error"));
-  assert(has(findings, "18 state combinations", "error"));
+  assert(has(findings, "27 state combinations", "error"));
   assert(has(findings, 'defaults.state "w" isn\'t one of its options', "error"));
   assert(has(findings, "defaults.missing has no matching control", "error"));
   assert(has(checkPrototype(page("", "", "{}")), 'no "viewport"', "warning"));
