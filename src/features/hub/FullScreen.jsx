@@ -22,7 +22,7 @@ export default function FullScreen({ projects, media, view, onNeedHtml }) {
   }, [story]);
 
   return (
-    <div className={`eon-mirror${theme === "light" ? " is-light" : ""}`}>
+    <div className={`eon-mirror${theme === "light" ? " is-light light" : ""}`}>
       {html
         ? <iframe className="eon-mirror-frame" style={crop} title={story.title} sandbox={PROTOTYPE_SANDBOX} referrerPolicy="no-referrer" srcDoc={html} />
         : <p className="eon-mirror-message">This prototype isn't in your workspace, or it was deleted.</p>}

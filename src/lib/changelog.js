@@ -35,6 +35,12 @@ export const CHANGELOG = [
         ],
       },
       {
+        label: "Design",
+        items: [
+          "The hub's colours now come from the new Safari design system: purple accents, neutral greys, lighter side panels in dark mode, and pink main buttons there.",
+        ],
+      },
+      {
         label: "Behavior",
         items: [
           "Clicking any comment left in a popup, menu or later step opens it again, older comments included.",

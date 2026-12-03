@@ -2271,7 +2271,7 @@ function WorkspaceToolbar({
                 className="eon-story-status"
                 title={linearConnection.kind === "connected" ? "Synced from Linear" : linearConnection.label}
                 style={{
-                  background: `${linearConnection.color}26`,
+                  background: `color-mix(in srgb, ${linearConnection.color} 15%, transparent)`,
                   color: linearConnection.color,
                   border: 0,
                   fontWeight: 600,

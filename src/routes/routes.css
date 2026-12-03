@@ -1,22 +1,22 @@
 .route-shell {
-  /* Safari design system, dark mode. */
-  --route-bg: #0c0d0e;
-  --route-surface: #151618;
-  --route-surface-raised: #1c1d1f;
-  --route-border: rgba(255, 255, 255, 0.1);
-  --route-border-strong: rgba(255, 255, 255, 0.13);
-  --route-text: #f7f8fa;
-  --route-secondary: #a1a7b3;
-  --route-muted: #8b919d;
-  --route-brand: #ff8dd6;
-  --route-brand-gradient: linear-gradient(135deg, #d1008f 0%, #ff8dd6 100%);
-  --route-primary: #f7f8fa;
-  --route-primary-hover: #dfe3e8;
-  --route-danger: #ff6259;
-  --route-danger-soft: rgba(255, 98, 89, 0.16);
-  --route-success: #5fd38a;
-  --route-success-soft: rgba(95, 211, 138, 0.16);
-  --route-card-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
+  /* Safari design system, dark mode: these pages have no light theme. */
+  --route-bg: var(--ds-surface);
+  --route-surface: var(--ds-surface-raised);
+  --route-surface-raised: var(--ds-surface-overlay);
+  --route-border: var(--ds-border);
+  --route-border-strong: var(--ds-neutral-pressed);
+  --route-text: var(--ds-text);
+  --route-secondary: var(--ds-text-subtle);
+  --route-muted: var(--ds-text-subtlest);
+  --route-brand: var(--ds-icon-brand);
+  --route-brand-gradient: var(--eon-accent-gradient);
+  --route-primary: var(--ds-primary);
+  --route-primary-hover: var(--ds-primary-hovered);
+  --route-danger: var(--ds-text-danger);
+  --route-danger-soft: var(--ds-danger-subtle);
+  --route-success: var(--ds-text-success);
+  --route-success-soft: var(--ds-success-subtle);
+  --route-card-shadow: var(--shadow-surface);
   width: 100%;
   min-height: 100vh;
   min-height: 100dvh;
@@ -187,7 +187,7 @@
 .route-input:focus,
 .route-select:focus {
   border-color: var(--route-brand);
-  box-shadow: 0 0 0 3px rgba(255, 141, 214, 0.16);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ds-icon-brand) 16%, transparent);
 }
 
 .route-input:disabled,
@@ -294,7 +294,7 @@
 
 .route-button--secondary:hover:not(:disabled),
 .route-button--quiet:hover:not(:disabled) {
-  background: #2a2e35;
+  background: var(--ds-neutral-hovered);
   color: var(--route-text);
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.13);
 }
@@ -348,7 +348,7 @@
 .route-icon-button--danger:hover:not(:disabled) {
   background: var(--route-danger-soft);
   color: var(--route-danger);
-  box-shadow: 0 0 0 1px rgba(255, 98, 89, 0.25);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--route-danger) 25%, transparent);
 }
 
 .route-inline-error {
@@ -378,7 +378,7 @@
 
 .route-state--error {
   background: var(--route-danger-soft);
-  box-shadow: 0 0 0 1px rgba(255, 98, 89, 0.18) inset;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--route-danger) 18%, transparent) inset;
 }
 
 .route-state-icon {
@@ -397,7 +397,7 @@
 .route-section-icon svg,
 
 .route-state--error .route-state-icon {
-  background: rgba(255, 98, 89, 0.12);
+  background: color-mix(in srgb, var(--route-danger) 12%, transparent);
   color: var(--route-danger);
 }
 
@@ -430,7 +430,7 @@
   overflow: hidden;
   padding: clamp(24px, 5vw, 64px);
   background:
-    radial-gradient(circle at 18% 12%, rgba(255, 141, 214, 0.055), transparent 30%),
+    radial-gradient(circle at 18% 12%, color-mix(in srgb, var(--ds-icon-brand) 5.5%, transparent), transparent 30%),
     radial-gradient(circle at 84% 82%, rgba(255, 255, 255, 0.028), transparent 26%),
     var(--route-bg);
 }
@@ -500,7 +500,9 @@
    keeps the consent screen, which shares .auth-shell, as it was. */
 
 .auth-shell--blueprint {
-  --route-brand: #f7f8fa;
+  --route-brand: var(--ds-text);
+  --route-primary: var(--ds-neutral-bold);
+  --route-primary-hover: var(--ds-neutral-bold-hovered);
   background: #000;
 }
 
@@ -565,14 +567,14 @@
 }
 
 .auth-shell--blueprint .route-input:focus {
-  box-shadow: 0 0 0 3px rgba(247, 248, 250, 0.14);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ds-text) 14%, transparent);
 }
 
 /* Admin ------------------------------------------------------------------ */
 
 .admin-shell {
   background:
-    radial-gradient(circle at 50% -18%, rgba(255, 141, 214, 0.045), transparent 31%),
+    radial-gradient(circle at 50% -18%, color-mix(in srgb, var(--ds-icon-brand) 4.5%, transparent), transparent 31%),
     var(--route-bg);
 }
 
@@ -660,13 +662,13 @@
 .route-notice--success {
   background: var(--route-success-soft);
   color: var(--route-success);
-  box-shadow: 0 0 0 1px rgba(95, 211, 138, 0.18) inset;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--route-success) 18%, transparent) inset;
 }
 
 .route-notice--error {
   background: var(--route-danger-soft);
   color: var(--route-danger);
-  box-shadow: 0 0 0 1px rgba(255, 98, 89, 0.18) inset;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--route-danger) 18%, transparent) inset;
 }
 
 .route-notice > svg {
@@ -962,7 +964,7 @@
   padding: 14px 16px;
   border-radius: 14px;
   background: var(--route-success-soft);
-  box-shadow: 0 0 0 1px rgba(95, 211, 138, 0.22);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--route-success) 22%, transparent);
 }
 
 .admin-created strong { color: var(--route-text); font-size: 13px; }

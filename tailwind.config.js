@@ -21,7 +21,7 @@ export default {
         card: { DEFAULT: "hsl(var(--card))", foreground: "hsl(var(--card-foreground))" },
       },
       borderRadius: { lg: "var(--radius-md)", md: "var(--radius-sm)", sm: "var(--radius-xs)", pill: "var(--radius-pill)" },
-      spacing: { page: "var(--space-page)" },
+      spacing: { page: "var(--space-700)" },
     },
   },
   plugins: [require("tailwindcss-animate")],

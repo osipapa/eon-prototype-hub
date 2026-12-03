@@ -1,18 +1,18 @@
 .eon-coach-root,
 .eon-coach-root * { box-sizing: border-box; }
 
-/* Follows the hub's light or dark theme, with the hub's neutral buttons.
+/* Follows the hub's light or dark theme, with the hub's buttons.
    Outlines are the accent at 20% so the highlight frames without glaring. */
 .eon-coach-root {
   --coach-card: rgba(28, 29, 31, .97);   /* Safari elevation/surface/overlay */
-  --coach-text: #F7F8FA;
-  --coach-muted: #A1A7B3;
-  --coach-line: rgba(255, 255, 255, .1);
-  --coach-raised: #2A2E35;
-  --coach-hover: #3D424B;
-  --coach-primary: #F7F8FA;
+  --coach-text: #FBFBFA;
+  --coach-muted: rgba(251,251,250,0.64);
+  --coach-line: rgba(201,206,214,0.15);
+  --coach-raised: #2C2D30;
+  --coach-hover: #36373A;
+  --coach-primary: #F5D2EC;
   --coach-primary-text: #0B0D10;
-  --coach-outline: rgba(255, 141, 214, .2);
+  --coach-outline: rgba(225,92,247,0.20);
   position: fixed;
   inset: 0;
   z-index: 1000;
@@ -36,13 +36,13 @@
 .eon-coach-root.is-light {
   --coach-card: rgba(255, 255, 255, .98);
   --coach-text: #0B0D10;
-  --coach-muted: #5B6170;
-  --coach-line: rgba(11, 13, 16, .09);
-  --coach-raised: #F0F2F5;
-  --coach-hover: #E5E8EC;
+  --coach-muted: rgba(11,13,16,0.68);
+  --coach-line: rgba(107,114,128,0.20);
+  --coach-raised: #EDEEF0;
+  --coach-hover: #E1E3E6;
   --coach-primary: #0B0D10;
   --coach-primary-text: #FFFFFF;
-  --coach-outline: rgba(209, 0, 143, .2);
+  --coach-outline: rgba(163,15,184,0.20);
 }
 
 .eon-coach-root.is-ready .eon-coach-scrim { opacity: 1; }

@@ -21,18 +21,19 @@ export const HUB = {
   // 12.4:1 in dark, where the pill is the light one. Light mode keeps the
   // white-pill-in-a-well reading, so the track is deepened and the lift comes
   // from the well's inset shadow rather than from the pill's own colour.
-  // Values are Safari design system tokens (stone / neutral / magenta palette).
-  dark: { bg: "#080808", nav: "#0C0D0E", panel: "#1C1D1F", raised: "#2A2E35", border: "rgba(255,255,255,0.10)",
-    text: "#F7F8FA", muted: "#A1A7B3", secondary: "rgba(247,248,250,0.72)",
-    hover: "#2A2E35", active: "#1C2027", brand: "#FF8DD6",
-    danger: "#FF6259", dangerSoft: "rgba(255,98,89,0.16)", dangerText: "#0B0D10",
-    primary: "#F7F8FA", primaryText: "#0B0D10",
-    selected: "#F7F8FA", selectedText: "#0B0D10",
-    well: "inset 0 0 0 1px rgba(255,255,255,0.07)" },
-  light: { bg: "#F0F2F5", nav: "#FFFFFF", panel: "#FFFFFF", raised: "#DFE3E8", border: "rgba(11,13,16,0.09)",
-    text: "#0B0D10", muted: "#5B6170", secondary: "rgba(11,13,16,0.72)",
-    hover: "#F0F2F5", active: "#DFE3E8", brand: "#D1008F",
-    danger: "#BB0C04", dangerSoft: "#FFF2F0", dangerText: "#FFFFFF",
+  // Values are Safari design system tokens. Surfaces are opaque because some of
+  // them float over the prototype.
+  dark: { bg: "#080808", nav: "#151618", panel: "#1C1D1F", raised: "#2C2D30", border: "rgba(201,206,214,0.15)",
+    text: "#FBFBFA", muted: "rgba(251,251,250,0.56)", secondary: "rgba(251,251,250,0.64)",
+    active: "#303134", brand: "#E15CF7",
+    danger: "#FB4649", dangerSoft: "rgba(251,70,73,0.15)", dangerText: "#0B0D10",
+    primary: "#F5D2EC", primaryText: "#0B0D10",
+    selected: "#FBFBFA", selectedText: "#0B0D10",
+    well: "inset 0 0 0 1px rgba(201,206,214,0.09)" },
+  light: { bg: "#F3F3F3", nav: "#FFFFFF", panel: "#FFFFFF", raised: "#E1E3E6", border: "rgba(107,114,128,0.20)",
+    text: "#0B0D10", muted: "rgba(11,13,16,0.60)", secondary: "rgba(11,13,16,0.68)",
+    active: "#E1E3E6", brand: "#A30FB8",
+    danger: "#9F0C13", dangerSoft: "rgba(251,70,73,0.20)", dangerText: "#FFFFFF",
     primary: "#0B0D10", primaryText: "#FFFFFF",
     selected: "#FFFFFF", selectedText: "#0B0D10",
     well: "inset 0 1px 2px rgba(11,13,16,0.09), inset 0 0 0 1px rgba(11,13,16,0.07)" },
@@ -71,9 +72,9 @@ export function insetCropStyle(html = "") {
 }
 
 export const STATUS_COLOR = {
-  "In review": ["rgba(133,181,255,0.15)", "#7DB4FF", "#0657CD"],
-  "Handoff": ["rgba(255,210,0,0.2)", "#FFD200", "#7B6000"],
-  "Shipped": ["rgba(95,211,138,0.22)", "#5FD38A", "#018031"],
+  "In review": ["rgba(98,162,255,0.15)", "#62A2FF", "#0040A6"],
+  "Handoff": ["rgba(246,152,0,0.15)", "#F69800", "#8F4006"],
+  "Shipped": ["rgba(64,198,90,0.15)", "#40C65A", "#0C672A"],
 };
 
 export const CANVAS_PRESETS = ["#FFFFFF", "#000000"];
@@ -146,7 +147,7 @@ function boundedDimension(value, fallback) {
 
 export const MEDIA = {
   logos: {
-    eon: (stroke = "#FFFFFF", brand = "#FF8DD6", img) => {
+    eon: (stroke = "#FFFFFF", brand = "#E15CF7", img) => {
       const src = safeMediaUrl(img);
       return src
         ? `<img src="${escapeMarkup(src)}" alt="logo" style="width:24px;height:24px;border-radius:6px;object-fit:cover"/>`

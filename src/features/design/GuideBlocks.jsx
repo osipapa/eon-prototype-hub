@@ -200,7 +200,7 @@ function QaCommentProtocol({ c }) {
       <div className="eon-qa-thread" style={{ background: c.panel, boxShadow: "var(--shadow-surface)" }}>
         <article className="eon-qa-comment" style={{ background: c.raised }}>
           <header>
-            <span style={{ background: c.active, color: c.brand }}>You</span>
+            <span style={{ background: c.raised, color: c.brand }}>You</span>
             <div><strong>Design QA findings</strong><small style={{ color: c.muted }}>Original comment · keep this thread open</small></div>
           </header>
           <ul>
@@ -214,7 +214,7 @@ function QaCommentProtocol({ c }) {
       </div>
       <ol className="eon-qa-rules">
         {QA_RULES.map(([title, body], index) => (
-          <li key={title}><span style={{ background: c.active, color: c.brand }}>{index + 1}</span><div><strong>{title}</strong><p style={{ color: c.secondary }}>{body}</p></div></li>
+          <li key={title}><span style={{ background: c.raised, color: c.brand }}>{index + 1}</span><div><strong>{title}</strong><p style={{ color: c.secondary }}>{body}</p></div></li>
         ))}
       </ol>
     </div>

@@ -2,8 +2,8 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Tokens come from the Safari design system (Figma: "Safari - Design System -
-   Vy", collections Safari · Color / Space / Radius). Dark is the default for
+/* Tokens come from the Safari design system (Figma: "Safari - Mate", collections
+   Safari · Global, Space and Radius, Theme mode Eon). Dark is the default for
    this app. --ds-* are the Safari tokens as-is; the shadcn slots below are the
    same colours as bare HSL channels, made opaque over the surface because
    Tailwind opacity modifiers (primary/90) append their own alpha. */
@@ -13,83 +13,86 @@
     --space-0: 0px; --space-025: 2px; --space-050: 4px; --space-075: 6px;
     --space-100: 8px; --space-150: 12px; --space-200: 16px; --space-250: 20px;
     --space-300: 24px; --space-400: 32px; --space-500: 40px; --space-600: 48px;
-    --space-page: 56px; --space-800: 64px; --space-1000: 80px;
+    --space-700: 56px; --space-800: 64px; --space-1000: 80px;
     /* Safari · Radius */
-    --radius-xs: 6px; --radius-sm: 8px; --radius-md: 16px; --radius-lg: 24px; --radius-pill: 100px;
+    --radius-2xs: 4px; --radius-xs: 6px; --radius-sm: 8px; --radius-md: 16px; --radius-lg: 24px; --radius-pill: 100px;
     --radius: var(--radius-md);
 
-    /* Safari · Color (Dark) */
-    --ds-text: #F7F8FA;
-    --ds-text-subtle: #A1A7B3;
-    --ds-text-subtlest: #8B919D;
-    --ds-text-disabled: #F7F8FA59;
+    /* Safari · Global (Dark) */
+    --ds-text: #FBFBFA;
+    --ds-text-subtle: #FBFBFAA3;
+    --ds-text-subtlest: #FBFBFA8F;
+    --ds-text-disabled: #6B7280;
     --ds-text-inverse: #0B0D10;
-    --ds-text-brand: #FFA0DE;
-    --ds-icon-brand: #FF8DD6;
-    --ds-border: #FFFFFF1A;
+    --ds-text-brand: #E15CF7;
+    --ds-icon-brand: #E15CF7;
+    --ds-border: #C9CED626;
     --ds-border-bold: #6B7280;
-    --ds-border-input: #2A2E35;
-    --ds-border-focused: #F7F8FA;
-    --ds-border-brand: #FF8DD6;
-    --ds-surface: #0C0D0E;
+    --ds-border-input: #5B6170;
+    --ds-border-focused: #FBFBFA;
+    --ds-border-brand: #E15CF7;
+    --ds-surface: #0B0D10;
     --ds-surface-sunken: #080808;
     --ds-surface-raised: #151618;
     --ds-surface-raised-hovered: #1C1D1F;
     --ds-surface-overlay: #1C1D1F;
-    --ds-neutral: #FFFFFF0F;
-    --ds-neutral-hovered: #FFFFFF17;
-    --ds-neutral-pressed: #FFFFFF21;
-    --ds-neutral-bold: #F7F8FA;
-    --ds-neutral-bold-hovered: #DFE3E8;
+    --ds-neutral: #C9CED617;
+    --ds-neutral-hovered: #C9CED626;
+    --ds-neutral-pressed: #C9CED636;
+    --ds-neutral-bold: #FBFBFA;
+    --ds-neutral-bold-hovered: #E9E9E9;
+    --ds-primary: #F5D2EC;
+    --ds-primary-hovered: #FBEBF6;
     --ds-input: #151618;
     --ds-input-hovered: #1C1D1F;
     --ds-blanket: #0B0D10BF;
-    --ds-skeleton: #FFFFFF0F;
-    --ds-skeleton-subtle: #FFFFFF08;
-    --ds-brand-subtlest: #3C2D39;
-    --ds-brand-subtlest-hovered: #4A3546;
-    --ds-selected: #3C2D3933;
-    --ds-selected-bold: #FF8DD6;
-    --ds-text-danger: #FF6259;
-    --ds-danger-subtle: #FF625929;
-    --ds-danger-bold: #FF6259;
-    --ds-text-warning: #FFD200;
-    --ds-warning-subtle: #FFD20033;
-    --ds-warning-bold: #FFD200;
-    --ds-text-success: #5FD38A;
-    --ds-success-subtle: #5FD38A38;
-    --ds-success-bold: #5FD38A;
-    --ds-text-information: #7DB4FF;
-    --ds-information-subtle: #85B5FF26;
-    --ds-information-bold: #7DB4FF;
+    --ds-skeleton: #C9CED617;
+    --ds-skeleton-subtle: #C9CED60F;
+    --ds-brand-subtlest: #E15CF717;
+    --ds-brand-subtlest-hovered: #E15CF726;
+    --ds-selected: #C9CED617;
+    --ds-selected-bold: #FBFBFA;
+    --ds-text-danger: #FB4649;
+    --ds-danger-subtle: #FB464926;
+    --ds-danger-bold: #FB4649;
+    --ds-text-warning: #F69800;
+    --ds-warning-subtle: #F6980026;
+    --ds-warning-bold: #F69800;
+    --ds-text-success: #40C65A;
+    --ds-success-subtle: #40C65A26;
+    --ds-success-bold: #40C65A;
+    --ds-text-information: #62A2FF;
+    --ds-information-subtle: #62A2FF26;
+    --ds-information-bold: #62A2FF;
 
-    --eon-accent-start: #D1008F;
-    --eon-accent-end: #FF8DD6;
+    /* The accent gradient runs through the theme's brand ramp, 800 to 600. */
+    --eon-accent-start: #C020D7;
+    --eon-accent-end: #E15CF7;
     --eon-accent-solid: var(--ds-icon-brand);
     --eon-accent-foreground: var(--ds-text-inverse);
     --eon-accent-gradient: linear-gradient(135deg, var(--eon-accent-start) 0%, var(--eon-accent-end) 100%);
     --eon-accent-soft: var(--ds-brand-subtlest);
 
-    --background: 210 7.7% 5.1%;            /* elevation/surface #0C0D0E */
-    --foreground: 220 23.1% 97.5%;          /* text #F7F8FA */
-    --card: 220 6.7% 8.8%;                  /* elevation/surface/raised #151618 */
-    --card-foreground: 220 23.1% 97.5%;
-    --popover: 220 5.1% 11.6%;              /* elevation/surface/overlay #1C1D1F */
-    --popover-foreground: 220 23.1% 97.5%;
-    --primary: 220 23.1% 97.5%;             /* background/brand/bold #F7F8FA */
+    --background: 216 18.5% 5.3%;           /* surface #0B0D10 */
+    --foreground: 60 11.1% 98.2%;           /* text #FBFBFA */
+    --card: 220 6.7% 8.8%;                  /* surface/raised #151618 */
+    --card-foreground: 60 11.1% 98.2%;
+    --popover: 220 5.1% 11.6%;              /* surface/overlay #1C1D1F */
+    --popover-foreground: 60 11.1% 98.2%;
+    --primary: 315.4 63.6% 89.2%;           /* background/primary #F5D2EC */
     --primary-foreground: 216 18.5% 5.3%;   /* text/inverse #0B0D10 */
-    --secondary: 210 3.7% 10.6%;            /* background/neutral, opaque #1A1B1C */
-    --secondary-foreground: 220 23.1% 97.5%;
-    --muted: 210 3.7% 10.6%;
-    --muted-foreground: 220 10.6% 66.7%;    /* text/subtle #A1A7B3 */
-    --accent: 210 3.7% 10.6%;
-    --accent-foreground: 220 23.1% 97.5%;
-    --destructive: 3 100% 67.5%;            /* background/danger/bold #FF6259 */
+    --secondary: 220 9.7% 12.2%;            /* background/neutral/subtle, opaque #1C1E22 */
+    --secondary-foreground: 60 11.1% 98.2%;
+    --muted: 220 9.7% 12.2%;
+    --muted-foreground: 210 1.1% 64.7%;     /* text/subtle, opaque #A4A5A6 */
+    --accent: 220 9.7% 12.2%;
+    --accent-foreground: 60 11.1% 98.2%;
+    --destructive: 359 95.8% 62.9%;         /* background/danger/bold #FB4649 */
     --destructive-foreground: 216 18.5% 5.3%;
-    --border: 210 2.6% 14.9%;               /* border, opaque #252627 */
-    --input: 218 11.6% 18.6%;               /* border/input #2A2E35 */
-    --ring: 220 23.1% 97.5%;                /* border/focused #F7F8FA */
-    --brand: 322 100% 77.6%;                /* icon/brand #FF8DD6 */
+    --border: 214.3 8.2% 16.7%;             /* border, opaque #272A2E */
+    --input: 225 4.3% 18%;                  /* the hub's fields #2C2D30 */
+    --ring: 60 11.1% 98.2%;                 /* border/focused #FBFBFA */
+    --brand: 291.5 90.6% 66.5%;             /* icon/brand #E15CF7 */
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
     --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
@@ -103,71 +106,73 @@
       0 1px 2px -1px rgba(0, 0, 0, .14);
   }
   .light {
-    /* Safari · Color (Light) */
+    /* Safari · Global (Light) */
     --ds-text: #0B0D10;
-    --ds-text-subtle: #5B6170;
-    --ds-text-subtlest: #6B7280;
-    --ds-text-disabled: #0B0D1061;
+    --ds-text-subtle: #0B0D10AD;
+    --ds-text-subtlest: #0B0D1099;
+    --ds-text-disabled: #A1A7B3;
     --ds-text-inverse: #FFFFFF;
-    --ds-text-brand: #8F0063;
-    --ds-icon-brand: #D1008F;
-    --ds-border: #0B0D1017;
+    --ds-text-brand: #A30FB8;
+    --ds-icon-brand: #A30FB8;
+    --ds-border: #6B728033;
     --ds-border-bold: #6B7280;
-    --ds-border-input: #C9CED6;
+    --ds-border-input: #8B919D;
     --ds-border-focused: #0B0D10;
-    --ds-border-brand: #D1008F;
-    --ds-surface: #F9F9F9;
-    --ds-surface-sunken: #EBEBEA;
+    --ds-border-brand: #C020D7;
+    --ds-surface: #FBFBFA;
+    --ds-surface-sunken: #F3F3F3;
     --ds-surface-raised: #FFFFFF;
     --ds-surface-raised-hovered: #FBFBFA;
     --ds-surface-overlay: #FFFFFF;
-    --ds-neutral: #0B0D100D;
-    --ds-neutral-hovered: #0B0D1014;
-    --ds-neutral-pressed: #0B0D101F;
+    --ds-neutral: #6B72801F;
+    --ds-neutral-hovered: #6B728033;
+    --ds-neutral-pressed: #6B728047;
     --ds-neutral-bold: #0B0D10;
-    --ds-neutral-bold-hovered: #2A2E35;
+    --ds-neutral-bold-hovered: #232426;
+    --ds-primary: #0B0D10;
+    --ds-primary-hovered: #232426;
     --ds-input: #FFFFFF;
     --ds-input-hovered: #FBFBFA;
     --ds-blanket: #0B0D1080;
-    --ds-skeleton: #0B0D100D;
-    --ds-skeleton-subtle: #0B0D1008;
-    --ds-brand-subtlest: #FFF0F9;
-    --ds-brand-subtlest-hovered: #FFDDF1;
-    --ds-selected: #FFF0F9;
-    --ds-selected-bold: #D1008F;
-    --ds-text-danger: #BB0C04;
-    --ds-danger-subtle: #FFF2F0;
-    --ds-danger-bold: #BB0C04;
-    --ds-text-warning: #7B6000;
-    --ds-warning-subtle: #FFF7D6;
-    --ds-warning-bold: #F9C700;
-    --ds-text-success: #018031;
-    --ds-success-subtle: #E4FAE5;
-    --ds-success-bold: #018031;
-    --ds-text-information: #0657CD;
-    --ds-information-subtle: #EAF4FF;
-    --ds-information-bold: #0657CD;
+    --ds-skeleton: #6B72801F;
+    --ds-skeleton-subtle: #6B728014;
+    --ds-brand-subtlest: #D545ED1F;
+    --ds-brand-subtlest-hovered: #D545ED33;
+    --ds-selected: #6B72801F;
+    --ds-selected-bold: #0B0D10;
+    --ds-text-danger: #9F0C13;
+    --ds-danger-subtle: #FB464933;
+    --ds-danger-bold: #C20C19;
+    --ds-text-warning: #8F4006;
+    --ds-warning-subtle: #DE7F0033;
+    --ds-warning-bold: #FFD28A;
+    --ds-text-success: #0C672A;
+    --ds-success-subtle: #26AE4933;
+    --ds-success-bold: #137E34;
+    --ds-text-information: #0040A6;
+    --ds-information-subtle: #3C86F433;
+    --ds-information-bold: #0052CA;
 
-    --background: 0 0% 97.6%;               /* #F9F9F9 */
-    --foreground: 216 18.5% 5.3%;           /* #0B0D10 */
-    --card: 0 0% 100%;
+    --background: 60 11.1% 98.2%;           /* surface #FBFBFA */
+    --foreground: 216 18.5% 5.3%;           /* text #0B0D10 */
+    --card: 0 0% 100%;                      /* surface/raised #FFFFFF */
     --card-foreground: 216 18.5% 5.3%;
-    --popover: 0 0% 100%;
+    --popover: 0 0% 100%;                   /* surface/overlay #FFFFFF */
     --popover-foreground: 216 18.5% 5.3%;
-    --primary: 216 18.5% 5.3%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 0 0% 92.9%;                /* #EDEDED */
+    --primary: 216 18.5% 5.3%;              /* background/primary #0B0D10 */
+    --primary-foreground: 0 0% 100%;        /* text/inverse #FFFFFF */
+    --secondary: 210 4.8% 91.8%;            /* background/neutral/subtle, opaque #E9EAEB */
     --secondary-foreground: 216 18.5% 5.3%;
-    --muted: 0 0% 92.9%;
-    --muted-foreground: 223 10.3% 39.8%;    /* #5B6170 */
-    --accent: 0 0% 92.9%;
+    --muted: 210 4.8% 91.8%;
+    --muted-foreground: 200 1.7% 35.1%;     /* text/subtle, opaque #585A5B */
+    --accent: 210 4.8% 91.8%;
     --accent-foreground: 216 18.5% 5.3%;
-    --destructive: 3 95.8% 37.5%;           /* #BB0C04 */
+    --destructive: 355.7 88.3% 40.4%;       /* background/danger/bold #C20C19 */
     --destructive-foreground: 0 0% 100%;
-    --border: 0 0% 89.4%;                   /* #E4E4E4 */
-    --input: 217 13.7% 81.4%;               /* #C9CED6 */
-    --ring: 216 18.5% 5.3%;
-    --brand: 319 100% 41%;                  /* #D1008F */
+    --border: 210 6.5% 87.8%;               /* border, opaque #DEE0E2 */
+    --input: 216 9.1% 89.2%;                /* the hub's fields #E1E3E6 */
+    --ring: 216 18.5% 5.3%;                 /* border/focused #0B0D10 */
+    --brand: 292.5 84.9% 39%;               /* icon/brand #A30FB8 */
     --shadow-surface:
       0 0 0 1px var(--ds-border),
       0 1px 3px rgba(0, 0, 0, .08),
@@ -181,7 +186,7 @@
 
 .eon-app-splash, .eon-app-error { display: grid; min-height: 100vh; min-height: 100dvh; place-items: center; background: var(--ds-surface); color: var(--ds-text-subtle); }
 .eon-app-splash { grid-auto-flow: column; gap: 10px; font-size: 13px; }
-.eon-app-spinner { width: 16px; height: 16px; border: 2px solid rgba(255, 141, 214, .16); border-top-color: var(--eon-accent-end); border-radius: 50%; animation: eon-spin 800ms linear infinite; }
+.eon-app-spinner { width: 16px; height: 16px; border: 2px solid color-mix(in srgb, var(--eon-accent-end) 16%, transparent); border-top-color: var(--eon-accent-end); border-radius: 50%; animation: eon-spin 800ms linear infinite; }
 /* --t0 is how far into the sequence this screen mounted (0 or negative): every
    delay adds it, so a second loading screen carries on instead of replaying. */
 .eon-loading-screen { position: relative; display: flex; min-height: 100vh; min-height: 100dvh; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; background: #000; color: #fff; font-family: 'DM Sans', sans-serif; animation: eon-loading-fade 220ms ease-out var(--t0, 0ms) both; }
@@ -840,7 +845,7 @@ button.eon-save-state { cursor: pointer; }
   .eon-touch-full-frame, .eon-mirror-frame { position: absolute; top: calc(-1 * var(--crop-top, 0px)); left: 0; height: calc(100% + var(--crop-top, 0px) + var(--crop-bottom, 0px)); }
 }
 .eon-mirror-message { position: absolute; inset: 0; display: flex; margin: 0; padding: 32px; flex-direction: column; align-items: center; justify-content: center; gap: 14px; font: 500 14px/1.5 "DM Sans", sans-serif; text-align: center; }
-.eon-mirror-message button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 12px; background: #F7F8FA; color: #0B0D10; font: inherit; font-weight: 600; cursor: pointer; }
+.eon-mirror-message button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 12px; background: var(--ds-primary); color: var(--ds-text-inverse); font: inherit; font-weight: 600; cursor: pointer; }
 .eon-mirror-notice { position: fixed; bottom: calc(18px + env(safe-area-inset-bottom)); left: 50%; z-index: 2; margin: 0; padding: 8px 14px; border-radius: 999px; background: rgba(20, 20, 20, .86); color: #FFFFFF; font: 600 12px/1.2 "DM Sans", sans-serif; translate: -50%; pointer-events: none; animation: eon-mirror-notice 2400ms ease both; }
 @keyframes eon-mirror-notice { 0% { opacity: 0; transform: translateY(6px); } 12%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .eon-mirror-notice { animation: none; } }
@@ -1433,9 +1438,17 @@ button.eon-save-state { cursor: pointer; }
 }
 
 /* New-prototype dialog */
-.eon-modal-overlay { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 20px; background: var(--ds-blanket); backdrop-filter: blur(8px); }
+/* One row the height of the screen, so a dialog's max-height: 100% has
+   something to measure against and a long one scrolls inside itself. */
+.eon-modal-overlay { position: fixed; inset: 0; z-index: 80; display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; padding: 20px; background: var(--ds-blanket); backdrop-filter: blur(8px); }
 .eon-modal { display: flex; width: min(600px, 100%); max-height: 100%; flex-direction: column; border: 1px solid; border-radius: 24px; box-shadow: var(--shadow-surface), 0 24px 80px rgba(0, 0, 0, .32); transition: transform 180ms var(--ease-out), opacity 140ms var(--ease-out); }
 .eon-connect-dialog { width: min(640px, 100%); }
+/* Its heading: the mark, the title over one line of description, then close. */
+.eon-changelog-mark { display: grid; width: 40px; height: 40px; flex: 0 0 40px; place-items: center; border-radius: 12px; }
+.eon-changelog-heading { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 2px; }
+.eon-changelog-heading strong { flex: none; font-size: 16px; letter-spacing: -.015em; text-wrap: balance; }
+.eon-changelog-heading span { font-size: 12px; line-height: 1.4; }
+.eon-changelog-close { border-radius: 10px; }
 .eon-modal-body.eon-connect-body { display: grid; gap: 16px; padding: 18px 20px 22px; overflow: auto; font-size: 13px; line-height: 1.5; }
 .eon-connect-body p { margin: 0; }
 .eon-connect-field { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 6px 6px 6px 12px; border: 1px solid; border-radius: 12px; }
@@ -1547,6 +1560,9 @@ button.eon-save-state { cursor: pointer; }
 @media (max-width: 680px) {
   /* Toasts sit above the Controls button and zoom instead of covering them. */
   .eon-toast-host { top: auto; right: 14px; bottom: 72px; left: 14px; width: auto; max-width: none; translate: none; }
+  /* A sheet or dialog keeps its controls and buttons down there, so a toast
+     that arrives while one is open goes to the top instead. */
+  :root:has(.eon-controls-sheet, .eon-modal-overlay, .eon-sheet) .eon-toast-host { top: 12px; bottom: auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -107,7 +107,7 @@ export default function MirrorScreen({ projects, media, sessionId, initialView, 
     : null;
 
   return (
-    <div className={`eon-mirror${dark ? "" : " is-light"}`}>
+    <div className={`eon-mirror${dark ? "" : " is-light light"}`}>
       {html && (
         <iframe
           ref={frameRef}

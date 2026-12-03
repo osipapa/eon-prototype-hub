@@ -140,7 +140,7 @@ function SignInStatus({ c, status, isAdmin }) {
   if (status === "ready") {
     return (
       <p className="eon-connect-status" style={{ color: c.secondary }}>
-        <span className="eon-connect-dot" style={{ background: "#5FD38A" }} aria-hidden="true" />
+        <span className="eon-connect-dot" style={{ background: "#40C65A" }} aria-hidden="true" />
         Claude sign-in is on.
       </p>
     );
@@ -152,7 +152,7 @@ function SignInStatus({ c, status, isAdmin }) {
     : "In Supabase, open Authentication → OAuth Server and turn on dynamic client registration.";
   return (
     <div className="eon-connect-status is-off" role="status" style={{ background: c.raised, borderColor: c.border, color: c.secondary }}>
-      <span className="eon-connect-dot" style={{ background: "#FFD200" }} aria-hidden="true" />
+      <span className="eon-connect-dot" style={{ background: "#F69800" }} aria-hidden="true" />
       <p>
         <strong style={{ color: c.text }}>{title}</strong>{" "}
         {isAdmin ? adminFix : "Ask a hub admin to finish setup, then come back here."}
