@@ -50,7 +50,7 @@
 .eon-coach-spotlight {
   position: fixed;
   z-index: 1;
-  border-radius: 15px;
+  border-radius: var(--radius-md);
   pointer-events: none;
   opacity: 0;
   box-shadow: 0 0 0 2px var(--coach-outline);
@@ -66,7 +66,7 @@
   z-index: 2;
   width: min(330px, calc(100vw - 24px));
   overflow: visible;
-  border-radius: 18px;
+  border-radius: var(--radius-md);
   pointer-events: auto;
   background: var(--coach-card);
   -webkit-backdrop-filter: blur(20px) saturate(1.12);
@@ -113,10 +113,10 @@
   padding: 7px 7px 7px 12px;
   border-bottom: 1px solid var(--coach-line);
 }
-.eon-coach-icon { display: grid; width: 30px; height: 30px; flex: 0 0 30px; place-items: center; border-radius: 9px; background: var(--coach-raised); color: var(--eon-accent-solid); }
+.eon-coach-icon { display: grid; width: 30px; height: 30px; flex: 0 0 30px; place-items: center; border-radius: var(--radius-sm); background: var(--coach-raised); color: var(--eon-accent-solid); }
 .eon-coach-eyebrow { min-width: 0; overflow: hidden; flex: 1; color: var(--coach-muted); font-size: 12px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-.eon-coach-qa { display: inline-flex; min-height: 22px; align-items: center; padding: 0 7px; border-radius: 7px; background: var(--coach-raised); color: var(--coach-muted); font-size: 11px; font-weight: 700; }
-.eon-coach-close { display: grid; width: 40px; height: 40px; flex: 0 0 40px; place-items: center; padding: 0; border: 0; border-radius: 11px; background: transparent; color: var(--coach-muted); cursor: pointer; transition-property: transform, background-color, color; transition-duration: 150ms; transition-timing-function: cubic-bezier(.23, 1, .32, 1); }
+.eon-coach-qa { display: inline-flex; min-height: 22px; align-items: center; padding: 0 7px; border-radius: var(--radius-xs); background: var(--coach-raised); color: var(--coach-muted); font-size: 11px; font-weight: 700; }
+.eon-coach-close { display: grid; width: 40px; height: 40px; flex: 0 0 40px; place-items: center; padding: 0; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--coach-muted); cursor: pointer; transition-property: transform, background-color, color; transition-duration: 150ms; transition-timing-function: cubic-bezier(.23, 1, .32, 1); }
 .eon-coach-close:hover { background: var(--coach-hover); color: var(--coach-text); }
 .eon-coach-close:active { transform: scale(.96); }
 
@@ -130,7 +130,7 @@
 .eon-coach-progress i.is-complete { background: var(--coach-muted); }
 .eon-coach-progress i.is-active { width: 14px; background: var(--coach-text); }
 .eon-coach-actions { display: flex; align-items: center; gap: 6px; }
-.eon-coach-button { display: inline-flex; min-width: 44px; min-height: 42px; align-items: center; justify-content: center; gap: 6px; padding: 0 12px; border: 0; border-radius: 10px; cursor: pointer; font-size: 11px; font-weight: 650; transition-property: transform, background-color, box-shadow, color; transition-duration: 150ms; transition-timing-function: cubic-bezier(.23, 1, .32, 1); }
+.eon-coach-button { display: inline-flex; min-width: 44px; min-height: 42px; align-items: center; justify-content: center; gap: 6px; padding: 0 12px; border: 0; border-radius: var(--radius-md); cursor: pointer; font-size: 11px; font-weight: 650; transition-property: transform, background-color, box-shadow, color; transition-duration: 150ms; transition-timing-function: cubic-bezier(.23, 1, .32, 1); }
 .eon-coach-button:active { transform: scale(.96); }
 .eon-coach-button.is-primary { padding-left: 14px; padding-right: 12px; background: var(--coach-primary); color: var(--coach-primary-text); }
 .eon-coach-button.is-primary:hover { filter: brightness(1.06); }

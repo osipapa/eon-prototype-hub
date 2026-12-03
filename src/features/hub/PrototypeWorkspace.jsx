@@ -2837,7 +2837,7 @@ function ContextLinkField({ c, label, value, placeholder, hasValue, editing, set
   return (
     <div className="eon-context-field">
       <Input aria-label={label} value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder}
-        style={{ minHeight: 40, background: c.raised, borderColor: c.border, color: c.text, borderRadius: 999 }} />
+        style={{ minHeight: 40, background: c.raised, borderColor: c.border, color: c.text, borderRadius: "var(--radius-md)" }} />
       {hasValue && (
         <button className="eon-buttonish eon-text-button" onClick={() => setEditing(false)} style={{ color: c.brand }}>Done</button>
       )}
@@ -3049,7 +3049,7 @@ function CommentThread({ c, comments, profile, projectId, onCreateComment, ancho
         <CommentInput c={c} canTag={canTag} value={draft} maxLength={4000} onChange={(event) => setDraft(event.target.value)} onPaste={onPaste}
           onKeyDown={(event) => { if (finePointer && event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); submit(); } }}
           placeholder={anchors.pendingAnchor ? "Describe what the pin points at…" : "Write a comment…"} aria-label="Write a comment"
-          style={{ minHeight: 76, maxHeight: 180, resize: "vertical", background: c.raised, borderColor: error ? c.danger : dragging ? c.brand : c.border, color: c.text, borderRadius: 20, fontSize: 14, lineHeight: 1.5 }} />
+          style={{ minHeight: 76, maxHeight: 180, resize: "vertical", background: c.raised, borderColor: error ? c.danger : dragging ? c.brand : c.border, color: c.text, borderRadius: "var(--radius-md)", fontSize: 14, lineHeight: 1.5 }} />
         <div className="eon-composer-meta">
           <input ref={fileInputRef} type="file" accept="image/*" hidden
             onChange={(event) => { attach(event.target.files?.[0]); event.target.value = ""; }} />
@@ -3069,7 +3069,7 @@ function CommentThread({ c, comments, profile, projectId, onCreateComment, ancho
           </button>
           <span role={error ? "alert" : "status"} style={{ color: error ? c.danger : anchors.anchorMode ? c.brand : c.muted }}>{error || status}</span>
           <Button className="eon-buttonish" onClick={submit} disabled={!canSend}
-            style={{ minWidth: 40, minHeight: 40, padding: 0, borderRadius: 10, background: c.primary, color: c.primaryText, opacity: canSend ? 1 : 0.5 }} aria-label="Send comment">
+            style={{ minWidth: 40, minHeight: 40, padding: 0, borderRadius: "var(--radius-md)", background: c.primary, color: c.primaryText, opacity: canSend ? 1 : 0.5 }} aria-label="Send comment">
             <Send size={15} />
           </Button>
         </div>
@@ -3204,7 +3204,7 @@ function CommentBubble({
           if (event.key === "Escape") { event.stopPropagation(); setMode(null); }
           if (hasFinePointer() && event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); save(); }
         }}
-        style={{ minHeight: replying ? 44 : 64, background: c.raised, borderColor: c.border, color: c.text, borderRadius: 14, fontSize: 13, lineHeight: 1.5 }} />
+        style={{ minHeight: replying ? 44 : 64, background: c.raised, borderColor: c.border, color: c.text, borderRadius: "var(--radius-md)", fontSize: 13, lineHeight: 1.5 }} />
       <div className="eon-comment-edit-actions">
         <button type="button" className="eon-buttonish eon-text-button" onClick={() => setMode(null)} style={{ color: c.muted }}>Cancel</button>
         <button type="button" className="eon-buttonish eon-comment-save" onClick={save} disabled={!canSave}
@@ -3440,7 +3440,7 @@ function PinComposer({ c, x, y, frameWidth, quote = "", below = null, canTag, on
           }
         }}
         placeholder={quote ? "Suggested copy…" : "Comment…"} aria-label={quote ? "Suggest new copy" : "Write a pinned comment"}
-        style={{ minHeight: 54, maxHeight: 120, resize: "none", background: c.raised, borderColor: c.border, color: c.text, borderRadius: 18, fontSize: 13, lineHeight: 1.45 }} />
+        style={{ minHeight: 54, maxHeight: 120, resize: "none", background: c.raised, borderColor: c.border, color: c.text, borderRadius: "var(--radius-md)", fontSize: 13, lineHeight: 1.45 }} />
       <div className="eon-pin-composer-meta">
         <span style={{ color: c.muted }}>{quote ? "Suggest copy" : finePointer ? "Enter to send" : ""}</span>
         <button type="button" className="eon-buttonish eon-pin-composer-send" onClick={() => ready && onSubmit(draft.trim())}
@@ -3782,7 +3782,7 @@ function NewPrototypeDialog({ c, groups, restoreFocus, onClose, onCreate }) {
     }
   };
 
-  const fieldStyle = { minHeight: 40, background: c.raised, borderColor: c.border, color: c.text, borderRadius: 999, fontSize: 13 };
+  const fieldStyle = { minHeight: 40, background: c.raised, borderColor: c.border, color: c.text, borderRadius: "var(--radius-md)", fontSize: 13 };
   const stepBadge = { display: "grid", width: 22, height: 22, flexShrink: 0, placeItems: "center", borderRadius: 100, background: c.active, color: c.brand, fontSize: 11, fontWeight: 700 };
   const stepHead = { display: "flex", alignItems: "center", gap: 9, fontSize: 13, fontWeight: 600 };
 
@@ -3858,7 +3858,7 @@ function NewPrototypeDialog({ c, groups, restoreFocus, onClose, onCreate }) {
           <span role="alert" style={{ flex: 1, fontSize: 12, color: c.danger }}>{error}</span>
           <button className="eon-buttonish eon-secondary-button" onClick={onClose} disabled={busy} style={{ borderColor: c.border, background: "transparent", color: c.secondary }}>Cancel</button>
           <Button className="eon-buttonish" onClick={submit} disabled={!ready || busy}
-            style={{ minHeight: 40, padding: "0 16px", borderRadius: 999, background: c.primary, color: c.primaryText, fontSize: 13, fontWeight: 600, opacity: !ready || busy ? 0.5 : 1 }}>
+            style={{ minHeight: 40, padding: "0 16px", borderRadius: "var(--radius-md)", background: c.primary, color: c.primaryText, fontSize: 13, fontWeight: 600, opacity: !ready || busy ? 0.5 : 1 }}>
             {busy ? "Creating…" : "Create prototype"}
           </Button>
         </div>

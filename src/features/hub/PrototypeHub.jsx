@@ -129,10 +129,10 @@ const StatePreviewTile = memo(function StatePreviewTile({ c, story, media, tile 
   return (
     <div style={{ display: "flex", minWidth: 0, width: "100%", maxWidth: 360, flex: "1 1 280px", flexDirection: "column", gap: 8 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 0 }}>
-        <span style={{ fontSize: 12, fontWeight: 500, color: c.text, background: c.panel, border: `1px solid ${c.border}`, borderRadius: 6, padding: "3px 8px", textTransform: "capitalize", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{tile.label}</span>
+        <span style={{ fontSize: 12, fontWeight: 500, color: c.text, background: c.panel, border: `1px solid ${c.border}`, borderRadius: "var(--radius-xs)", padding: "3px 8px", textTransform: "capitalize", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{tile.label}</span>
         {tile.sub && <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: 11, color: c.muted, textTransform: "capitalize" }}>{tile.sub}</span>}
       </div>
-      <div ref={previewRef} style={{ position: "relative", width: "100%", aspectRatio: `${tvp.w} / ${tvp.h}`, borderRadius: 10, overflow: "hidden", border: `1px solid ${c.border}`, background: "#fff", boxShadow: "0 8px 30px rgba(0,0,0,.22)" }}>
+      <div ref={previewRef} style={{ position: "relative", width: "100%", aspectRatio: `${tvp.w} / ${tvp.h}`, borderRadius: "var(--radius-md)", overflow: "hidden", border: `1px solid ${c.border}`, background: "#fff", boxShadow: "0 8px 30px rgba(0,0,0,.22)" }}>
         {shouldRender ? (
           <iframe title={title} srcDoc={source} loading="lazy" sandbox={PREVIEW_SANDBOX} referrerPolicy="no-referrer"
             style={{ position: "absolute", inset: 0, width: tvp.w, height: tvp.h, border: "none", background: "#fff", colorScheme: tile.theme, transform: `scale(${scale})`, transformOrigin: "top left" }} />
@@ -194,7 +194,7 @@ function StatesNotice({ c, prompt }) {
     } catch { /* Clipboard may be blocked by the browser. */ }
   };
   return (
-    <div style={{ maxWidth: 460, margin: "48px auto", padding: "28px 26px", borderRadius: 14, background: c.panel, border: `1px solid ${c.border}`, display: "flex", flexDirection: "column", alignItems: "center", gap: 8, textAlign: "center", color: c.muted }}>
+    <div style={{ maxWidth: 460, margin: "48px auto", padding: "28px 26px", borderRadius: "var(--radius-md)", background: c.panel, border: `1px solid ${c.border}`, display: "flex", flexDirection: "column", alignItems: "center", gap: 8, textAlign: "center", color: c.muted }}>
       <LayoutGrid size={22} color={c.brand} aria-hidden="true" />
       <strong style={{ color: c.text, fontSize: 14, marginTop: 4 }}>This prototype doesn't declare states</strong>
       <span style={{ fontSize: 13, lineHeight: 1.55 }}>
@@ -216,10 +216,10 @@ export function LinearCard({ c, story, live, identifier, issueUrl }) {
   const clickable = Boolean(safeIssueUrl);
   return (
     <div className="eon-linear-card"
-      style={{ flex: "1 1 auto", minHeight: 240, borderRadius: 12, border: `1px solid ${c.border}`, background: c.nav, padding: 16, display: "flex", flexDirection: "column", color: c.text, overflow: "hidden" }}>
+      style={{ flex: "1 1 auto", minHeight: 240, borderRadius: "var(--radius-md)", border: `1px solid ${c.border}`, background: c.nav, padding: 16, display: "flex", flexDirection: "column", color: c.text, overflow: "hidden" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
         <LinearIcon size={15} style={{ color: c.muted }} />
-        <span style={{ fontSize: 12, fontWeight: 500, color: c.muted, background: c.raised, padding: "3px 8px", borderRadius: 6 }}>{live?.identifier || identifier || "ISSUE"}</span>
+        <span style={{ fontSize: 12, fontWeight: 500, color: c.muted, background: c.raised, padding: "3px 8px", borderRadius: "var(--radius-xs)" }}>{live?.identifier || identifier || "ISSUE"}</span>
         {live?.priorityLabel && live.priorityLabel !== "No priority" && (
           <span style={{ fontSize: 11, color: c.muted }}>{live.priorityLabel}</span>
         )}
@@ -235,7 +235,7 @@ export function LinearCard({ c, story, live, identifier, issueUrl }) {
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 6, flexShrink: 0, flexWrap: "wrap" }}>
         {live?.assignee && <span style={{ fontSize: 12, color: c.muted }}>Assigned to {live.assignee.displayName || live.assignee.name}</span>}
         {(live?.labels || []).map((l) => (
-          <span key={l.name} style={{ fontSize: 11, color: l.color || c.muted, background: `${l.color || "#888"}22`, borderRadius: 100, padding: "2px 8px" }}>{l.name}</span>
+          <span key={l.name} style={{ fontSize: 11, color: l.color || c.muted, background: `${l.color || "#888"}22`, borderRadius: "var(--radius-xs)", padding: "2px 8px" }}>{l.name}</span>
         ))}
       </div>
       {live?.description
@@ -282,7 +282,7 @@ export function UploadPanel({
 
   const hasHtml = Boolean(html.trim());
   const sizeKb = hasHtml ? Math.max(1, Math.round(new Blob([html]).size / 1024)) : 0;
-  const outline = { display: "flex", alignItems: "center", gap: 6, height: 34, padding: "0 12px", borderRadius: 8, border: `1px solid ${c.border}`, background: "transparent", cursor: "pointer", fontSize: 13 };
+  const outline = { display: "flex", alignItems: "center", gap: 6, height: 34, padding: "0 12px", borderRadius: "var(--radius-md)", border: `1px solid ${c.border}`, background: "transparent", cursor: "pointer", fontSize: 13 };
 
   return (
     <div className="eon-upload-panel">
@@ -306,12 +306,12 @@ export function UploadPanel({
           </label>
           {!autoPublish && (
             <button type="button" onClick={onPublishFile}
-              style={{ minHeight: 32, padding: "0 12px", border: 0, borderRadius: 8, background: c.primary, color: c.primaryText, cursor: "pointer", fontSize: 13, fontWeight: 600, flexShrink: 0 }}>
+              style={{ minHeight: 32, padding: "0 12px", border: 0, borderRadius: "var(--radius-md)", background: c.primary, color: c.primaryText, cursor: "pointer", fontSize: 13, fontWeight: 600, flexShrink: 0 }}>
               Publish now
             </button>
           )}
           <button type="button" onClick={onUnlinkFile}
-            style={{ minHeight: 32, padding: "0 12px", border: `1px solid ${c.border}`, borderRadius: 8, background: "transparent", color: c.muted, cursor: "pointer", fontSize: 13, flexShrink: 0 }}>
+            style={{ minHeight: 32, padding: "0 12px", border: `1px solid ${c.border}`, borderRadius: "var(--radius-md)", background: "transparent", color: c.muted, cursor: "pointer", fontSize: 13, flexShrink: 0 }}>
             Unlink
           </button>
         </div>
@@ -328,12 +328,12 @@ export function UploadPanel({
             : "Drag & drop a .html file here, or"}
         </span>
         <button type="button" onClick={() => fileInputRef.current?.click()}
-          style={{ minHeight: 32, padding: "0 12px", border: `1px solid ${c.border}`, borderRadius: 8, background: c.nav, color: c.brand, cursor: "pointer", fontSize: 13, flexShrink: 0 }}>
+          style={{ minHeight: 32, padding: "0 12px", border: `1px solid ${c.border}`, borderRadius: "var(--radius-md)", background: c.nav, color: c.brand, cursor: "pointer", fontSize: 13, flexShrink: 0 }}>
           {hasHtml ? "Re-upload" : "Browse files"}
         </button>
         {canLinkFile && (
           <button type="button" onClick={onLinkFile} title="Render this prototype from a file on disk. Every editor save syncs automatically"
-            style={{ minHeight: 32, padding: "0 12px", border: `1px solid ${c.border}`, borderRadius: 8, background: c.nav, color: c.brand, cursor: "pointer", fontSize: 13, flexShrink: 0 }}>
+            style={{ minHeight: 32, padding: "0 12px", border: `1px solid ${c.border}`, borderRadius: "var(--radius-md)", background: c.nav, color: c.brand, cursor: "pointer", fontSize: 13, flexShrink: 0 }}>
             Link local file
           </button>
         )}
@@ -355,7 +355,7 @@ export function UploadPanel({
           <Textarea value={html} onChange={(e) => { setHtml(e.target.value); setFileName(""); }} spellCheck={false}
             placeholder="…paste a self-contained HTML document here"
             aria-label="Prototype HTML source"
-            style={{ minHeight: 150, background: c.raised, borderColor: c.border, color: c.text, fontSize: 12, fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", resize: "vertical", borderRadius: 20 }} />
+            style={{ minHeight: 150, background: c.raised, borderColor: c.border, color: c.text, fontSize: 12, fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", resize: "vertical", borderRadius: "var(--radius-md)" }} />
           <p style={{ fontSize: 11, color: c.muted, lineHeight: 1.5, margin: 0 }}>
             The hub sets <code style={{ color: c.text }}>class="dark"/"light"</code> and <code style={{ color: c.text }}>data-theme</code> on <code style={{ color: c.text }}>&lt;html&gt;</code>. It also exposes <code style={{ color: c.text }}>window.__story</code>. Use those values so the Theme toggle controls your prototype.
           </p>
@@ -369,7 +369,7 @@ export function UploadPanel({
 
       <div className="eon-upload-actions">
         <Button onClick={() => hasHtml && onSave(html)} disabled={!hasHtml}
-          style={{ height: 34, background: c.primary, color: c.primaryText, fontSize: 13, borderRadius: 8, opacity: hasHtml ? 1 : 0.5 }}>
+          style={{ height: 34, background: c.primary, color: c.primaryText, fontSize: 13, borderRadius: "var(--radius-md)", opacity: hasHtml ? 1 : 0.5 }}>
           Save
         </Button>
         <button type="button" onClick={() => fileInputRef.current?.click()} style={{ ...outline, color: c.secondary }}>
@@ -451,9 +451,9 @@ export function MediaManager({ c, assets, onSetAsset, onDeleteAsset }) {
     };
   }, []);
 
-  const field = { height: 36, background: c.raised, borderColor: c.border, color: c.text, fontSize: 13, borderRadius: 999 };
-  const panel = { background: c.panel, border: `1px solid ${c.border}`, borderRadius: 16, padding: 18 };
-  const btn = { height: 34, padding: "0 12px", flexShrink: 0, borderRadius: 999, border: `1px solid ${c.border}`, background: c.raised, color: c.muted, cursor: "pointer", fontSize: 12 };
+  const field = { height: 36, background: c.raised, borderColor: c.border, color: c.text, fontSize: 13, borderRadius: "var(--radius-md)" };
+  const panel = { background: c.panel, border: `1px solid ${c.border}`, borderRadius: "var(--radius-md)", padding: 18 };
+  const btn = { height: 34, padding: "0 12px", flexShrink: 0, borderRadius: "var(--radius-md)", border: `1px solid ${c.border}`, background: c.raised, color: c.muted, cursor: "pointer", fontSize: 12 };
   const copy = async (text, id) => { try { await navigator.clipboard.writeText(text); setCopied(id); setTimeout(() => setCopied(""), 1200); } catch (e) { /* clipboard blocked */ } };
 
   const cleanKey = (s) => s.trim().replace(/[^a-zA-Z0-9_-]+/g, "-").replace(/(^-|-$)/g, "");
@@ -589,7 +589,7 @@ export function MediaManager({ c, assets, onSetAsset, onDeleteAsset }) {
             <Link2 size={15} aria-hidden="true" /> Paste link
           </button>
           <Button type="button" className="eon-buttonish" onClick={() => addFileRef.current?.click()}
-            style={{ minHeight: 40, background: c.primary, color: c.primaryText, borderRadius: 8, fontSize: 13, fontWeight: 600 }}>
+            style={{ minHeight: 40, background: c.primary, color: c.primaryText, borderRadius: "var(--radius-md)", fontSize: 13, fontWeight: 600 }}>
             <Upload size={15} aria-hidden="true" /> Upload
           </Button>
         </div>
@@ -615,7 +615,7 @@ export function MediaManager({ c, assets, onSetAsset, onDeleteAsset }) {
             <button type="button" className="eon-buttonish eon-secondary-button" onClick={() => { setDraft(EMPTY_DRAFT); setMediaError(""); }} disabled={adding}
               style={{ borderColor: c.border, color: c.secondary, background: "transparent" }}>Cancel</button>
             <Button type="submit" className="eon-buttonish" disabled={!canAdd}
-              style={{ minHeight: 40, background: c.primary, color: c.primaryText, borderRadius: 8, fontSize: 13, fontWeight: 600, opacity: canAdd || adding ? 1 : 0.5 }}>
+              style={{ minHeight: 40, background: c.primary, color: c.primaryText, borderRadius: "var(--radius-md)", fontSize: 13, fontWeight: 600, opacity: canAdd || adding ? 1 : 0.5 }}>
               {adding ? <><Loader2 className="eon-spin" size={15} aria-hidden="true" />Uploading…</> : "Add to library"}
             </Button>
           </div>
@@ -658,8 +658,8 @@ export function MediaManager({ c, assets, onSetAsset, onDeleteAsset }) {
             </div>
             <Input value={ph.label} onChange={(e) => setPh({ ...ph, label: e.target.value })} placeholder={`Label (default ${ph.w}×${ph.h})`} aria-label="Placeholder label" style={{ ...field, marginBottom: 8 }} />
             <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
-              <input type="color" value={ph.bg} onChange={(e) => setPh({ ...ph, bg: e.target.value })} aria-label="Placeholder background color" style={{ flex: 1, height: 34, borderRadius: 8, border: `1px solid ${c.border}`, background: c.nav }} />
-              <input type="color" value={ph.fg} onChange={(e) => setPh({ ...ph, fg: e.target.value })} aria-label="Placeholder foreground color" style={{ flex: 1, height: 34, borderRadius: 8, border: `1px solid ${c.border}`, background: c.nav }} />
+              <input type="color" value={ph.bg} onChange={(e) => setPh({ ...ph, bg: e.target.value })} aria-label="Placeholder background color" style={{ flex: 1, height: 34, borderRadius: "var(--radius-md)", border: `1px solid ${c.border}`, background: c.nav }} />
+              <input type="color" value={ph.fg} onChange={(e) => setPh({ ...ph, fg: e.target.value })} aria-label="Placeholder foreground color" style={{ flex: 1, height: 34, borderRadius: "var(--radius-md)", border: `1px solid ${c.border}`, background: c.nav }} />
             </div>
             <div style={{ display: "flex", gap: 6 }}>
               <Input value={ph.name} onChange={(e) => setPh({ ...ph, name: e.target.value })} placeholder="Save as (e.g. blankHero)" aria-label="Placeholder asset name" style={field} />
@@ -667,7 +667,7 @@ export function MediaManager({ c, assets, onSetAsset, onDeleteAsset }) {
             </div>
             <p style={{ fontSize: 11, color: c.muted, marginTop: 8 }}>Or drop <code style={{ color: c.text }}>{'{{placeholder:320x180}}'}</code> straight into a prototype.</p>
           </div>
-          <div style={{ border: `1px solid ${c.border}`, borderRadius: 10, overflow: "hidden", display: "flex", justifyContent: "center", background: c.nav, padding: 12 }}>
+          <div style={{ border: `1px solid ${c.border}`, borderRadius: "var(--radius-md)", overflow: "hidden", display: "flex", justifyContent: "center", background: c.nav, padding: 12 }}>
             <img src={phData} alt="placeholder" style={{ maxWidth: "100%", maxHeight: 180, objectFit: "contain" }} />
           </div>
         </div>
@@ -749,7 +749,7 @@ function MediaTile({ c, item, busy, copied, onCopyToken, onCopyLink, onPickFile,
               setEditingLink(false);
               if (!cancelled) onSaveLink(event.currentTarget.value.trim());
             }}
-            style={{ height: 34, background: c.raised, borderColor: c.brand, color: c.text, fontSize: 12, borderRadius: 8 }} />
+            style={{ height: 34, background: c.raised, borderColor: c.brand, color: c.text, fontSize: 12, borderRadius: "var(--radius-md)" }} />
         ) : (
           <>
             <button type="button" className="eon-media-token" onClick={onCopyToken} disabled={!available}
@@ -815,7 +815,7 @@ function DeleteMediaDialog({ c, item, busy, error, onClose, onConfirm }) {
         {error && <p role="alert" className="eon-copy-error"><AlertCircle size={14} />{error}</p>}
         <div className="eon-confirm-actions">
           <button autoFocus className="eon-buttonish eon-secondary-button" type="button" onClick={onClose} disabled={busy} style={{ borderColor: c.border, color: c.secondary }}>Cancel</button>
-          <Button className="eon-buttonish" type="button" onClick={onConfirm} disabled={busy} style={{ minHeight: 40, background: c.danger, color: c.dangerText, borderRadius: 10, fontWeight: 650 }}>
+          <Button className="eon-buttonish" type="button" onClick={onConfirm} disabled={busy} style={{ minHeight: 40, background: c.danger, color: c.dangerText, borderRadius: "var(--radius-md)", fontWeight: 650 }}>
             {busy ? <><Loader2 className="eon-spin" size={15} />Deleting…</> : <><Trash2 size={15} />Delete media</>}
           </Button>
         </div>

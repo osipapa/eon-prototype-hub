@@ -227,10 +227,10 @@
 @keyframes eon-loading-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes eon-loading-flash { 0% { background-position: 100% 0, 0 0; } 79%, 100% { background-position: 0% 0, 0 0; } }
 .eon-app-error { padding: 24px; }
-.eon-app-error > div { width: min(420px, 100%); padding: 28px; border-radius: 18px; background: var(--ds-surface-raised); box-shadow: var(--shadow-surface); text-align: center; }
+.eon-app-error > div { width: min(420px, 100%); padding: 28px; border-radius: var(--radius-lg); background: var(--ds-surface-raised); box-shadow: var(--shadow-surface); text-align: center; }
 .eon-app-error span { color: var(--ds-text); font-size: 17px; font-weight: 650; }
 .eon-app-error p { margin: 8px 0 18px; font-size: 13px; line-height: 1.5; }
-.eon-app-error button { min-height: 42px; padding: 0 16px; border: 0; border-radius: 10px; background: var(--eon-accent-solid); color: var(--eon-accent-foreground); cursor: pointer; font-size: 13px; font-weight: 650; transition: transform 150ms var(--ease-out), filter 150ms var(--ease-out); }
+.eon-app-error button { min-height: 42px; padding: 0 16px; border: 0; border-radius: var(--radius-md); background: var(--eon-accent-solid); color: var(--eon-accent-foreground); cursor: pointer; font-size: 13px; font-weight: 650; transition: transform 150ms var(--ease-out), filter 150ms var(--ease-out); }
 .eon-app-error button:active { transform: scale(.96); }
 
 @layer base {
@@ -250,7 +250,7 @@
   :focus-visible {
     outline: 2px solid hsl(var(--ring));
     outline-offset: 2px;
-    border-radius: 4px;
+    border-radius: var(--radius-2xs);
   }
 }
 
@@ -290,7 +290,7 @@ svg.eon-accent-icon,
   flex: 0 0 40px;
   padding: 0;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-md);
   background: transparent;
   cursor: pointer;
 }
@@ -303,7 +303,7 @@ svg.eon-accent-icon,
   min-height: 40px;
   padding: 0 12px;
   border: 1px solid;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   cursor: pointer;
   font-size: 13px;
   font-weight: 500;
@@ -349,7 +349,7 @@ svg.eon-accent-icon,
 .eon-sidebar-head { padding: 14px 14px 12px; border-bottom: 1px solid; }
 .eon-brand-row { display: flex; min-height: 40px; align-items: center; gap: 8px; margin-bottom: 12px; }
 .eon-brand { display: flex; min-width: 0; flex: 1; align-items: center; gap: 9px; font-size: 15px; font-weight: 650; letter-spacing: -.015em; }
-.eon-brand-logo { display: block; width: 24px; height: 24px; flex: 0 0 24px; border-radius: 7px; object-fit: cover; outline: 1px solid var(--ds-border); outline-offset: -1px; }
+.eon-brand-logo { display: block; width: 24px; height: 24px; flex: 0 0 24px; border-radius: var(--radius-sm); object-fit: cover; outline: 1px solid var(--ds-border); outline-offset: -1px; }
 .light .eon-brand-logo { outline-color: var(--ds-border); }
 .eon-brand-slot { position: relative; display: grid; overflow: hidden; object-fit: initial; }
 .eon-brand-image, .eon-brand-skeleton { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -361,28 +361,28 @@ svg.eon-accent-icon,
 .light .eon-skeleton { background-image: linear-gradient(100deg, var(--ds-skeleton) 20%, var(--ds-neutral-pressed) 40%, var(--ds-skeleton) 60%); }
 @keyframes eon-skeleton-shimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
 .eon-design-switcher { position: relative; min-width: 0; flex: 1; }
-.eon-design-switcher-trigger { display: flex; width: 100%; min-height: 42px; align-items: center; gap: 9px; padding: 5px 8px 5px 6px; border: 0; border-radius: 12px; cursor: pointer; text-align: left; }
+.eon-design-switcher-trigger { display: flex; width: 100%; min-height: 42px; align-items: center; gap: 9px; padding: 5px 8px 5px 6px; border: 0; border-radius: var(--radius-md); cursor: pointer; text-align: left; }
 .eon-design-switcher-logo { display: grid; width: 30px; height: 30px; flex: 0 0 30px; place-items: center; }
 .eon-design-switcher-label { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 650; letter-spacing: -.02em; }
 .eon-design-switcher-trigger > svg { flex: 0 0 auto; transition-property: transform; transition-duration: 160ms; transition-timing-function: var(--ease-out); }
 .eon-design-switcher-trigger > svg.is-open { transform: rotate(180deg); }
-.eon-design-switcher-menu { position: absolute; z-index: 90; top: calc(100% + 7px); left: 0; width: min(286px, calc(100vw - 28px)); padding: 6px; border-radius: 16px; opacity: 1; transform: translateY(0) scale(1); transform-origin: top left; transition-property: opacity, transform; transition-duration: 160ms; transition-timing-function: var(--ease-out); }
+.eon-design-switcher-menu { position: absolute; z-index: 90; top: calc(100% + 7px); left: 0; width: min(286px, calc(100vw - 28px)); padding: 6px; border-radius: var(--radius-md); opacity: 1; transform: translateY(0) scale(1); transform-origin: top left; transition-property: opacity, transform; transition-duration: 160ms; transition-timing-function: var(--ease-out); }
 @starting-style { .eon-design-switcher-menu { opacity: 0; transform: translateY(-5px) scale(.98); } }
-.eon-design-switcher-menu > button { display: flex; width: 100%; min-height: 58px; align-items: center; gap: 10px; padding: 7px 9px; border: 0; border-radius: 10px; cursor: pointer; text-align: left; }
-.eon-design-switcher-icon { display: grid; width: 34px; height: 34px; flex: 0 0 34px; place-items: center; border-radius: 9px; }
+.eon-design-switcher-menu > button { display: flex; width: 100%; min-height: 58px; align-items: center; gap: 10px; padding: 7px 9px; border: 0; border-radius: var(--radius-sm); cursor: pointer; text-align: left; }
+.eon-design-switcher-icon { display: grid; width: 34px; height: 34px; flex: 0 0 34px; place-items: center; border-radius: var(--radius-sm); }
 .eon-design-switcher-copy { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 2px; }
 .eon-design-switcher-copy strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 600; }
 .eon-design-switcher-copy small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; }
 .eon-design-switcher-check { flex: 0 0 auto; opacity: 0; filter: blur(4px); scale: .25; transition-property: opacity, filter, scale; transition-duration: 300ms; transition-timing-function: cubic-bezier(.2, 0, 0, 1); }
 .eon-design-switcher-check[data-visible] { opacity: 1; filter: blur(0); scale: 1; }
-.eon-liquid-segment-shell { min-width: 0; border-radius: 999px; }
+.eon-liquid-segment-shell { min-width: 0; border-radius: var(--radius-md); }
 .eon-liquid-segment { display: flex; min-width: 0; gap: 3px; padding: 3px; border-radius: inherit; }
-.eon-liquid-segment-indicator { position: absolute; top: 0; left: 0; display: block; border-radius: 999px; pointer-events: none; transition: width 180ms var(--ease-out), height 180ms var(--ease-out), transform 180ms var(--ease-out); will-change: transform; }
-.eon-liquid-segment-button { position: relative; z-index: 1; min-height: 32px; padding: 5px 10px; border: 0; border-radius: 999px; background: transparent; cursor: pointer; font-size: 12px; font-weight: 500; text-transform: capitalize; white-space: nowrap; }
+.eon-liquid-segment-indicator { position: absolute; top: 0; left: 0; display: block; border-radius: calc(var(--radius-md) - 3px); pointer-events: none; transition: width 180ms var(--ease-out), height 180ms var(--ease-out), transform 180ms var(--ease-out); will-change: transform; }
+.eon-liquid-segment-button { position: relative; z-index: 1; min-height: 32px; padding: 5px 10px; border: 0; border-radius: calc(var(--radius-md) - 3px); background: transparent; cursor: pointer; font-size: 12px; font-weight: 500; text-transform: capitalize; white-space: nowrap; }
 .eon-liquid-segment-button[aria-pressed="true"] { font-weight: 650; }
-.eon-liquid-segment-shell.is-icon { border-radius: 999px; }
-.eon-liquid-segment-shell.is-icon .eon-liquid-segment-indicator { border-radius: 999px; }
-.eon-sidebar-switcher { display: flex; gap: 3px; margin-top: 10px; padding: 3px; border-radius: 10px; }
+.eon-liquid-segment-shell.is-icon { border-radius: var(--radius-md); }
+.eon-liquid-segment-shell.is-icon .eon-liquid-segment-indicator { border-radius: calc(var(--radius-md) - 3px); }
+.eon-sidebar-switcher { display: flex; gap: 3px; margin-top: 10px; padding: 3px; border-radius: var(--radius-md); }
 .eon-sidebar-switcher .eon-liquid-segment-button { min-width: 0; min-height: 34px; flex: 1 1 0; font-size: 13px; }
 .eon-brand-row + .eon-sidebar-switcher { margin-top: 0; }
 .eon-sidebar-library-heading { display: flex; min-height: 40px; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 14px; margin-bottom: 7px; }
@@ -393,7 +393,7 @@ svg.eon-accent-icon,
 .eon-tabs { display: flex; width: 100%; height: auto; justify-content: flex-start; gap: 20px; padding: 0; border: 0; border-bottom: 1px solid var(--tab-line, hsl(var(--border))); border-radius: 0; background: transparent; }
 .eon-tabs > [role="tab"] { display: inline-flex; height: 40px; flex: 0 0 auto; align-items: center; margin-bottom: -1px; padding: 0; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; box-shadow: none; color: var(--tab-muted, hsl(var(--muted-foreground))); cursor: pointer; font-size: 12px; font-weight: 600; }
 .eon-tabs > [role="tab"]:hover { color: var(--tab-ink, hsl(var(--foreground))); }
-.eon-tabs > [role="tab"]:focus-visible { outline: 2px solid hsl(var(--ring) / .55); outline-offset: 2px; border-radius: 6px; }
+.eon-tabs > [role="tab"]:focus-visible { outline: 2px solid hsl(var(--ring) / .55); outline-offset: 2px; border-radius: var(--radius-xs); }
 .eon-tabs > [role="tab"][aria-selected="true"] { border-bottom-color: var(--tab-ink, hsl(var(--foreground))); color: var(--tab-ink, hsl(var(--foreground))); }
 
 .eon-sidebar-head > .eon-secondary-button { width: 100%; margin-top: 8px; }
@@ -411,46 +411,46 @@ svg.eon-accent-icon,
 .eon-status-dot { width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: var(--status-color); }
 .eon-status-dot.is-empty { background: transparent; box-shadow: inset 0 0 0 1.5px var(--status-color); }
 .eon-story-split { flex: 0 0 auto; }
-.eon-sidebar-setup { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; margin-top: 8px; padding: 0 6px; border: 0; border-radius: 8px; background: transparent; cursor: pointer; font-size: 12px; }
+.eon-sidebar-setup { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; margin-top: 8px; padding: 0 6px; border: 0; border-radius: var(--radius-sm); background: transparent; cursor: pointer; font-size: 12px; }
 .eon-story-list { flex: 1; overflow-y: auto; padding: 12px 8px 18px; scrollbar-width: none; }
 .eon-story-list::-webkit-scrollbar { width: 0; height: 0; }
-.eon-new-story { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 46px; margin-bottom: 12px; padding: 0 12px; border: 1.5px dashed; border-radius: 12px; background: transparent; cursor: pointer; font-size: 13px; font-weight: 600; }
+.eon-new-story { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 46px; margin-bottom: 12px; padding: 0 12px; border: 1.5px dashed; border-radius: var(--radius-md); background: transparent; cursor: pointer; font-size: 13px; font-weight: 600; }
 .eon-group-label { display: flex; align-items: center; gap: 5px; min-height: 30px; padding: 0 8px; font-size: 11px; font-weight: 600; }
 .eon-group-label-row { display: flex; min-height: 34px; align-items: center; }
-.eon-group-toggle { display: flex; min-width: 0; min-height: 34px; flex: 1; align-items: center; gap: 5px; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; cursor: pointer; text-align: left; font-size: 11px; font-weight: 650; }
+.eon-group-toggle { display: flex; min-width: 0; min-height: 34px; flex: 1; align-items: center; gap: 5px; padding: 0 8px; border: 0; border-radius: var(--radius-sm); background: transparent; cursor: pointer; text-align: left; font-size: 11px; font-weight: 650; }
 .eon-group-toggle svg { flex: 0 0 auto; transition: transform 160ms var(--ease-out); }
 .eon-group-toggle svg.is-collapsed { transform: rotate(-90deg); }
-.eon-group-edit { display: grid; width: 34px; height: 34px; place-items: center; padding: 0; border: 0; border-radius: 8px; background: transparent; cursor: pointer; opacity: 0; }
+.eon-group-edit { display: grid; width: 34px; height: 34px; place-items: center; padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; cursor: pointer; opacity: 0; }
 .eon-group-label-row:focus-within .eon-group-edit { opacity: 1; }
-.eon-story-row { position: relative; display: flex; align-items: center; min-height: 42px; margin-bottom: 2px; border-top: 2px solid transparent; border-radius: 10px; transition: opacity 150ms ease-out; }
+.eon-story-row { position: relative; display: flex; align-items: center; min-height: 42px; margin-bottom: 2px; border-top: 2px solid transparent; border-radius: var(--radius-sm); transition: opacity 150ms ease-out; }
 /* With a prototype open, the others step back to half strength so the open one
    stands out. A row comes back to full when hovered or focused (its menu too). */
 .eon-story-row.is-dim { opacity: .5; }
 .eon-story-row.is-dim:focus-within { opacity: 1; }
 @media (hover: hover) and (pointer: fine) { .eon-story-row.is-dim:hover { opacity: 1; } }
-.eon-story-select { display: flex; min-width: 0; min-height: 40px; flex: 1; align-items: center; gap: 9px; padding: 0 8px 0 12px; border: 0; border-radius: 10px; background: transparent; cursor: pointer; text-align: left; font-size: 13px; }
+.eon-story-select { display: flex; min-width: 0; min-height: 40px; flex: 1; align-items: center; gap: 9px; padding: 0 8px 0 12px; border: 0; border-radius: var(--radius-sm); background: transparent; cursor: pointer; text-align: left; font-size: 13px; }
 .eon-story-select span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .eon-story-select > .eon-story-title { min-width: 0; flex: 1; }
 /* Bulk selection: rows take checkboxes and a bar docks above the footer. The
    list prefix outranks the row hover so a selected row keeps its tint. */
 .eon-story-check { display: inline-flex; flex: 0 0 auto; }
 .eon-story-list .eon-story-row.is-selected { background: var(--row-selected) !important; }
-.eon-section-check { display: flex; width: 34px; height: 34px; flex: 0 0 auto; align-items: center; padding: 0 0 0 12px; border: 0; border-radius: 8px; background: transparent; cursor: pointer; }
-.eon-bulk-bar { display: grid; gap: 8px; margin: 0 8px 8px; padding: 10px; border: 1px solid; border-radius: 14px; }
+.eon-section-check { display: flex; width: 34px; height: 34px; flex: 0 0 auto; align-items: center; padding: 0 0 0 12px; border: 0; border-radius: var(--radius-sm); background: transparent; cursor: pointer; }
+.eon-bulk-bar { display: grid; gap: 8px; margin: 0 8px 8px; padding: 10px; border: 1px solid; border-radius: var(--radius-md); }
 .eon-bulk-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-left: 4px; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.eon-bulk-done { min-height: 32px; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; cursor: pointer; font-size: 13px; font-weight: 600; }
+.eon-bulk-done { min-height: 32px; padding: 0 8px; border: 0; border-radius: var(--radius-md); background: transparent; cursor: pointer; font-size: 13px; font-weight: 600; }
 .eon-bulk-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-.eon-bulk-actions button { display: inline-flex; min-width: 0; min-height: 40px; align-items: center; justify-content: center; gap: 6px; padding: 0 6px; border: 1px solid; border-radius: 10px; background: transparent; cursor: pointer; font-size: 12px; font-weight: 600; }
+.eon-bulk-actions button { display: inline-flex; min-width: 0; min-height: 40px; align-items: center; justify-content: center; gap: 6px; padding: 0 6px; border: 1px solid; border-radius: var(--radius-md); background: transparent; cursor: pointer; font-size: 12px; font-weight: 600; }
 .eon-bulk-actions button:disabled { cursor: not-allowed; opacity: .4; }
 /* The linked Linear ticket, tinted with its status colour. */
-.eon-issue-chip { flex: 0 0 auto; padding: 2px 6px; border-radius: 6px; background: transparent; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--status-color) 10%, transparent); color: hsl(var(--foreground) / .78); font-size: 11px; font-weight: 600; line-height: 1.3; font-variant-numeric: tabular-nums; transition: color 160ms var(--ease-out), background-color 160ms var(--ease-out); }
+.eon-issue-chip { flex: 0 0 auto; padding: 2px 6px; border-radius: var(--radius-xs); background: transparent; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--status-color) 10%, transparent); color: hsl(var(--foreground) / .78); font-size: 11px; font-weight: 600; line-height: 1.3; font-variant-numeric: tabular-nums; transition: color 160ms var(--ease-out), background-color 160ms var(--ease-out); }
 .light .eon-issue-chip { box-shadow: inset 0 0 0 1px color-mix(in srgb, color-mix(in srgb, var(--status-color) 80%, #000) 20%, transparent); }
-.eon-unread-count { display: inline-flex; min-width: 19px; height: 19px; flex: 0 0 auto; align-items: center; justify-content: center; padding: 0 5px; border-radius: 10px; font-size: 10px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.eon-unread-count { display: inline-flex; min-width: 19px; height: 19px; flex: 0 0 auto; align-items: center; justify-content: center; padding: 0 5px; border-radius: var(--radius-pill); font-size: 10px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .eon-story-rename { display: flex; min-width: 0; flex: 1; align-items: center; gap: 8px; padding: 0 8px 0 12px; }
-.eon-story-rename input { min-width: 0; width: 100%; height: 32px; padding: 0 8px; border: 1px solid; border-radius: 8px; outline: 0; font-size: 13px; }
-.eon-group-rename { min-width: 0; width: 100%; height: 24px; padding: 0 6px; border: 1px solid; border-radius: 6px; outline: 0; font-size: 11px; font-weight: 600; }
-.eon-story-menu { position: absolute; top: 42px; right: 0; z-index: 50; width: 156px; padding: 5px; border-radius: 13px; opacity: 1; transform: scale(1); transform-origin: top right; transition: transform 160ms var(--ease-out), opacity 120ms var(--ease-out); }
-.eon-story-menu button { display: flex; width: 100%; min-height: 40px; align-items: center; gap: 9px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; cursor: pointer; font-size: 13px; text-align: left; }
+.eon-story-rename input { min-width: 0; width: 100%; height: 32px; padding: 0 8px; border: 1px solid; border-radius: var(--radius-sm); outline: 0; font-size: 13px; }
+.eon-group-rename { min-width: 0; width: 100%; height: 24px; padding: 0 6px; border: 1px solid; border-radius: var(--radius-xs); outline: 0; font-size: 11px; font-weight: 600; }
+.eon-story-menu { position: absolute; top: 42px; right: 0; z-index: 50; width: 156px; padding: 5px; border-radius: var(--radius-md); opacity: 1; transform: scale(1); transform-origin: top right; transition: transform 160ms var(--ease-out), opacity 120ms var(--ease-out); }
+.eon-story-menu button { display: flex; width: 100%; min-height: 40px; align-items: center; gap: 9px; padding: 0 10px; border: 0; border-radius: var(--radius-sm); background: transparent; cursor: pointer; font-size: 13px; text-align: left; }
 .eon-story-menu button:disabled { cursor: not-allowed; opacity: .4; }
 /* Portalled to the body so no scrolling or transformed ancestor can clip it. */
 .eon-story-menu.is-floating { position: fixed; top: auto; right: auto; z-index: 120; }
@@ -458,7 +458,7 @@ svg.eon-accent-icon,
 .eon-menu-groups { max-height: 240px; overflow-y: auto; }
 .eon-menu-check { display: inline-flex; width: 14px; flex-shrink: 0; }
 .eon-menu-label { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.eon-menu-input { display: block; width: 100%; height: 36px; margin: 2px 0; padding: 0 10px; border: 1px solid; border-radius: 8px; font: inherit; font-size: 13px; outline: none; }
+.eon-menu-input { display: block; width: 100%; height: 36px; margin: 2px 0; padding: 0 10px; border: 1px solid; border-radius: var(--radius-sm); font: inherit; font-size: 13px; outline: none; }
 .eon-sidebar-foot { display: flex; flex-direction: column; gap: 10px; padding: 12px 10px 10px; border-top: 1px solid; }
 .eon-sidebar-profile { display: flex; min-width: 0; align-items: center; gap: 10px; padding: 0 4px; }
 .eon-sidebar-profile > span:last-child { min-width: 0; overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
@@ -470,7 +470,7 @@ svg.eon-accent-icon,
 .eon-sidebar-empty, .eon-sidebar-mode-info { display: flex; min-height: 220px; align-items: center; justify-content: center; flex-direction: column; gap: 7px; padding: 28px 18px; text-align: center; }
 .eon-sidebar-empty strong, .eon-sidebar-mode-info strong { margin-top: 4px; font-size: 13px; }
 .eon-sidebar-empty span, .eon-sidebar-mode-info > span:last-child { font-size: 12px; line-height: 1.5; }
-.eon-sidebar-mode-icon { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 13px; }
+.eon-sidebar-mode-icon { display: grid; width: 42px; height: 42px; place-items: center; border-radius: var(--radius-md); }
 
 .eon-workspace-main { display: flex; min-width: 0; flex: 1; flex-direction: column; overflow: hidden; }
 /* One background runs behind the whole hub, and the main area sits on it as a
@@ -491,7 +491,7 @@ svg.eon-accent-icon,
 .eon-toolbar-title { display: flex; min-width: 0; align-items: center; gap: 8px; }
 .eon-toolbar-title > span { min-width: 64px; max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
 .eon-toolbar-views { display: flex; flex: 0 0 auto; align-items: center; gap: 6px; }
-.eon-status-button { display: inline-flex; min-height: 36px; align-items: center; gap: 3px; padding: 0 5px 0 0; border: 0; border-radius: 9px; background: transparent; cursor: pointer; }
+.eon-status-button { display: inline-flex; min-height: 36px; align-items: center; gap: 3px; padding: 0 5px 0 0; border: 0; border-radius: var(--radius-sm); background: transparent; cursor: pointer; }
 .eon-story-status { white-space: nowrap; }
 .eon-story-status-id { display: none; }
 /* Docked panels (or the drawer toggles on tablets) leave the toolbar short
@@ -518,7 +518,7 @@ svg.eon-accent-icon,
     .eon-toolbar-views .eon-icon-segment .eon-icon-button { width: 32px; flex-basis: 32px; }
   }
 }
-.eon-save-state { display: inline-flex; min-height: 32px; align-items: center; gap: 5px; padding: 0 9px; border: 0; border-radius: 9px; font-size: 11px; white-space: nowrap; }
+.eon-save-state { display: inline-flex; min-height: 32px; align-items: center; gap: 5px; padding: 0 9px; border: 0; border-radius: var(--radius-sm); font-size: 11px; white-space: nowrap; }
 button.eon-save-state { cursor: pointer; }
 .eon-save-state.is-compact { min-height: 28px; padding: 0 7px; }
 .eon-save-state.is-compact span { display: none; }
@@ -526,8 +526,8 @@ button.eon-save-state { cursor: pointer; }
 .eon-inline-alert > span { min-width: 0; flex: 1; }
 .eon-tool-group { display: flex; flex: 0 0 auto; align-items: center; gap: 8px; }
 .eon-tool-group > span { font-size: 11px; font-weight: 500; white-space: nowrap; }
-.eon-icon-segment { display: flex; gap: 2px; padding: 3px; border-radius: 11px; }
-.eon-icon-segment .eon-icon-button { width: 36px; height: 34px; flex-basis: 36px; border-radius: 8px; }
+.eon-icon-segment { display: flex; gap: 2px; padding: 3px; border-radius: var(--radius-md); }
+.eon-icon-segment .eon-icon-button { width: 36px; height: 34px; flex-basis: 36px; border-radius: calc(var(--radius-md) - 3px); }
 /* The track's well comes from the palette (HUB.well) so it can deepen in
    light mode, where the pill is white and needs something to sit inside. */
 /* Windowed segmented control: see PeekSegmented. The outer element is a slot
@@ -535,7 +535,7 @@ button.eon-save-state { cursor: pointer; }
    over its neighbours, so opening one never reflows the bar. */
 .eon-peek-segment { --peek-ease: cubic-bezier(.22, 1, .36, 1); --peek-duration: 340ms; display: flex; min-width: 0; }
 .eon-peek-segment-pill { display: flex; min-width: 0; flex: 1 1 auto; border-radius: inherit; }
-.eon-peek-segment.is-peekable { position: relative; z-index: 0; border-radius: 999px; }
+.eon-peek-segment.is-peekable { position: relative; z-index: 0; border-radius: var(--radius-md); }
 /* Open, and on its way back, the pill stays above the neighbours it covers. */
 .eon-peek-segment.is-closing { z-index: 1; }
 .eon-peek-segment.is-open { z-index: 2; }
@@ -558,7 +558,7 @@ button.eon-save-state { cursor: pointer; }
 .eon-peek-segment.is-scrolling .eon-peek-segment-window::-webkit-scrollbar { width: 0; height: 0; }
 .eon-peek-segment-track { width: max-content; transition: transform var(--peek-duration) var(--peek-ease); }
 /* The pills float over the prototype, like the zoom bar beside them. */
-.eon-ctlbar-float .eon-peek-segment-pill { border-radius: 999px; box-shadow: var(--shadow-overlay); }
+.eon-ctlbar-float .eon-peek-segment-pill { border-radius: var(--radius-md); box-shadow: var(--shadow-overlay); }
 .eon-ctlbar-float > .eon-liquid-segment-shell { box-shadow: inset 0 0 0 1px var(--ds-border), var(--shadow-overlay) !important; }
 /* Expanded, the state pills overlap the zoom cluster rather than moving: a bar
    that slides out from under the cursor un-hovers itself and oscillates. */
@@ -567,19 +567,19 @@ button.eon-save-state { cursor: pointer; }
 .eon-viewctl-float { transition: opacity 180ms var(--ease-out); }
 
 .eon-swatches { display: flex; align-items: center; gap: 2px; }
-.eon-swatch-hit { position: relative; display: grid; width: 40px; height: 40px; place-items: center; overflow: hidden; border: 0; border-radius: 10px; background: transparent; cursor: pointer; }
-.eon-swatch-hit > span { display: block; width: 18px; height: 18px; border-radius: 6px; }
+.eon-swatch-hit { position: relative; display: grid; width: 40px; height: 40px; place-items: center; overflow: hidden; border: 0; border-radius: var(--radius-sm); background: transparent; cursor: pointer; }
+.eon-swatch-hit > span { display: block; width: 18px; height: 18px; border-radius: var(--radius-sm); }
 .eon-color-swatch { background: conic-gradient(red, yellow, lime, cyan, blue, magenta, red); box-shadow: 0 0 0 1px rgba(255,255,255,.14); }
 .eon-swatch-hit input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-.eon-zoom { display: flex; align-items: center; gap: 1px; padding: 2px; border-radius: 11px; color: inherit; }
+.eon-zoom { display: flex; align-items: center; gap: 1px; padding: 2px; border-radius: var(--radius-md); color: inherit; }
 .eon-zoom .eon-icon-button { width: 36px; height: 36px; flex-basis: 36px; }
-.eon-zoom-value { min-width: 48px; height: 36px; padding: 0 4px; border: 0; border-radius: 8px; background: transparent; color: inherit; cursor: pointer; font-size: 12px; font-variant-numeric: tabular-nums; }
+.eon-zoom-value { min-width: 48px; height: 36px; padding: 0 4px; border: 0; border-radius: var(--radius-md); background: transparent; color: inherit; cursor: pointer; font-size: 12px; font-variant-numeric: tabular-nums; }
 /* Bottom-right: how you are looking at it. Bottom-centre: what state it is in. */
-.eon-zoom-float { position: absolute; right: 14px; bottom: 14px; z-index: 13; border-radius: 12px; }
+.eon-zoom-float { position: absolute; right: 14px; bottom: 14px; z-index: 13; border-radius: var(--radius-md); }
 .eon-viewctl-float { position: absolute; right: 14px; bottom: 14px; z-index: 13; display: flex; align-items: flex-end; flex-direction: column; gap: 8px; }
-.eon-viewctl-float .eon-zoom { border-radius: 12px; }
+.eon-viewctl-float .eon-zoom { border-radius: var(--radius-md); }
 .eon-viewctl-divider { width: 1px; height: 20px; margin: 0 3px; flex: 0 0 1px; }
-.eon-viewctl-popover { display: flex; flex-direction: column; gap: 12px; min-width: 210px; padding: 12px 14px; border-radius: 16px; backdrop-filter: blur(18px); }
+.eon-viewctl-popover { display: flex; flex-direction: column; gap: 12px; min-width: 210px; padding: 12px 14px; border-radius: var(--radius-md); backdrop-filter: blur(18px); }
 .eon-viewctl-shield { position: absolute; inset: 0; z-index: 11; }
 .eon-viewctl-popover { transform-origin: bottom right; transition: opacity 120ms var(--ease-out), transform 140ms var(--ease-out); }
 @starting-style { .eon-viewctl-popover { opacity: 0; transform: scale(.97); } }
@@ -604,10 +604,10 @@ button.eon-save-state { cursor: pointer; }
 @container (max-width: 660px) {
   .eon-canvas-zone:has(.eon-viewctl-float) .eon-ctlbar-float { bottom: 66px; }
 }
-.eon-controls-trigger { position: absolute; bottom: 14px; left: 14px; z-index: 13; display: flex; min-width: 126px; max-width: calc(100% - 174px); min-height: 44px; align-items: center; gap: 8px; padding: 0 12px; border: 0; border-radius: 13px; font-size: 12px; font-weight: 650; }
+.eon-controls-trigger { position: absolute; bottom: 14px; left: 14px; z-index: 13; display: flex; min-width: 126px; max-width: calc(100% - 174px); min-height: 44px; align-items: center; gap: 8px; padding: 0 12px; border: 0; border-radius: var(--radius-md); font-size: 12px; font-weight: 650; }
 .eon-controls-trigger-value { min-width: 0; margin-left: auto; overflow: hidden; text-overflow: ellipsis; text-transform: capitalize; white-space: nowrap; font-size: 11px; font-weight: 500; }
 .eon-controls-scrim { position: absolute; inset: 0; z-index: 30; border: 0; background: var(--ds-blanket); backdrop-filter: blur(3px); cursor: default; animation: eon-scrim-in 160ms var(--ease-out); }
-.eon-controls-sheet { position: absolute; right: 0; bottom: 0; left: 0; z-index: 31; display: flex; max-height: min(72%, 620px); flex-direction: column; overflow: hidden; border-radius: 24px 24px 0 0; transition-property: transform, opacity; transition-duration: 220ms, 160ms; transition-timing-function: var(--ease-drawer), var(--ease-out); }
+.eon-controls-sheet { position: absolute; right: 0; bottom: 0; left: 0; z-index: 31; display: flex; max-height: min(72%, 620px); flex-direction: column; overflow: hidden; border-radius: var(--radius-lg) var(--radius-lg) 0 0; transition-property: transform, opacity; transition-duration: 220ms, 160ms; transition-timing-function: var(--ease-drawer), var(--ease-out); }
 .eon-controls-sheet-head { display: flex; min-height: 64px; flex: 0 0 auto; align-items: center; gap: 12px; padding: 10px 12px 10px 18px; border-bottom: 1px solid; }
 .eon-controls-sheet-head > div { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 2px; }
 .eon-controls-sheet-head strong { font-size: 14px; letter-spacing: -.01em; }
@@ -622,17 +622,17 @@ button.eon-save-state { cursor: pointer; }
 .eon-controls-sheet-body .eon-segmented > button:last-of-type:nth-of-type(odd) { grid-column: 1 / -1; }
 /* Two columns wrap onto more rows, where a 999px pill turns into a blob. Keep
    the one-row pill's corner instead: 44px row / 2 + 3px padding. */
-.eon-controls-sheet-body .eon-liquid-segment-shell { border-radius: 25px; }
+.eon-controls-sheet-body .eon-liquid-segment-shell { border-radius: var(--radius-md); }
 /* Moving between rows stretches the liquid along a diagonal, which pokes out
    of the shell. Clip only the liquid layer, so focus rings stay whole. */
-.eon-controls-sheet-body .eon-segmented > svg[data-gooey-svg] { clip-path: inset(0 round 25px); }
+.eon-controls-sheet-body .eon-segmented > svg[data-gooey-svg] { clip-path: inset(0 round var(--radius-md)); }
 .eon-controls-sheet-body .eon-swatches { min-height: 44px; }
 @starting-style {
   .eon-controls-sheet { opacity: 0; transform: translateY(18px); }
 }
 .eon-canvas-stage { display: flex; align-items: center; justify-content: center; padding: 32px 32px 96px; box-sizing: border-box; }
 .eon-grid-stage { min-width: 100%; min-height: 100%; padding: 28px; box-sizing: border-box; }
-.eon-prototype-frame { display: block; border: 0; border-radius: 13px; background: #fff; box-shadow: 0 0 0 1px rgba(255,255,255,.1), 0 18px 60px rgba(0,0,0,.32); }
+.eon-prototype-frame { display: block; border: 0; border-radius: var(--radius-md); background: #fff; box-shadow: 0 0 0 1px rgba(255,255,255,.1), 0 18px 60px rgba(0,0,0,.32); }
 
 /* Mobile viewport sits in a phone shell. The shell is decoration drawn around
    the frame box, so pin coordinates and scaling are untouched. */
@@ -666,25 +666,25 @@ button.eon-save-state { cursor: pointer; }
 .eon-media-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
 .eon-media-head p { margin: 0; font-size: 13px; line-height: 1.5; }
 .eon-media-head-actions { display: flex; gap: 8px; }
-.eon-media-draft { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px; border: 1px solid; border-radius: 16px; }
-.eon-media-draft-thumb { width: 52px; height: 52px; flex-shrink: 0; border-radius: 10px; object-fit: cover; }
+.eon-media-draft { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px; border: 1px solid; border-radius: var(--radius-md); }
+.eon-media-draft-thumb { width: 52px; height: 52px; flex-shrink: 0; border-radius: var(--radius-sm); object-fit: cover; }
 .eon-media-draft-fields { display: flex; min-width: 0; flex: 1 1 360px; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .eon-media-draft-file { min-width: 0; max-width: 260px; overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
 .eon-media-draft-actions { display: flex; gap: 8px; margin-left: auto; }
 .eon-media-error { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--ds-text-danger); font-size: 12px; }
-.eon-media-section { display: flex; flex-direction: column; gap: 12px; border-radius: 12px; outline-offset: 8px; }
+.eon-media-section { display: flex; flex-direction: column; gap: 12px; border-radius: var(--radius-md); outline-offset: 8px; }
 .eon-media-section-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 22px; }
 .eon-media-section-head h2 { margin: 0; font-size: 14px; font-weight: 600; letter-spacing: -.01em; }
 .eon-media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
 .eon-media-empty { width: 100%; min-height: 120px; justify-content: center; background: transparent; cursor: pointer; font: inherit; font-size: 13px; }
-.eon-media-tile { position: relative; display: flex; min-width: 0; flex-direction: column; border: 1px solid; border-radius: 14px; transition: border-color 120ms var(--ease-out); }
-.eon-media-thumb { position: relative; display: flex; aspect-ratio: 4 / 3; align-items: center; justify-content: center; margin: 6px 6px 0; overflow: hidden; border-radius: 9px; }
+.eon-media-tile { position: relative; display: flex; min-width: 0; flex-direction: column; border: 1px solid; border-radius: var(--radius-md); transition: border-color 120ms var(--ease-out); }
+.eon-media-thumb { position: relative; display: flex; aspect-ratio: 4 / 3; align-items: center; justify-content: center; margin: 6px 6px 0; overflow: hidden; border-radius: var(--radius-sm); }
 .eon-media-thumb > img, .eon-media-thumb > video { width: 100%; height: 100%; object-fit: contain; }
 .eon-media-thumb-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px; font-size: 12px; text-align: center; }
 .eon-media-thumb-note { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 6px; background: rgba(0, 0, 0, .6); color: #fff; font-size: 12px; font-weight: 500; }
 .eon-media-meta { display: flex; min-height: 50px; align-items: center; gap: 2px; padding: 4px 4px 4px 12px; }
 .eon-media-meta > input { margin: 4px 8px 4px 0; }
-.eon-media-token { display: flex; min-width: 0; flex: 1; flex-direction: column; align-items: flex-start; gap: 2px; padding: 4px 0; border: 0; border-radius: 6px; background: none; cursor: pointer; font: inherit; text-align: left; }
+.eon-media-token { display: flex; min-width: 0; flex: 1; flex-direction: column; align-items: flex-start; gap: 2px; padding: 4px 0; border: 0; border-radius: var(--radius-xs); background: none; cursor: pointer; font: inherit; text-align: left; }
 .eon-media-token:disabled { cursor: default; }
 .eon-media-token-name { max-width: 100%; overflow: hidden; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 .eon-media-token-note { font-size: 11px; }
@@ -704,16 +704,16 @@ button.eon-save-state { cursor: pointer; }
 .eon-pane-head { position: relative; z-index: 15; display: flex; min-height: 44px; flex: 0 0 auto; align-items: center; gap: 4px; padding: 0 6px 0 4px; border-bottom: 1px solid; cursor: grab; user-select: none; }
 .eon-pane-head:active { cursor: grabbing; }
 .eon-pane-head.is-active::before { content: ""; position: absolute; top: 0; right: 0; left: 0; height: 2px; background: hsl(var(--foreground)); }
-.eon-pane-title { display: flex; min-width: 0; min-height: 36px; flex: 1; align-items: center; gap: 8px; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; cursor: pointer; font-size: 13px; font-weight: 500; text-align: left; }
+.eon-pane-title { display: flex; min-width: 0; min-height: 36px; flex: 1; align-items: center; gap: 8px; padding: 0 8px; border: 0; border-radius: var(--radius-sm); background: transparent; cursor: pointer; font-size: 13px; font-weight: 500; text-align: left; }
 .eon-pane-head.is-active .eon-pane-title { cursor: inherit; font-weight: 600; }
 .eon-pane-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .eon-pane-actions { display: flex; flex: 0 0 auto; gap: 2px; }
-.eon-pane-actions .eon-icon-button { width: 36px; height: 36px; flex-basis: 36px; border-radius: 9px; }
+.eon-pane-actions .eon-icon-button { width: 36px; height: 36px; flex-basis: 36px; border-radius: var(--radius-md); }
 /* While a prototype is dragged: one drop half per side, over the frames. */
 .eon-split-drop { position: absolute; inset: 0; z-index: 30; display: flex; gap: 12px; padding: 12px; animation: eon-scrim-in 120ms var(--ease-out); }
-.eon-split-drop-half { display: flex; min-width: 0; flex: 1; align-items: center; justify-content: center; border: 1.5px dashed; border-radius: 18px; transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out); }
+.eon-split-drop-half { display: flex; min-width: 0; flex: 1; align-items: center; justify-content: center; border: 1.5px dashed; border-radius: var(--radius-md); transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out); }
 .eon-split-drop-half > * { pointer-events: none; }
-.eon-split-drop-label { display: inline-flex; min-height: 40px; align-items: center; gap: 8px; max-width: calc(100% - 24px); padding: 0 16px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color 140ms var(--ease-out); }
+.eon-split-drop-label { display: inline-flex; min-height: 40px; align-items: center; gap: 8px; max-width: calc(100% - 24px); padding: 0 16px; border-radius: var(--radius-md); font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color 140ms var(--ease-out); }
 
 .eon-inspector { position: relative; z-index: 25; display: flex; width: 380px; flex: 0 0 380px; flex-direction: column; border-left: 1px solid; box-shadow: -8px 0 28px rgba(0,0,0,.09); }
 .eon-inspector-mobile-head { display: flex; min-height: 52px; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px 6px 14px; border-bottom: 1px solid; }
@@ -740,17 +740,17 @@ button.eon-save-state { cursor: pointer; }
 .eon-context-row-main > svg:last-child { flex: 0 0 auto; margin-left: auto; transition: transform 160ms var(--ease-out); }
 .eon-context-row-main > svg.is-collapsed { transform: rotate(-90deg); }
 .eon-context-row-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 4px; }
-.eon-context-icon { width: 32px; height: 32px; flex-basis: 32px; border-radius: 9px; }
-.eon-context-action { min-height: 30px; padding: 0 11px; border: 1px solid; border-radius: 9px; background: transparent; cursor: pointer; font-size: 12px; }
+.eon-context-icon { width: 32px; height: 32px; flex-basis: 32px; border-radius: var(--radius-sm); }
+.eon-context-action { min-height: 30px; padding: 0 11px; border: 1px solid; border-radius: var(--radius-md); background: transparent; cursor: pointer; font-size: 12px; }
 .eon-context-row-body { display: flex; flex-direction: column; gap: 10px; padding: 2px 16px 14px 41px; }
 .eon-context-note { margin: 0; font-size: 12px; line-height: 1.5; }
 /* Assets: each animation previews inline and downloads as a standalone page. */
 .eon-assets { display: flex; margin: 0; padding: 0; flex-direction: column; gap: 6px; list-style: none; }
-.eon-assets > li { overflow: hidden; border-radius: 12px; }
+.eon-assets > li { overflow: hidden; border-radius: var(--radius-md); }
 .eon-asset-head { display: flex; align-items: center; gap: 4px; padding-right: 4px; }
 .eon-asset-toggle { display: flex; min-width: 0; min-height: 44px; flex: 1; align-items: center; gap: 9px; padding: 6px 4px 6px 11px; border: 0; background: transparent; cursor: pointer; text-align: left; }
 .eon-asset-toggle > svg { flex: 0 0 auto; }
-.eon-asset-toggle:focus-visible, .eon-asset-open:focus-visible { outline-offset: -2px; border-radius: 10px; }
+.eon-asset-toggle:focus-visible, .eon-asset-open:focus-visible { outline-offset: -2px; border-radius: var(--radius-sm); }
 .eon-asset-toggle > span { display: flex; min-width: 0; flex-direction: column; gap: 1px; }
 .eon-asset-toggle strong, .eon-asset-toggle small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .eon-asset-toggle strong { font-size: 12px; font-weight: 600; }
@@ -758,7 +758,7 @@ button.eon-save-state { cursor: pointer; }
 .eon-asset-open { width: 34px; height: 34px; flex: 0 0 34px; }
 .eon-asset-stage { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 0 6px 8px; }
 .eon-asset-stage .eon-device-stage { padding-top: 2px; }
-.eon-asset-replay { position: absolute; top: 8px; right: 14px; display: inline-flex; min-height: 28px; align-items: center; gap: 5px; padding: 0 10px; border: 1px solid; border-radius: 999px; cursor: pointer; font-size: 11px; font-weight: 600; }
+.eon-asset-replay { position: absolute; top: 8px; right: 14px; display: inline-flex; min-height: 28px; align-items: center; gap: 5px; padding: 0 10px; border: 1px solid; border-radius: var(--radius-md); cursor: pointer; font-size: 11px; font-weight: 600; }
 .eon-asset-stage .eon-context-note { padding: 0 5px; }
 .eon-assets-all { display: inline-flex; align-self: flex-start; align-items: center; gap: 6px; text-decoration: none; }
 .eon-asset-open { display: inline-grid; place-items: center; text-decoration: none; }
@@ -770,9 +770,9 @@ button.eon-save-state { cursor: pointer; }
 .eon-device-screen iframe { position: absolute; top: 0; left: 0; display: block; border: 0; transform-origin: 0 0; }
 
 /* Read-only code (CodeView): line numbers, wrapped lines, light syntax colours. */
-.eon-code-view { position: relative; display: flex; overflow: hidden; flex-direction: column; border-radius: 16px; }
-.eon-code-tools { position: absolute; z-index: 1; top: 10px; right: 10px; display: flex; align-items: center; gap: 2px; padding: 3px 3px 3px 12px; border: 1px solid; border-radius: 999px; font-size: 12px; }
-.eon-code-tools button { display: grid; width: 32px; height: 32px; place-items: center; padding: 0; border: 0; border-radius: 999px; background: transparent; cursor: pointer; }
+.eon-code-view { position: relative; display: flex; overflow: hidden; flex-direction: column; border-radius: var(--radius-md); }
+.eon-code-tools { position: absolute; z-index: 1; top: 10px; right: 10px; display: flex; align-items: center; gap: 2px; padding: 3px 3px 3px 12px; border: 1px solid; border-radius: var(--radius-md); font-size: 12px; }
+.eon-code-tools button { display: grid; width: 32px; height: 32px; place-items: center; padding: 0; border: 0; border-radius: var(--radius-md); background: transparent; cursor: pointer; }
 .eon-code-scroll { overflow: auto; flex: 1; min-height: 0; padding: 56px 0 20px; }
 .eon-code-lines { margin: 0; padding: 0; list-style: none; font: 12.5px/1.7 ui-monospace, "SF Mono", Menlo, monospace; }
 .eon-code-lines li { display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: 14px; padding-right: 18px; }
@@ -811,8 +811,8 @@ button.eon-save-state { cursor: pointer; }
 .eon-anim-main { display: flex; width: min(1240px, 100%); margin: 0 auto; flex-direction: column; gap: 18px; padding: 40px 16px 80px; }
 .eon-anim-main h1 { margin: 0; font-size: clamp(32px, 5vw, 44px); font-weight: 650; letter-spacing: -.04em; }
 .eon-anim-lede { max-width: 620px; margin: -6px 0 10px; font-size: 15px; line-height: 1.6; }
-.eon-anim-empty { margin: 0; padding: 22px; border-radius: 20px; font-size: 14px; line-height: 1.6; }
-.eon-anim-card { display: flex; flex-direction: column; gap: 16px; padding: 18px; border-radius: 24px; scroll-margin-top: 80px; }
+.eon-anim-empty { margin: 0; padding: 22px; border-radius: var(--radius-md); font-size: 14px; line-height: 1.6; }
+.eon-anim-card { display: flex; flex-direction: column; gap: 16px; padding: 18px; border-radius: var(--radius-md); scroll-margin-top: 80px; }
 .eon-anim-card > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
 .eon-anim-card h2 { margin: 0; font-size: 18px; font-weight: 650; letter-spacing: -.02em; }
 .eon-anim-actions { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -836,16 +836,16 @@ button.eon-save-state { cursor: pointer; }
 }
 /* ⌘K: jump to a prototype. */
 .eon-switcher-overlay { position: fixed; inset: 0; z-index: 80; display: flex; align-items: flex-start; justify-content: center; padding: min(18vh, 140px) 16px 16px; background: rgba(0, 0, 0, .45); }
-.eon-switcher { display: flex; width: min(520px, 100%); max-height: min(460px, 70vh); flex-direction: column; overflow: hidden; border: 1px solid; border-radius: 16px; box-shadow: 0 24px 70px rgba(0, 0, 0, .45); }
+.eon-switcher { display: flex; width: min(520px, 100%); max-height: min(460px, 70vh); flex-direction: column; overflow: hidden; border: 1px solid; border-radius: var(--radius-md); box-shadow: 0 24px 70px rgba(0, 0, 0, .45); }
 .eon-switcher-field { display: flex; align-items: center; gap: 10px; padding: 0 16px; border-bottom: 1px solid; }
 .eon-switcher-field input { min-width: 0; height: 52px; flex: 1; border: 0; outline: 0; background: transparent; font: inherit; font-size: 15px; }
 .eon-switcher ul { flex: 1; margin: 0; padding: 6px; overflow-y: auto; list-style: none; }
-.eon-switcher li { display: flex; min-height: 40px; align-items: center; gap: 12px; padding: 0 10px; border-radius: 9px; cursor: pointer; font-size: 13px; }
+.eon-switcher li { display: flex; min-height: 40px; align-items: center; gap: 12px; padding: 0 10px; border-radius: var(--radius-sm); cursor: pointer; font-size: 13px; }
 .eon-switcher-title { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .eon-switcher-meta { flex: 0 0 auto; font-size: 11px; font-variant-numeric: tabular-nums; }
 .eon-switcher li.eon-switcher-empty { cursor: default; }
 .eon-switcher-keys { margin: 0; padding: 9px 16px; border-top: 1px solid; font-size: 11px; }
-.eon-switcher-keys kbd, .eon-search-kbd { display: inline-grid; min-width: 18px; height: 18px; place-items: center; padding: 0 4px; border: 1px solid; border-radius: 5px; font: 600 10px/1 "DM Sans", sans-serif; }
+.eon-switcher-keys kbd, .eon-search-kbd { display: inline-grid; min-width: 18px; height: 18px; place-items: center; padding: 0 4px; border: 1px solid; border-radius: var(--radius-2xs); font: 600 10px/1 "DM Sans", sans-serif; }
 .eon-switcher-keys kbd { border-color: inherit; }
 .eon-search-kbd { position: absolute; top: 50%; right: 10px; translate: 0 -50%; pointer-events: none; }
 @media (hover: none) { .eon-search-kbd { display: none; } }
@@ -853,8 +853,8 @@ button.eon-save-state { cursor: pointer; }
 .eon-mirror-wrap { position: relative; flex: 0 0 auto; }
 .eon-mirror-button { position: relative; }
 .eon-mirror-live { position: absolute; top: 8px; right: 8px; width: 7px; height: 7px; border-radius: 50%; }
-.eon-mirror-popover { position: absolute; top: calc(100% + 8px); right: 0; z-index: 40; display: flex; width: 264px; flex-direction: column; gap: 8px; padding: 16px; border: 1px solid; border-radius: 16px; box-shadow: 0 18px 50px rgba(0, 0, 0, .35); }
-.eon-mirror-qr { align-self: center; width: 184px; height: 184px; margin-bottom: 6px; padding: 6px; border-radius: 12px; background: #FFFFFF; }
+.eon-mirror-popover { position: absolute; top: calc(100% + 8px); right: 0; z-index: 40; display: flex; width: 264px; flex-direction: column; gap: 8px; padding: 16px; border: 1px solid; border-radius: var(--radius-md); box-shadow: 0 18px 50px rgba(0, 0, 0, .35); }
+.eon-mirror-qr { align-self: center; width: 184px; height: 184px; margin-bottom: 6px; padding: 6px; border-radius: var(--radius-sm); background: #FFFFFF; }
 .eon-mirror-qr svg { display: block; width: 100%; height: 100%; }
 .eon-mirror-popover strong { font-size: 14px; font-weight: 600; }
 .eon-mirror-popover p { margin: 0; font-size: 12px; line-height: 1.5; }
@@ -876,8 +876,8 @@ button.eon-save-state { cursor: pointer; }
   .eon-touch-full-frame, .eon-mirror-frame { position: absolute; top: calc(-1 * var(--crop-top, 0px)); left: 0; height: calc(100% + var(--crop-top, 0px) + var(--crop-bottom, 0px)); }
 }
 .eon-mirror-message { position: absolute; inset: 0; display: flex; margin: 0; padding: 32px; flex-direction: column; align-items: center; justify-content: center; gap: 14px; font: 500 14px/1.5 "DM Sans", sans-serif; text-align: center; }
-.eon-mirror-message button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 12px; background: var(--ds-primary); color: var(--ds-text-inverse); font: inherit; font-weight: 600; cursor: pointer; }
-.eon-mirror-notice { position: fixed; bottom: calc(18px + env(safe-area-inset-bottom)); left: 50%; z-index: 2; margin: 0; padding: 8px 14px; border-radius: 999px; background: rgba(20, 20, 20, .86); color: #FFFFFF; font: 600 12px/1.2 "DM Sans", sans-serif; translate: -50%; pointer-events: none; animation: eon-mirror-notice 2400ms ease both; }
+.eon-mirror-message button { min-height: 44px; padding: 0 18px; border: 0; border-radius: var(--radius-md); background: var(--ds-primary); color: var(--ds-text-inverse); font: inherit; font-weight: 600; cursor: pointer; }
+.eon-mirror-notice { position: fixed; bottom: calc(18px + env(safe-area-inset-bottom)); left: 50%; z-index: 2; margin: 0; padding: 8px 14px; border-radius: var(--radius-md); background: rgba(20, 20, 20, .86); color: #FFFFFF; font: 600 12px/1.2 "DM Sans", sans-serif; translate: -50%; pointer-events: none; animation: eon-mirror-notice 2400ms ease both; }
 @keyframes eon-mirror-notice { 0% { opacity: 0; transform: translateY(6px); } 12%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .eon-mirror-notice { animation: none; } }
 .eon-context-field { display: flex; align-items: center; gap: 8px; }
@@ -886,7 +886,7 @@ button.eon-save-state { cursor: pointer; }
 
 /* Setup tasks open over the canvas instead of pushing it down. */
 .eon-sheet-scrim { position: fixed; inset: 0; z-index: 60; border: 0; background: var(--ds-blanket); backdrop-filter: blur(3px); cursor: default; animation: eon-scrim-in 160ms var(--ease-out); }
-.eon-sheet { position: fixed; top: 50%; left: 50%; z-index: 61; display: flex; width: min(620px, calc(100vw - 32px)); max-height: min(80vh, 720px); flex-direction: column; overflow: hidden; border: 1px solid; border-radius: 20px; transform: translate(-50%, -50%); }
+.eon-sheet { position: fixed; top: 50%; left: 50%; z-index: 61; display: flex; width: min(620px, calc(100vw - 32px)); max-height: min(80vh, 720px); flex-direction: column; overflow: hidden; border: 1px solid; border-radius: var(--radius-lg); transform: translate(-50%, -50%); }
 .eon-sheet-head { display: flex; min-height: 60px; flex: 0 0 auto; align-items: center; gap: 12px; padding: 10px 12px 10px 20px; border-bottom: 1px solid; }
 .eon-sheet-head > div { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 2px; }
 .eon-sheet-head strong { font-size: 14px; letter-spacing: -.01em; }
@@ -895,8 +895,8 @@ button.eon-save-state { cursor: pointer; }
 @starting-style {
   .eon-sheet { opacity: 0; transform: translate(-50%, -46%); }
 }
-.eon-text-button { min-height: 40px; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; cursor: pointer; font-size: 12px; }
-.eon-linear-open { display: grid; width: 40px; height: 40px; margin: -10px -10px -10px auto; place-items: center; border-radius: 9px; text-decoration: none; }
+.eon-text-button { min-height: 40px; padding: 0 8px; border: 0; border-radius: var(--radius-md); background: transparent; cursor: pointer; font-size: 12px; }
+.eon-linear-open { display: grid; width: 40px; height: 40px; margin: -10px -10px -10px auto; place-items: center; border-radius: var(--radius-md); text-decoration: none; }
 .eon-linear-description { min-height: 0; flex: 1; margin-top: 12px; overflow: auto; font-size: 13px; line-height: 1.58; overflow-wrap: anywhere; }
 .eon-linear-markdown { padding-right: 4px; }
 .eon-linear-markdown > :first-child { margin-top: 0; }
@@ -906,8 +906,8 @@ button.eon-save-state { cursor: pointer; }
 .eon-linear-markdown ul, .eon-linear-markdown ol { margin: 0 0 12px; padding-left: 20px; }
 .eon-linear-markdown li { margin: 4px 0; padding-left: 2px; }
 .eon-linear-markdown a { color: hsl(var(--accent)); font-weight: 550; text-decoration: underline; text-decoration-color: hsl(var(--accent) / .45); text-underline-offset: 2px; }
-.eon-linear-markdown code { padding: 2px 5px; border-radius: 5px; background: hsl(var(--muted)); color: hsl(var(--foreground)); font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .9em; }
-.eon-linear-markdown pre { margin: 0 0 12px; padding: 11px 12px; overflow-x: auto; border-radius: 9px; background: hsl(var(--muted)); }
+.eon-linear-markdown code { padding: 2px 5px; border-radius: var(--radius-2xs); background: hsl(var(--muted)); color: hsl(var(--foreground)); font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .9em; }
+.eon-linear-markdown pre { margin: 0 0 12px; padding: 11px 12px; overflow-x: auto; border-radius: var(--radius-sm); background: hsl(var(--muted)); }
 .eon-linear-markdown pre code { padding: 0; background: transparent; }
 .eon-linear-markdown blockquote { margin: 0 0 12px; padding-left: 11px; border-left: 2px solid hsl(var(--border)); color: hsl(var(--muted-foreground)); }
 .eon-copy-error { color: var(--ds-text-danger); font-size: 11px; line-height: 1.4; }
@@ -915,7 +915,7 @@ button.eon-save-state { cursor: pointer; }
 .eon-comments { display: flex; height: 100%; min-height: 0; flex-direction: column; }
 .eon-comment-list { min-height: 0; flex: 1; overflow-y: auto; padding: 18px 16px 24px; }
 .eon-comment-empty { display: flex; height: 100%; min-height: 260px; align-items: center; justify-content: center; flex-direction: column; gap: 8px; text-align: center; }
-.eon-comment-empty-icon { display: grid; width: 44px; height: 44px; margin-bottom: 4px; place-items: center; border-radius: 13px; }
+.eon-comment-empty-icon { display: grid; width: 44px; height: 44px; margin-bottom: 4px; place-items: center; border-radius: var(--radius-md); }
 .eon-comment-empty strong { font-size: 14px; }
 .eon-comment-empty > span:last-child { max-width: 250px; font-size: 13px; line-height: 1.5; }
 .eon-comment { display: flex; gap: 10px; padding: 10px 0; transition: opacity 150ms var(--ease-out); }
@@ -943,7 +943,7 @@ button.eon-save-state { cursor: pointer; }
 .eon-changelog-meta span::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: currentColor; vertical-align: 1px; }
 .eon-changelog-entry h2 { margin: 0; font-size: 18px; font-weight: 650; letter-spacing: -.02em; line-height: 1.3; text-wrap: balance; }
 .eon-changelog-shot { margin: 16px 0 0; }
-.eon-changelog-shot img { display: block; width: 100%; height: auto; border: 1px solid; border-radius: 12px; }
+.eon-changelog-shot img { display: block; width: 100%; height: auto; border: 1px solid; border-radius: var(--radius-md); }
 .eon-changelog-shot figcaption { margin-top: 8px; font-size: 12px; line-height: 1.5; }
 .eon-changelog-group { margin-top: 18px; }
 .eon-changelog-group h3 { margin: 0 0 6px; font-size: 13px; font-weight: 650; }
@@ -953,14 +953,14 @@ button.eon-save-state { cursor: pointer; }
 .eon-changelog-more { align-self: center; margin-top: 4px; }
 @media (max-width: 560px) {
   .eon-modal-overlay:has(.eon-changelog-dialog) { align-items: end; padding: 10px; }
-  .eon-modal.eon-changelog-dialog { max-height: calc(100vh - 20px); max-height: calc(100dvh - 20px); border-radius: 20px; }
+  .eon-modal.eon-changelog-dialog { max-height: calc(100vh - 20px); max-height: calc(100dvh - 20px); border-radius: var(--radius-lg); }
   .eon-changelog-dialog .eon-modal-head { padding-left: 18px; }
   .eon-changelog-body { padding: 0 18px 22px; }
   .eon-changelog-entry h2 { font-size: 16px; }
   .eon-changelog-group li { font-size: 13px; }
 }
 .eon-pin-dot { display: grid; width: 18px; height: 18px; flex: 0 0 auto; place-items: center; padding: 0; border: 0; border-radius: 999px; font-size: 10px; font-weight: 700; cursor: pointer; }
-.eon-resolve-button { display: grid; width: 22px; height: 22px; margin-left: auto; place-items: center; padding: 0; border: 0; background: none; border-radius: 6px; cursor: pointer; }
+.eon-resolve-button { display: grid; width: 22px; height: 22px; margin-left: auto; place-items: center; padding: 0; border: 0; background: none; border-radius: var(--radius-xs); cursor: pointer; }
 /* Resolve, edit, and delete wait for hover only where there is hover. On a
    touch screen they would never appear. */
 @media (hover: hover) and (pointer: fine) {
@@ -971,17 +971,17 @@ button.eon-save-state { cursor: pointer; }
 .eon-comment-time { color: inherit; text-decoration: none; }
 .eon-comment-actions { display: flex; margin-left: auto; gap: 2px; }
 .eon-comment-actions + .eon-resolve-button { margin-left: 0; }
-.eon-comment-action { display: grid; width: 22px; height: 22px; place-items: center; padding: 0; border: 0; border-radius: 6px; background: none; cursor: pointer; }
+.eon-comment-action { display: grid; width: 22px; height: 22px; place-items: center; padding: 0; border: 0; border-radius: var(--radius-xs); background: none; cursor: pointer; }
 .eon-comment-edit { margin-top: 4px; }
 .eon-comment-edit-actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin-top: 6px; font-size: 12px; }
 .eon-comment-edit-actions > span { flex: 1; }
-.eon-comment-edit-actions .eon-text-button { min-height: 30px; padding: 0 8px; border: 0; border-radius: 8px; background: none; cursor: pointer; font-size: 12px; }
-.eon-comment-save { min-height: 30px; padding: 0 12px; border: 0; border-radius: 9px; cursor: pointer; font-size: 12px; font-weight: 600; }
+.eon-comment-edit-actions .eon-text-button { min-height: 30px; padding: 0 8px; border: 0; border-radius: var(--radius-md); background: none; cursor: pointer; font-size: 12px; }
+.eon-comment-save { min-height: 30px; padding: 0 12px; border: 0; border-radius: var(--radius-md); cursor: pointer; font-size: 12px; font-weight: 600; }
 .eon-resolved-label { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 11px; }
 /* Most spots are found at once, so the note only shows up when one takes a moment. */
 .eon-seek-label { animation: eon-loading-fade .2s .35s both; }
-.eon-anchor-context { display: inline-flex; align-items: center; gap: 5px; margin-top: 6px; padding: 4px 9px; border: 1px solid; border-radius: 999px; font-size: 11px; cursor: pointer; }
-.eon-composer-pin { display: flex; align-items: center; gap: 7px; width: fit-content; max-width: 100%; margin-bottom: 8px; padding: 5px 6px 5px 5px; border: 1px solid; border-radius: 999px; font-size: 12px; }
+.eon-anchor-context { display: inline-flex; align-items: center; gap: 5px; margin-top: 6px; padding: 4px 9px; border: 1px solid; border-radius: var(--radius-xs); font-size: 11px; cursor: pointer; }
+.eon-composer-pin { display: flex; align-items: center; gap: 7px; width: fit-content; max-width: 100%; margin-bottom: 8px; padding: 5px 6px 5px 5px; border: 1px solid; border-radius: var(--radius-sm); font-size: 12px; }
 .eon-composer-pin .eon-text-button { display: grid; place-items: center; padding: 2px; border: 0; background: none; cursor: pointer; }
 .eon-pin-overlay { position: absolute; inset: 0; pointer-events: none; }
 .eon-canvas-pin { position: absolute; display: grid; width: 24px; height: 24px; place-items: center; padding: 0; border: 1.5px solid; border-radius: 999px 999px 999px 3px; translate: -50% -100%; font-size: 11px; font-weight: 700; cursor: pointer; pointer-events: auto; box-shadow: 0 2px 8px rgba(0,0,0,.25); transition: transform 120ms var(--ease-out); }
@@ -989,7 +989,7 @@ button.eon-save-state { cursor: pointer; }
 .eon-canvas-pin-emoji { font-size: 13px; }
 /* Out of layout until shown: even at opacity 0, a card near the frame's edge
    would widen the canvas's scroll area and bring up a sideways scrollbar. */
-.eon-pin-card { position: absolute; bottom: calc(100% + 9px); left: 50%; z-index: 7; display: none; width: max-content; max-width: 210px; flex-direction: column; gap: 3px; padding: 8px 10px; border: 1px solid; border-radius: 11px; translate: -50%; text-align: left; font-weight: 400; opacity: 0; pointer-events: none; transition: opacity 120ms linear; }
+.eon-pin-card { position: absolute; bottom: calc(100% + 9px); left: 50%; z-index: 7; display: none; width: max-content; max-width: 210px; flex-direction: column; gap: 3px; padding: 8px 10px; border: 1px solid; border-radius: var(--radius-md); translate: -50%; text-align: left; font-weight: 400; opacity: 0; pointer-events: none; transition: opacity 120ms linear; }
 .eon-pin-card[data-below] { top: calc(100% + 9px); bottom: auto; }
 .eon-canvas-pin:hover .eon-pin-card, .eon-canvas-pin:focus-visible .eon-pin-card { display: flex; opacity: 1; }
 @starting-style {
@@ -998,7 +998,7 @@ button.eon-save-state { cursor: pointer; }
 .eon-pin-card-meta { display: flex; align-items: baseline; gap: 6px; font-size: 11px; }
 .eon-pin-card-meta strong { font-size: 12px; }
 .eon-pin-card-body { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; font-size: 12px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
-.eon-pin-card img { max-width: 100%; max-height: 84px; border-radius: 7px; object-fit: contain; }
+.eon-pin-card img { max-width: 100%; max-height: 84px; border-radius: var(--radius-sm); object-fit: contain; }
 @keyframes eon-pin-drop { from { translate: -50% -140%; opacity: 0; } to { translate: -50% -100%; opacity: 1; } }
 .eon-leader-line { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 60; }
 .eon-ring-backdrop { position: absolute; inset: 0; pointer-events: auto; }
@@ -1006,46 +1006,46 @@ button.eon-save-state { cursor: pointer; }
 .eon-pin-ring-liquid-item { position: absolute; top: 50%; left: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; }
 .eon-pin-ring-item { position: relative; display: grid; width: 40px; height: 40px; place-items: center; padding: 0; border: 1px solid; border-radius: 999px; background: transparent; font-size: 16px; cursor: pointer; transition: transform 100ms var(--ease-out); }
 .eon-pin-ring-item:hover { transform: scale(1.12); }
-.eon-pin-ring-item .eon-ring-label { position: absolute; top: calc(100% + 5px); left: 50%; padding: 3px 8px; border: 1px solid; border-radius: 7px; translate: -50%; white-space: nowrap; font-size: 11px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 100ms linear; }
+.eon-pin-ring-item .eon-ring-label { position: absolute; top: calc(100% + 5px); left: 50%; padding: 3px 8px; border: 1px solid; border-radius: var(--radius-xs); translate: -50%; white-space: nowrap; font-size: 11px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 100ms linear; }
 .eon-pin-ring-item:hover .eon-ring-label, .eon-pin-ring-item:focus-visible .eon-ring-label { opacity: 1; }
 .eon-pin-ring-center { position: absolute; top: 50%; left: 50%; display: grid; width: 26px; height: 26px; place-items: center; padding: 0; border: 1px solid; border-radius: 999px; translate: -50% -50%; cursor: pointer; }
 @keyframes eon-ring-in { from { scale: 0.4; opacity: 0; } to { scale: 1; opacity: 1; } }
-.eon-pin-composer { position: absolute; z-index: 6; padding: 8px; border: 1px solid; border-radius: 13px; translate: 0 -50%; box-shadow: 0 10px 34px rgba(0,0,0,.35); animation: eon-ring-in 140ms var(--ease-out) backwards; pointer-events: auto; }
+.eon-pin-composer { position: absolute; z-index: 6; padding: 8px; border: 1px solid; border-radius: var(--radius-md); translate: 0 -50%; box-shadow: 0 10px 34px rgba(0,0,0,.35); animation: eon-ring-in 140ms var(--ease-out) backwards; pointer-events: auto; }
 .eon-pin-composer-quote { display: -webkit-box; margin: 2px 6px 8px; overflow: hidden; font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
 .eon-copy-mark { position: absolute; border-radius: 3px; opacity: .22; pointer-events: none; transition: opacity 120ms linear; }
 .eon-copy-mark[data-strong] { opacity: .4; }
-.eon-copy-chip { position: absolute; z-index: 4; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 1px solid; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; pointer-events: auto; box-shadow: 0 6px 20px rgba(0,0,0,.3); animation: eon-ring-in 140ms var(--ease-out) backwards; }
-.eon-copy-suggestion { position: relative; display: grid; gap: 4px; margin-top: 6px; padding: 8px 34px 8px 10px; border: 1px solid; border-radius: 10px; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.eon-copy-chip { position: absolute; z-index: 4; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 1px solid; border-radius: var(--radius-md); font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; pointer-events: auto; box-shadow: 0 6px 20px rgba(0,0,0,.3); animation: eon-ring-in 140ms var(--ease-out) backwards; }
+.eon-copy-suggestion { position: relative; display: grid; gap: 4px; margin-top: 6px; padding: 8px 34px 8px 10px; border: 1px solid; border-radius: var(--radius-sm); font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
 .eon-copy-suggestion del { text-decoration: line-through; }
 .eon-copy-suggestion ins { font-weight: 600; text-decoration: none; }
 .eon-copy-suggestion .eon-comment-action { position: absolute; top: 6px; right: 6px; }
 .eon-pin-composer-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
 .eon-pin-composer-meta > span { font-size: 11px; }
-.eon-pin-composer-send { display: grid; width: 28px; height: 28px; place-items: center; padding: 0; border: 0; border-radius: 8px; cursor: pointer; }
+.eon-pin-composer-send { display: grid; width: 28px; height: 28px; place-items: center; padding: 0; border: 0; border-radius: var(--radius-md); cursor: pointer; }
 .eon-reactions { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 7px; }
-.eon-reaction-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border: 1px solid; border-radius: 999px; font-size: 12px; cursor: pointer; }
+.eon-reaction-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border: 1px solid; border-radius: var(--radius-xs); font-size: 12px; cursor: pointer; }
 .eon-reaction-chip span { font-size: 11px; font-variant-numeric: tabular-nums; }
 .eon-reply-button { min-height: 22px; padding: 0 6px; border: 0; background: none; font-size: 12px; cursor: pointer; }
-.eon-reaction-add { display: grid; width: 24px; height: 22px; place-items: center; padding: 0; border: 1px solid; border-radius: 999px; cursor: pointer; }
+.eon-reaction-add { display: grid; width: 24px; height: 22px; place-items: center; padding: 0; border: 1px solid; border-radius: var(--radius-xs); cursor: pointer; }
 @media (hover: hover) and (pointer: fine) {
   .eon-comment:not(:hover) .eon-reaction-add:not([aria-expanded="true"]):not(:focus-visible),
   .eon-comment:not(:hover) .eon-reply-button:not(:focus-visible) { opacity: 0; }
 }
-.eon-reaction-picker { position: absolute; bottom: calc(100% + 5px); left: 0; z-index: 6; display: flex; gap: 2px; padding: 4px; border: 1px solid; border-radius: 10px; }
-.eon-reaction-picker button { padding: 3px 5px; border: 0; background: none; border-radius: 7px; font-size: 15px; cursor: pointer; }
+.eon-reaction-picker { position: absolute; bottom: calc(100% + 5px); left: 0; z-index: 6; display: flex; gap: 2px; padding: 4px; border: 1px solid; border-radius: var(--radius-md); }
+.eon-reaction-picker button { padding: 3px 5px; border: 0; background: none; border-radius: var(--radius-sm); font-size: 15px; cursor: pointer; }
 .eon-reaction-picker button:hover { background: var(--ds-neutral-pressed); }
-.eon-comment-image { display: block; width: fit-content; max-width: 100%; margin-top: 6px; overflow: hidden; border: 1px solid; border-radius: 10px; }
+.eon-comment-image { display: block; width: fit-content; max-width: 100%; margin-top: 6px; overflow: hidden; border: 1px solid; border-radius: var(--radius-sm); }
 .eon-comment-image img { display: block; max-width: 100%; max-height: 280px; object-fit: contain; }
 .eon-comment-composer { flex: 0 0 auto; padding: 12px; border-top: 1px solid; }
 /* What typing "@" in a comment offers. It opens as you type, so it doesn't animate. */
-.eon-tag-menu { position: fixed; z-index: 120; padding: 5px; border-radius: 13px; }
-.eon-tag-menu button { display: flex; width: 100%; min-height: 40px; align-items: center; gap: 8px; padding: 0 10px; border: 0; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; text-align: left; }
+.eon-tag-menu { position: fixed; z-index: 120; padding: 5px; border-radius: var(--radius-md); }
+.eon-tag-menu button { display: flex; width: 100%; min-height: 40px; align-items: center; gap: 8px; padding: 0 10px; border: 0; border-radius: var(--radius-sm); cursor: pointer; font-size: 13px; font-weight: 600; text-align: left; }
 .eon-tag-menu svg { flex: 0 0 auto; }
 .eon-tag-menu span { min-width: 0; overflow: hidden; font-size: 12px; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
-.eon-composer-attachment { position: relative; width: fit-content; max-width: 100%; margin-bottom: 8px; padding: 4px; border: 1px solid; border-radius: 12px; }
-.eon-composer-attachment img { display: block; max-width: 100%; max-height: 120px; border-radius: 8px; object-fit: contain; }
+.eon-composer-attachment { position: relative; width: fit-content; max-width: 100%; margin-bottom: 8px; padding: 4px; border: 1px solid; border-radius: var(--radius-sm); }
+.eon-composer-attachment img { display: block; max-width: 100%; max-height: 120px; border-radius: var(--radius-sm); object-fit: contain; }
 .eon-attachment-remove { position: absolute; top: -6px; right: -6px; display: grid; width: 22px; height: 22px; place-items: center; padding: 0; border: 1px solid; border-radius: 999px; }
-.eon-attach-button { display: grid; width: 40px; height: 40px; flex: 0 0 auto; place-items: center; padding: 0; border: 1px solid; border-radius: 10px; }
+.eon-attach-button { display: grid; width: 40px; height: 40px; flex: 0 0 auto; place-items: center; padding: 0; border: 1px solid; border-radius: var(--radius-md); }
 .eon-composer-meta { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
 .eon-composer-meta > span { min-width: 0; flex: 1; font-size: 11px; line-height: 1.35; }
 
@@ -1098,7 +1098,7 @@ button.eon-save-state { cursor: pointer; }
 /* Tucked away, its shadow would still show along the left edge. */
 .eon-workspace.is-nav-collapsed .eon-sidebar:not(.is-peeking) { box-shadow: none; }
 .eon-workspace.is-nav-collapsed .eon-sidebar.is-peeking { box-shadow: 20px 0 60px rgba(0,0,0,.28); }
-.eon-focus-exit { position: fixed; top: 14px; right: 14px; z-index: 37; display: inline-flex; min-height: 36px; align-items: center; gap: 7px; padding: 0 12px; border: 1px solid; border-radius: 11px; cursor: pointer; font-size: 12px; font-weight: 600; opacity: .35; transition: opacity 160ms var(--ease-out); }
+.eon-focus-exit { position: fixed; top: 14px; right: 14px; z-index: 37; display: inline-flex; min-height: 36px; align-items: center; gap: 7px; padding: 0 12px; border: 1px solid; border-radius: var(--radius-md); cursor: pointer; font-size: 12px; font-weight: 600; opacity: .35; transition: opacity 160ms var(--ease-out); }
 .eon-focus-exit:hover, .eon-focus-exit:focus-visible { opacity: 1; }
 /* In split view the pane headers own the top edge, so it waits below them. */
 .eon-focus-exit.is-split { top: 58px; }
@@ -1116,7 +1116,7 @@ button.eon-save-state { cursor: pointer; }
   .eon-toolbar-title { min-width: 0; }
   .eon-full-button span { display: none; }
   /* Icon-only, it matches the round menu and comments buttons beside it. */
-  .eon-full-button { width: 40px; flex: 0 0 40px; padding: 0 !important; justify-content: center; border: 0; border-radius: 999px; background: transparent !important; box-shadow: var(--shadow-surface); }
+  .eon-full-button { width: 40px; flex: 0 0 40px; padding: 0 !important; justify-content: center; border: 0; border-radius: var(--radius-md); background: transparent !important; box-shadow: var(--shadow-surface); }
   .eon-toolbar-views { gap: 4px; }
   .eon-context-row-main { padding-left: 12px; }
   .eon-context-row-body { padding-left: 37px; }
@@ -1224,7 +1224,7 @@ button.eon-save-state { cursor: pointer; }
   margin: 0;
   padding: 0 13px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   cursor: pointer;
   font-size: 11px;
   font-weight: 650;
@@ -1239,7 +1239,7 @@ button.eon-save-state { cursor: pointer; }
   margin: 0;
   padding: 0 13px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   cursor: pointer;
   font-size: 11px;
   font-weight: 650;
@@ -1256,7 +1256,7 @@ button.eon-save-state { cursor: pointer; }
   place-items: center;
   padding: 0;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--ds-text-danger);
   cursor: pointer;
@@ -1266,7 +1266,7 @@ button.eon-save-state { cursor: pointer; }
 .eon-prompt-row-actions { position: relative; flex: 0 0 auto; }
 .eon-prompt-row-actions > .eon-icon-button { width: 40px; height: 40px; flex-basis: 40px; }
 .eon-prompt-row-actions .eon-story-menu { top: 40px; right: 0; }
-.eon-prompt-nav-item { display: flex; width: 100%; min-height: 40px; align-items: center; padding: 0 10px 0 28px; border: 0; border-radius: 9px; background: transparent; cursor: pointer; text-align: left; font-size: 12px; }
+.eon-prompt-nav-item { display: flex; width: 100%; min-height: 40px; align-items: center; padding: 0 10px 0 28px; border: 0; border-radius: var(--radius-sm); background: transparent; cursor: pointer; text-align: left; font-size: 12px; }
 .eon-prompt-nav-item span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .eon-prompt-nav-empty { display: flex; min-height: 128px; align-items: center; justify-content: center; flex-direction: column; gap: 8px; padding: 18px; text-align: center; font-size: 12px; }
 
@@ -1286,7 +1286,7 @@ button.eon-save-state { cursor: pointer; }
 .eon-prompt-hero h1 { margin: 0; font-size: clamp(30px, 3.5vw, 40px); font-weight: 650; letter-spacing: -.04em; line-height: 1.08; text-wrap: balance; }
 .eon-prompt-hero-actions { position: relative; display: flex; flex: 0 0 auto; flex-wrap: wrap; gap: 8px; }
 .eon-prompt-hero-actions .eon-story-menu { top: 46px; right: 0; }
-.eon-prompt-manage-button { display: inline-flex; min-height: 40px; align-items: center; gap: 7px; padding: 0 12px; border: 0; border-radius: 999px; cursor: pointer; font-size: 11px; font-weight: 650; }
+.eon-prompt-manage-button { display: inline-flex; min-height: 40px; align-items: center; gap: 7px; padding: 0 12px; border: 0; border-radius: var(--radius-md); cursor: pointer; font-size: 11px; font-weight: 650; }
 
 .eon-prompt-doc-section { margin-top: 46px; scroll-margin-top: 24px; }
 .eon-prompt-doc-section:first-of-type { margin-top: 0; }
@@ -1296,13 +1296,13 @@ button.eon-save-state { cursor: pointer; }
 .eon-prompt-section-head h2 { margin: 0; font-size: 19px; font-weight: 650; letter-spacing: -.025em; text-wrap: balance; }
 .eon-prompt-section-head .eon-secondary-button { flex: 0 0 auto; min-height: 40px; }
 .eon-prompt-code-shell { position: relative; }
-.eon-prompt-code-copy { position: absolute; z-index: 2; top: 12px; right: 26px; display: grid; width: 40px; height: 40px; place-items: center; padding: 0; border: 0; border-radius: 10px; cursor: pointer; }
-.eon-prompt-code { min-height: 220px; max-height: 620px; margin: 0; overflow: auto; padding: 24px 72px 24px 24px; border-radius: 24px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12.5px; line-height: 1.72; tab-size: 2; white-space: pre-wrap; overflow-wrap: anywhere; }
+.eon-prompt-code-copy { position: absolute; z-index: 2; top: 12px; right: 26px; display: grid; width: 40px; height: 40px; place-items: center; padding: 0; border: 0; border-radius: var(--radius-md); cursor: pointer; }
+.eon-prompt-code { min-height: 220px; max-height: 620px; margin: 0; overflow: auto; padding: 24px 72px 24px 24px; border-radius: var(--radius-md); font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12.5px; line-height: 1.72; tab-size: 2; white-space: pre-wrap; overflow-wrap: anywhere; }
 .eon-prompt-code code { font: inherit; }
 .eon-prompt-code mark { padding: 0; font: inherit; }
 
 .eon-prompt-use-rail { min-width: 0; }
-.eon-prompt-use-card { position: sticky; top: 24px; padding: 18px; border-radius: 24px; }
+.eon-prompt-use-card { position: sticky; top: 24px; padding: 18px; border-radius: var(--radius-md); }
 .eon-prompt-use-head h2 { margin: 0; font-size: 15px; font-weight: 650; letter-spacing: -.015em; }
 .eon-prompt-variables { display: flex; flex-direction: column; gap: 14px; margin-top: 18px; }
 .eon-prompt-variable { display: flex; flex-direction: column; gap: 6px; }
@@ -1311,14 +1311,14 @@ button.eon-save-state { cursor: pointer; }
 .eon-required-star { color: var(--eon-accent-solid); }
 .light .eon-required-star { color: var(--ds-text-brand); }
 .eon-prompt-variable input, .eon-prompt-variable textarea { font-size: 12px; line-height: 1.5; }
-.eon-prompt-variable input { border-radius: 999px; }
-.eon-prompt-variable textarea { border-radius: 20px; }
+.eon-prompt-variable input { border-radius: var(--radius-md); }
+.eon-prompt-variable textarea { border-radius: var(--radius-md); }
 .eon-prompt-variable input { min-height: 40px; }
 .eon-prompt-variable textarea { min-height: 82px; resize: vertical; }
 .eon-prompt-missing { display: flex; align-items: flex-start; gap: 7px; margin-top: 16px; font-size: 11px; line-height: 1.45; }
 .eon-prompt-missing svg { flex: 0 0 auto; margin-top: 1px; }
 .eon-prompt-copy-error { margin-top: 12px; color: var(--ds-text-danger); font-size: 11px; line-height: 1.45; }
-.eon-prompt-copy-primary, .eon-prompt-copy-secondary { display: flex; width: 100%; min-height: 44px; align-items: center; justify-content: center; gap: 8px; border-radius: 999px; cursor: pointer; font-size: 12px; font-weight: 650; }
+.eon-prompt-copy-primary, .eon-prompt-copy-secondary { display: flex; width: 100%; min-height: 44px; align-items: center; justify-content: center; gap: 8px; border-radius: var(--radius-md); cursor: pointer; font-size: 12px; font-weight: 650; }
 .eon-prompt-copy-primary { margin-top: 18px; border: 0; padding: 0 14px 0 16px; }
 .eon-prompt-copy-primary:disabled { cursor: not-allowed; opacity: .42; }
 .eon-prompt-copy-secondary { margin-top: 8px; border: 1px solid; background: transparent; padding: 0 12px 0 14px; }
@@ -1326,14 +1326,14 @@ button.eon-save-state { cursor: pointer; }
 .eon-copy-glyph svg { position: absolute; opacity: 0; filter: blur(4px); scale: .25; transition-property: opacity, filter, scale; transition-duration: 300ms; transition-timing-function: cubic-bezier(.2, 0, 0, 1); }
 .eon-copy-glyph svg.is-visible { opacity: 1; filter: blur(0); scale: 1; }
 .eon-prompt-empty { display: flex; min-height: 100%; align-items: center; justify-content: center; flex-direction: column; gap: 9px; padding: 32px; text-align: center; }
-.eon-prompt-empty > span { display: grid; width: 48px; height: 48px; place-items: center; border-radius: 15px; }
+.eon-prompt-empty > span { display: grid; width: 48px; height: 48px; place-items: center; border-radius: var(--radius-md); }
 .eon-prompt-empty h1 { margin: 5px 0 0; font-size: 19px; }
 .eon-prompt-empty p { max-width: 360px; margin: 0; font-size: 13px; line-height: 1.55; text-wrap: pretty; }
-.eon-prompt-empty-create { display: inline-flex; min-height: 42px; align-items: center; gap: 7px; margin-top: 8px; padding: 0 14px; border: 0; border-radius: 999px; cursor: pointer; font-size: 11px; font-weight: 650; }
+.eon-prompt-empty-create { display: inline-flex; min-height: 42px; align-items: center; gap: 7px; margin-top: 8px; padding: 0 14px; border: 0; border-radius: var(--radius-md); cursor: pointer; font-size: 11px; font-weight: 650; }
 
 .eon-modal.eon-prompt-editor { width: min(680px, calc(100vw - 40px)); max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); min-height: 0; }
 .eon-prompt-editor-heading { display: flex; min-width: 0; flex: 1; align-items: center; gap: 10px; }
-.eon-prompt-editor-heading > span { display: grid; width: 34px; height: 34px; flex: 0 0 34px; place-items: center; border-radius: 10px; }
+.eon-prompt-editor-heading > span { display: grid; width: 34px; height: 34px; flex: 0 0 34px; place-items: center; border-radius: var(--radius-sm); }
 .eon-prompt-editor-heading strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .eon-prompt-editor-body { gap: 16px; }
 .eon-prompt-editor-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
@@ -1347,25 +1347,25 @@ button.eon-save-state { cursor: pointer; }
   width: 100%;
   min-height: 42px;
   border: 1px solid;
-  border-radius: 999px;
+  border-radius: var(--radius-md);
   outline: 0;
   font-size: 12px;
   line-height: 1.5;
 }
 .eon-prompt-editor-field select { padding: 0 34px 0 11px; color-scheme: dark; }
 .light .eon-prompt-editor-field select { color-scheme: light; }
-.eon-prompt-editor-field textarea { min-height: 82px; border-radius: 20px; resize: vertical; }
+.eon-prompt-editor-field textarea { min-height: 82px; border-radius: var(--radius-md); resize: vertical; }
 .eon-prompt-editor-field .eon-prompt-template-editor { min-height: 210px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11px; }
 .eon-prompt-editor-variables { display: flex; flex-direction: column; gap: 10px; }
 .eon-prompt-editor-variables > div:first-child { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .eon-prompt-editor-variables > div:first-child strong { font-size: 12px; font-weight: 650; }
 .eon-prompt-editor-variables > div:first-child span { font-size: 11px; font-variant-numeric: tabular-nums; }
-.eon-prompt-editor-variable { display: flex; flex-direction: column; gap: 11px; padding: 14px; border: 1px solid; border-radius: 14px; }
+.eon-prompt-editor-variable { display: flex; flex-direction: column; gap: 11px; padding: 14px; border: 1px solid; border-radius: var(--radius-md); }
 .eon-prompt-editor-variable > code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11px; font-weight: 700; }
 .eon-prompt-variable-edit-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px; align-items: end; }
 .eon-prompt-variable-required { display: inline-flex; min-height: 40px; align-items: center; align-self: flex-start; gap: 8px; font-size: 11px; cursor: pointer; }
 .eon-prompt-variable-required input { width: 14px; height: 14px; accent-color: var(--eon-accent-start); cursor: pointer; }
-.eon-prompt-editor-no-variables { padding: 16px; border-radius: 12px; font-size: 11px; text-align: center; }
+.eon-prompt-editor-no-variables { padding: 16px; border-radius: var(--radius-md); font-size: 11px; text-align: center; }
 .eon-prompt-editor-error { display: flex; align-items: flex-start; gap: 7px; color: var(--ds-text-danger); font-size: 11px; line-height: 1.45; }
 .eon-prompt-editor-error svg { flex: 0 0 auto; margin-top: 1px; }
 .eon-prompt-editor-spacer { min-width: 0; flex: 1; }
@@ -1378,7 +1378,7 @@ button.eon-save-state { cursor: pointer; }
   justify-content: center;
   gap: 7px;
   padding: 0 14px;
-  border-radius: 999px;
+  border-radius: var(--radius-md);
   cursor: pointer;
   font-size: 11px;
   font-weight: 650;
@@ -1399,19 +1399,19 @@ button.eon-save-state { cursor: pointer; }
   gap: 7px;
   padding: 0 14px 0 16px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   cursor: pointer;
   font-size: 11px;
   font-weight: 650;
 }
 .eon-category-add:disabled { cursor: not-allowed; opacity: .48; }
 .eon-category-list { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
-.eon-category-row { display: flex; min-height: 58px; align-items: center; gap: 10px; padding: 9px 9px 9px 11px; border-radius: 14px; }
-.eon-category-row-icon { display: grid; width: 36px; height: 36px; flex: 0 0 36px; place-items: center; border-radius: 10px; }
+.eon-category-row { display: flex; min-height: 58px; align-items: center; gap: 10px; padding: 9px 9px 9px 11px; border-radius: var(--radius-md); }
+.eon-category-row-icon { display: grid; width: 36px; height: 36px; flex: 0 0 36px; place-items: center; border-radius: var(--radius-sm); }
 .eon-category-row-copy { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 2px; }
 .eon-category-row-copy strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 650; }
 .eon-category-row-copy small { font-size: 11px; font-variant-numeric: tabular-nums; }
-.eon-category-delete { display: grid; width: 40px; height: 40px; flex: 0 0 40px; place-items: center; padding: 0; border: 0; border-radius: 10px; background: transparent; cursor: pointer; }
+.eon-category-delete { display: grid; width: 40px; height: 40px; flex: 0 0 40px; place-items: center; padding: 0; border: 0; border-radius: var(--radius-md); background: transparent; cursor: pointer; }
 .eon-category-manager-note { min-width: 0; flex: 1; font-size: 11px; line-height: 1.4; text-wrap: pretty; }
 
 @media (max-width: 1180px) {
@@ -1440,10 +1440,10 @@ button.eon-save-state { cursor: pointer; }
   .eon-prompt-doc-section { margin-top: 38px; }
   .eon-prompt-section-head { align-items: flex-start; flex-direction: column; }
   .eon-prompt-section-head .eon-secondary-button { width: 100%; }
-  .eon-prompt-code { min-height: 220px; padding: 18px 64px 18px 18px; border-radius: 15px; font-size: 11.5px; }
+  .eon-prompt-code { min-height: 220px; padding: 18px 64px 18px 18px; border-radius: var(--radius-md); font-size: 11.5px; }
   .eon-prompt-code-copy { top: 10px; right: 24px; }
   .eon-prompt-guidance-grid { grid-template-columns: minmax(0, 1fr); }
-  .eon-prompt-use-card { padding: 16px; border-radius: 20px; }
+  .eon-prompt-use-card { padding: 16px; border-radius: var(--radius-md); }
   .eon-prompt-editor-grid, .eon-prompt-variable-edit-grid { grid-template-columns: minmax(0, 1fr); }
   .eon-prompt-editor .eon-modal-foot { align-items: stretch; flex-direction: column; }
   .eon-prompt-editor .eon-modal-foot > span { text-align: center; }
@@ -1490,45 +1490,45 @@ button.eon-save-state { cursor: pointer; }
 /* One row the height of the screen, so a dialog's max-height: 100% has
    something to measure against and a long one scrolls inside itself. */
 .eon-modal-overlay { position: fixed; inset: 0; z-index: 80; display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; padding: 20px; background: var(--ds-blanket); backdrop-filter: blur(8px); }
-.eon-modal { display: flex; width: min(600px, 100%); max-height: 100%; flex-direction: column; border: 1px solid; border-radius: 24px; box-shadow: var(--shadow-surface), 0 24px 80px rgba(0, 0, 0, .32); transition: transform 180ms var(--ease-out), opacity 140ms var(--ease-out); }
+.eon-modal { display: flex; width: min(600px, 100%); max-height: 100%; flex-direction: column; border: 1px solid; border-radius: var(--radius-lg); box-shadow: var(--shadow-surface), 0 24px 80px rgba(0, 0, 0, .32); transition: transform 180ms var(--ease-out), opacity 140ms var(--ease-out); }
 .eon-connect-dialog { width: min(640px, 100%); }
 /* Its heading: the mark, the title over one line of description, then close. */
-.eon-changelog-mark { display: grid; width: 40px; height: 40px; flex: 0 0 40px; place-items: center; border-radius: 12px; }
+.eon-changelog-mark { display: grid; width: 40px; height: 40px; flex: 0 0 40px; place-items: center; border-radius: var(--radius-sm); }
 .eon-changelog-heading { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 2px; }
 .eon-changelog-heading strong { flex: none; font-size: 16px; letter-spacing: -.015em; text-wrap: balance; }
 .eon-changelog-heading span { font-size: 12px; line-height: 1.4; }
-.eon-changelog-close { border-radius: 10px; }
+.eon-changelog-close { border-radius: var(--radius-md); }
 .eon-modal-body.eon-connect-body { display: grid; gap: 16px; padding: 18px 20px 22px; overflow: auto; font-size: 13px; line-height: 1.5; }
 .eon-connect-body p { margin: 0; }
-.eon-connect-field { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 6px 6px 6px 12px; border: 1px solid; border-radius: 12px; }
+.eon-connect-field { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 6px 6px 6px 12px; border: 1px solid; border-radius: var(--radius-md); }
 .eon-connect-field code { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 12px; }
 .eon-connect-status { display: flex; align-items: center; gap: 8px; }
-.eon-connect-status.is-off { align-items: flex-start; padding: 10px 12px; border: 1px solid; border-radius: 12px; }
+.eon-connect-status.is-off { align-items: flex-start; padding: 10px 12px; border: 1px solid; border-radius: var(--radius-md); }
 .eon-connect-status.is-off .eon-connect-dot { margin-top: 6px; }
 .eon-connect-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; }
 .eon-connect-steps { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
 .eon-connect-step { display: grid; grid-template-columns: 172px 1fr; gap: 14px; align-items: center; }
-.eon-connect-art { display: grid; height: 104px; place-items: center; overflow: hidden; padding: 10px; border: 1px solid; border-radius: 14px; font-size: 9px; line-height: 1.3; }
+.eon-connect-art { display: grid; height: 104px; place-items: center; overflow: hidden; padding: 10px; border: 1px solid; border-radius: var(--radius-md); font-size: 9px; line-height: 1.3; }
 .eon-connect-copy { display: grid; gap: 6px; min-width: 0; }
 .eon-connect-copy strong { display: flex; align-items: center; gap: 8px; font-size: 13px; }
 .eon-connect-num { display: inline-grid; flex: none; width: 20px; height: 20px; place-items: center; border-radius: 50%; font-size: 11px; font-variant-numeric: tabular-nums; }
 .eon-art-window { display: grid; grid-template-columns: 52px 1fr; gap: 6px; width: 100%; }
 .eon-art-side { display: grid; gap: 3px; }
-.eon-art-side span { padding: 2px 5px; border-radius: 5px; }
+.eon-art-side span { padding: 2px 5px; border-radius: var(--radius-2xs); }
 .eon-art-main { display: grid; gap: 5px; align-content: start; }
 .eon-art-line { display: block; height: 5px; border-radius: 3px; }
 .eon-art-line.is-short { width: 60%; }
-.eon-art-pill { justify-self: start; margin-top: 4px; padding: 3px 6px; border: 1px solid; border-radius: 6px; font-weight: 600; line-height: 1.2; }
+.eon-art-pill { justify-self: start; margin-top: 4px; padding: 3px 6px; border: 1px solid; border-radius: var(--radius-xs); font-weight: 600; line-height: 1.2; }
 .eon-art-form { display: grid; grid-template-columns: auto 1fr; gap: 4px 6px; align-items: center; width: 100%; }
-.eon-art-input { overflow: hidden; padding: 3px 5px; border: 1px solid; border-radius: 5px; white-space: nowrap; text-overflow: ellipsis; }
-.eon-art-button { justify-self: end; padding: 3px 9px; border-radius: 6px; font-weight: 600; }
+.eon-art-input { overflow: hidden; padding: 3px 5px; border: 1px solid; border-radius: var(--radius-2xs); white-space: nowrap; text-overflow: ellipsis; }
+.eon-art-button { justify-self: end; padding: 3px 9px; border-radius: var(--radius-xs); font-weight: 600; }
 .eon-art-form .eon-art-button { grid-column: 2; }
 .eon-art-consent { display: grid; gap: 5px; width: 72%; }
 .eon-art-consent strong { font-size: 10px; }
 .eon-art-button.is-wide { justify-self: stretch; text-align: center; }
 .eon-art-button.is-ghost { border: 1px solid; }
 .eon-art-chat { display: grid; gap: 6px; width: 100%; }
-.eon-art-bubble { justify-self: start; max-width: 88%; padding: 4px 7px; border-radius: 9px; }
+.eon-art-bubble { justify-self: start; max-width: 88%; padding: 4px 7px; border-radius: var(--radius-sm); }
 .eon-art-bubble.is-me { justify-self: end; }
 .eon-art-terminal { display: grid; gap: 3px; width: calc(100% + 20px); height: calc(100% + 20px); align-content: center; margin: -10px; padding: 10px 12px; background: #0B0D10; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; white-space: nowrap; }
 .eon-art-terminal span { overflow: hidden; white-space: pre; text-overflow: ellipsis; }
@@ -1544,41 +1544,41 @@ button.eon-save-state { cursor: pointer; }
 .eon-modal-foot { display: flex; align-items: center; gap: 8px; padding: 12px 20px 14px; border-top: 1px solid; }
 .eon-group-select { width: 100%; padding: 0 34px 0 14px; border: 1px solid; cursor: pointer; color-scheme: dark; }
 .light .eon-group-select { color-scheme: light; }
-.eon-dropzone { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1.5px dashed; border-radius: 10px; }
+.eon-dropzone { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1.5px dashed; border-radius: var(--radius-md); }
 .eon-confirm-modal { width: min(440px, 100%); align-items: center; gap: 11px; padding: 26px; text-align: center; }
 .eon-confirm-modal h2 { margin: 4px 0 0; font-size: 18px; letter-spacing: -.02em; }
 .eon-confirm-modal > p { margin: 0; font-size: 13px; line-height: 1.55; }
-.eon-confirm-icon { display: grid; width: 44px; height: 44px; place-items: center; border-radius: 14px; }
+.eon-confirm-icon { display: grid; width: 44px; height: 44px; place-items: center; border-radius: var(--radius-md); }
 .eon-confirm-actions { display: grid; width: 100%; margin-top: 8px; grid-template-columns: 1fr 1fr; gap: 8px; }
 .eon-visually-hidden { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0, 0, 0, 0) !important; white-space: nowrap !important; border: 0 !important; }
 .eon-empty-workspace { display: grid; width: 100%; min-height: 100vh; min-height: 100dvh; place-items: center; padding: 24px; }
-.eon-empty-workspace-card { display: flex; width: min(380px, 100%); align-items: center; flex-direction: column; gap: 10px; padding: 36px; border-radius: 20px; text-align: center; }
+.eon-empty-workspace-card { display: flex; width: min(380px, 100%); align-items: center; flex-direction: column; gap: 10px; padding: 36px; border-radius: var(--radius-lg); text-align: center; }
 .eon-empty-workspace-card h1 { margin: 4px 0 0; font-size: 19px; }
 .eon-empty-workspace-card p { margin: 0 0 8px; font-size: 13px; }
-.eon-empty-workspace-icon { display: grid; width: 46px; height: 46px; place-items: center; border-radius: 14px; }
+.eon-empty-workspace-icon { display: grid; width: 46px; height: 46px; place-items: center; border-radius: var(--radius-md); }
 .eon-spin { animation: eon-spin 800ms linear infinite; }
 @keyframes eon-spin { to { transform: rotate(360deg); } }
 
 /* Compact upload panel */
 .eon-upload-panel { display: flex; flex-direction: column; gap: 12px; padding: 12px 16px; }
-.eon-upload-drop { position: relative; display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1.5px dashed; border-radius: 10px; transition: border-color 140ms var(--ease-out), background 140ms var(--ease-out); }
+.eon-upload-drop { position: relative; display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1.5px dashed; border-radius: var(--radius-md); transition: border-color 140ms var(--ease-out), background 140ms var(--ease-out); }
 .eon-upload-disclosure { display: inline-flex; align-self: flex-start; align-items: center; gap: 6px; min-height: 30px; padding: 0 4px; border: 0; background: transparent; cursor: pointer; font-size: 12px; }
 .eon-upload-disclosure svg { transition: transform 160ms var(--ease-out); }
 .eon-upload-disclosure svg.is-collapsed { transform: rotate(-90deg); }
 .eon-upload-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
 /* Live local file link */
-.eon-live-chip { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 14px; border: 1px solid; border-radius: 10px; }
+.eon-live-chip { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 14px; border: 1px solid; border-radius: var(--radius-xs); }
 .eon-live-chip-meta { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 1px; }
 .eon-live-chip-meta strong { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .eon-live-chip-meta span { font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .eon-live-toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; cursor: pointer; white-space: nowrap; }
 .eon-live-toggle input { accent-color: var(--eon-accent-start); width: 14px; height: 14px; cursor: pointer; }
-.eon-sync-chip { display: inline-flex; flex: 0 0 auto; align-items: center; min-height: 18px; padding: 0 7px; border-radius: 9px; font-size: 11px; font-weight: 600; letter-spacing: .01em; white-space: nowrap; }
+.eon-sync-chip { display: inline-flex; flex: 0 0 auto; align-items: center; min-height: 18px; padding: 0 7px; border-radius: var(--radius-xs); font-size: 11px; font-weight: 600; letter-spacing: .01em; white-space: nowrap; }
 .eon-sync-chip.is-syncing { animation: eon-live-pulse 1.4s ease-in-out infinite; }
 .eon-sync-conflict { display: grid; gap: 8px; margin-top: 8px; }
 .eon-sync-conflict-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.eon-live-badge { display: inline-flex; align-items: center; gap: 5px; margin-left: 2px; padding: 2px 7px; border-radius: 100px; font-size: 10px; font-weight: 700; letter-spacing: .02em; }
+.eon-live-badge { display: inline-flex; align-items: center; gap: 5px; margin-left: 2px; padding: 2px 7px; border-radius: var(--radius-pill); font-size: 10px; font-weight: 700; letter-spacing: .02em; }
 .eon-live-dot { width: 7px; height: 7px; flex-shrink: 0; border-radius: 50%; background: var(--ds-success-bold); animation: eon-live-pulse 1.6s ease-in-out infinite; }
 @keyframes eon-live-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 
@@ -1591,7 +1591,7 @@ button.eon-save-state { cursor: pointer; }
 /* History timeline */
 .eon-history { display: flex; min-height: 0; flex: 1; flex-direction: column; gap: 2px; overflow-y: auto; padding: 14px 16px 24px; }
 .eon-history-item { display: flex; gap: 11px; padding: 7px 0; }
-.eon-history-icon { display: grid; width: 26px; height: 26px; flex: 0 0 26px; place-items: center; border-radius: 8px; margin-top: 1px; }
+.eon-history-icon { display: grid; width: 26px; height: 26px; flex: 0 0 26px; place-items: center; border-radius: var(--radius-sm); margin-top: 1px; }
 .eon-history-body { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .eon-history-body p { margin: 0; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
 .eon-history-body time { font-size: 11px; font-variant-numeric: tabular-nums; }
@@ -1599,8 +1599,8 @@ button.eon-save-state { cursor: pointer; }
 /* Change toasts */
 /* Top centre, under the toolbar: clear of the comment box and the canvas controls. */
 .eon-toast-host { position: fixed; z-index: 200; top: 68px; left: 50%; display: flex; width: max-content; flex-direction: column; gap: 10px; max-width: min(380px, calc(100vw - 36px)); translate: -50% 0; }
-.eon-toast { display: flex; align-items: flex-start; gap: 10px; padding: 11px 12px; border: 1px solid; border-radius: 13px; animation: eon-toast-in 200ms var(--ease-out); }
-.eon-toast-icon { display: grid; width: 28px; height: 28px; flex: 0 0 28px; place-items: center; border-radius: 9px; }
+.eon-toast { display: flex; align-items: flex-start; gap: 10px; padding: 11px 12px; border: 1px solid; border-radius: var(--radius-md); animation: eon-toast-in 200ms var(--ease-out); }
+.eon-toast-icon { display: grid; width: 28px; height: 28px; flex: 0 0 28px; place-items: center; border-radius: var(--radius-sm); }
 .eon-toast-body { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 1px; }
 .eon-toast-body p { margin: 0; font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; }
 .eon-toast-body span { font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1627,8 +1627,8 @@ button.eon-save-state { cursor: pointer; }
 
 /* Tracking references, rendered inside Eon Design pages. */
 .eon-tracking-steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.eon-tracking-step { display: flex; min-width: 0; align-items: flex-start; gap: 12px; padding: 18px; border-radius: 16px; }
-.eon-tracking-step > span { display: grid; width: 28px; height: 28px; flex: 0 0 28px; place-items: center; border-radius: 9px; font-size: 11px; font-weight: 750; }
+.eon-tracking-step { display: flex; min-width: 0; align-items: flex-start; gap: 12px; padding: 18px; border-radius: var(--radius-md); }
+.eon-tracking-step > span { display: grid; width: 28px; height: 28px; flex: 0 0 28px; place-items: center; border-radius: var(--radius-sm); font-size: 11px; font-weight: 750; }
 .eon-tracking-step > div { min-width: 0; }
 .eon-tracking-step strong { font-size: 12px; font-weight: 650; }
 .eon-tracking-step p { margin: 5px 0 0; font-size: 11px; line-height: 1.55; }
@@ -1641,7 +1641,7 @@ button.eon-save-state { cursor: pointer; }
   flex-direction: column;
   gap: 10px;
   padding: 20px;
-  border-radius: 24px;
+  border-radius: var(--radius-md);
   color: inherit;
   text-decoration: none;
   transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
@@ -1653,7 +1653,7 @@ button.eon-save-state { cursor: pointer; }
   min-height: 23px;
   align-items: center;
   padding: 0 8px;
-  border-radius: 999px;
+  border-radius: var(--radius-xs);
   font-size: 11px;
   font-style: normal;
   font-weight: 750;
@@ -1680,14 +1680,14 @@ button.eon-save-state { cursor: pointer; }
 .eon-tracking-flow-head h3 { margin: 4px 0 0; font-size: 17px; font-weight: 650; letter-spacing: -.02em; }
 .eon-tracking-flow-head > .eon-tracking-event-count { display: inline-flex; min-height: 25px; flex: 0 0 auto; align-items: center; font-size: 11px; font-weight: 650; font-variant-numeric: tabular-nums; }
 .eon-tracking-event-stack { display: flex; flex-direction: column; gap: 12px; }
-.eon-tracking-event { overflow: hidden; border: 0 !important; border-radius: 24px; box-shadow: var(--shadow-surface); }
+.eon-tracking-event { overflow: hidden; border: 0 !important; border-radius: var(--radius-md); box-shadow: var(--shadow-surface); }
 .eon-tracking-event-head { padding: 18px 20px 16px; border-bottom: 1px solid; }
 .eon-tracking-event-head code {
   display: inline-flex;
   min-height: 27px;
   align-items: center;
   padding: 0 9px;
-  border-radius: 7px;
+  border-radius: var(--radius-xs);
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 11px;
   font-weight: 700;
@@ -1707,7 +1707,7 @@ button.eon-save-state { cursor: pointer; }
   align-items: center;
   margin-top: 6px;
   padding: 0 6px;
-  border-radius: 999px;
+  border-radius: var(--radius-xs);
   background: var(--ds-information-subtle);
   color: var(--ds-text-information);
   font-size: 11px;
@@ -1718,17 +1718,17 @@ button.eon-save-state { cursor: pointer; }
 .light .eon-tracking-table em { color: var(--ds-text-warning); }
 .eon-tracking-table em svg { flex: 0 0 auto; margin-top: 1px; }
 
-.eon-tracking-checklist { overflow: hidden; border-radius: 24px; }
+.eon-tracking-checklist { overflow: hidden; border-radius: var(--radius-md); }
 .eon-tracking-checklist > div { display: flex; align-items: flex-start; gap: 12px; padding: 15px 18px; border-top: 1px solid; }
 .eon-tracking-checklist > div:first-child { border-top: 0; }
-.eon-tracking-checklist > div > span { display: grid; width: 28px; height: 28px; flex: 0 0 28px; place-items: center; border-radius: 9px; }
+.eon-tracking-checklist > div > span { display: grid; width: 28px; height: 28px; flex: 0 0 28px; place-items: center; border-radius: var(--radius-sm); }
 .eon-tracking-checklist > div > span.is-info { background: var(--ds-information-subtle); color: var(--ds-text-information); }
 .light .eon-tracking-checklist > div > span.is-info { color: var(--ds-text-information); }
 .eon-tracking-checklist > div > span.is-success { background: var(--ds-success-subtle); color: var(--ds-text-success); }
 .light .eon-tracking-checklist > div > span.is-success { color: var(--ds-text-success); }
 .eon-tracking-checklist p { margin: 3px 0 0; font-size: 12px; line-height: 1.55; }
 .eon-tracking-decision-stack { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.eon-tracking-decision { display: flex; align-items: flex-start; gap: 11px; padding: 18px; border-radius: 16px; box-shadow: inset 3px 0 var(--ds-text-warning), var(--shadow-surface) !important; }
+.eon-tracking-decision { display: flex; align-items: flex-start; gap: 11px; padding: 18px; border-radius: var(--radius-md); box-shadow: inset 3px 0 var(--ds-text-warning), var(--shadow-surface) !important; }
 .eon-tracking-decision > svg { flex: 0 0 auto; margin-top: 2px; color: var(--ds-text-warning); }
 .light .eon-tracking-decision > svg { color: var(--ds-text-warning); }
 .eon-tracking-decision strong { font-size: 12px; font-weight: 650; }
@@ -1748,7 +1748,7 @@ button.eon-save-state { cursor: pointer; }
 .eon-doc-p { max-width: 720px; margin: 14px 0 0; font-size: 14px; line-height: 1.65; text-wrap: pretty; }
 .eon-doc-list { max-width: 720px; margin: 10px 0 0; padding-left: 20px; font-size: 14px; line-height: 1.65; }
 .eon-doc-list li { margin-top: 6px; padding-left: 4px; }
-.eon-doc-link { display: inline-flex; min-height: 36px; align-items: center; gap: 7px; margin-top: 14px; padding: 0 12px; border: 1px solid; border-radius: 9px; background: transparent; cursor: pointer; font: inherit; font-size: 12.5px; font-weight: 500; }
+.eon-doc-link { display: inline-flex; min-height: 36px; align-items: center; gap: 7px; margin-top: 14px; padding: 0 12px; border: 1px solid; border-radius: var(--radius-md); background: transparent; cursor: pointer; font: inherit; font-size: 12.5px; font-weight: 500; }
 .eon-doc-link:hover { background: var(--ds-neutral-hovered); }
 .eon-doc-code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .9em; overflow-wrap: anywhere; }
 
@@ -1761,12 +1761,12 @@ button.eon-save-state { cursor: pointer; }
 
 /* Terminal-style code block: fixed dark surface in both themes, like an API
    reference, so the code reads the same wherever the page is. */
-.eon-term { margin: 18px 0 0; overflow: hidden; border-radius: 12px; background: #131316; color: #E6E6EA; box-shadow: 0 0 0 1px rgba(255,255,255,.06); }
+.eon-term { margin: 18px 0 0; overflow: hidden; border-radius: var(--radius-md); background: #131316; color: #E6E6EA; box-shadow: 0 0 0 1px rgba(255,255,255,.06); }
 .light .eon-term { box-shadow: 0 0 0 1px rgba(0,0,0,.1), 0 8px 24px -16px rgba(0,0,0,.35); }
 .eon-term figcaption { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 8px 0 14px; border-bottom: 1px solid rgba(255,255,255,.08); background: #1B1B1F; font-size: 11.5px; }
 .eon-term figcaption > span { min-width: 0; flex: 1; overflow: hidden; color: #C9C9D1; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
 .eon-term figcaption > em { color: #7C7C88; font-size: 11px; font-style: normal; text-transform: lowercase; }
-.eon-term figcaption > button { display: inline-flex; min-height: 26px; align-items: center; gap: 5px; padding: 0 8px; border: 0; border-radius: 7px; background: transparent; color: #A8A8B3; cursor: pointer; font: inherit; font-size: 11px; }
+.eon-term figcaption > button { display: inline-flex; min-height: 26px; align-items: center; gap: 5px; padding: 0 8px; border: 0; border-radius: var(--radius-xs); background: transparent; color: #A8A8B3; cursor: pointer; font: inherit; font-size: 11px; }
 .eon-term figcaption > button:hover { background: rgba(255,255,255,.08); color: #FFFFFF; }
 .eon-term figcaption > button:focus-visible { outline: 2px solid var(--ds-border-focused); outline-offset: 1px; }
 .eon-term pre { margin: 0; padding: 14px 16px 16px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 2; }
@@ -1783,7 +1783,7 @@ button.eon-save-state { cursor: pointer; }
 .eon-term .tk-punct { color: #ABB2BF; }
 .eon-term .tk-prompt { color: #98C379; font-weight: 600; user-select: none; }
 
-.eon-doc-figure { margin: 0; padding: 18px; border-radius: 20px; overflow-x: auto; }
+.eon-doc-figure { margin: 0; padding: 18px; border-radius: var(--radius-md); overflow-x: auto; }
 .eon-doc-figure svg { display: block; width: 100%; height: auto; font-family: "DM Sans", sans-serif; }
 /* Flow colours for the attribution map: One Dark on dark, deeper ink on light. */
 .eon-doc-figure .fl-source { fill: #61AFEF; }
@@ -1843,7 +1843,7 @@ button.eon-save-state { cursor: pointer; }
 .eon-design-scroll { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior: contain; scroll-behavior: smooth; }
 /* Estimate scale: one row per size, each a single working week filled from
    Monday, so the doubling reads as bars growing against the same five days. */
-.eon-est { margin: 24px 0 0; padding: 20px 22px 24px; border-radius: 24px; }
+.eon-est { margin: 24px 0 0; padding: 20px 22px 24px; border-radius: var(--radius-md); }
 .eon-est-axis, .eon-est-row { display: grid; grid-template-columns: 136px minmax(0, 1fr); column-gap: 16px; }
 .eon-est-axis { margin-bottom: 10px; font-size: 11px; }
 .eon-est-axis > div { display: grid; grid-column: 2; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; text-align: center; }
@@ -1854,39 +1854,39 @@ button.eon-save-state { cursor: pointer; }
 .eon-est-points { grid-area: num; font-size: 22px; font-weight: 700; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
 .eon-est-meaning { grid-area: meaning; align-self: start; font-size: 12px; line-height: 1.5; }
 .eon-est-week { display: grid; grid-area: week; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; }
-.eon-est-week > span { position: relative; overflow: hidden; height: 20px; border-radius: 4px; }
-.eon-est-week i { position: absolute; inset: 0 auto 0 0; display: block; border-radius: 4px; }
+.eon-est-week > span { position: relative; overflow: hidden; height: 20px; border-radius: var(--radius-2xs); }
+.eon-est-week i { position: absolute; inset: 0 auto 0 0; display: block; border-radius: var(--radius-2xs); }
 .eon-est-note { grid-area: note; align-self: start; margin: 0; font-size: 12px; line-height: 1.5; text-wrap: pretty; }
 .eon-est-row.is-oversized .eon-est-points { opacity: .6; }
 .eon-est-split { display: flex; align-items: center; gap: 12px; margin: 2px 0 -2px; font-size: 11px; }
 .eon-est-split::before, .eon-est-split::after { content: ""; height: 1px; flex: 1; background: currentColor; opacity: .3; }
 
 .eon-est-examples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 14px; margin-top: 14px; }
-.eon-est-examples > figure { display: flex; margin: 0; flex-direction: column; gap: 16px; padding: 18px; border-radius: 24px; }
+.eon-est-examples > figure { display: flex; margin: 0; flex-direction: column; gap: 16px; padding: 18px; border-radius: var(--radius-md); }
 .eon-est-examples figcaption strong { font-size: 14px; font-weight: 650; letter-spacing: -.01em; }
 .eon-est-examples figcaption p { margin: 4px 0 0; font-size: 12px; line-height: 1.55; text-wrap: pretty; }
 .eon-est-demo { display: flex; flex-direction: column; gap: 8px; }
-.eon-est-ticket { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 10px 10px 12px; border-radius: 12px; }
+.eon-est-ticket { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 10px 10px 12px; border-radius: var(--radius-md); }
 .eon-est-ticket strong { font-size: 12px; font-weight: 650; }
-.eon-est-pill { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; padding: 4px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.eon-est-pill { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; padding: 4px 9px; border-radius: var(--radius-xs); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .eon-est-demo-arrow { margin: 0 12px; }
-.eon-est-comment { display: flex; align-items: center; gap: 10px; margin-left: 16px; padding: 12px; border-radius: 12px; }
-.eon-est-comment > span { display: grid; width: 30px; height: 30px; flex: 0 0 30px; place-items: center; border-radius: 9px; font-size: 9px; font-weight: 700; }
+.eon-est-comment { display: flex; align-items: center; gap: 10px; margin-left: 16px; padding: 12px; border-radius: var(--radius-md); }
+.eon-est-comment > span { display: grid; width: 30px; height: 30px; flex: 0 0 30px; place-items: center; border-radius: var(--radius-sm); font-size: 9px; font-weight: 700; }
 .eon-est-comment p { margin: 0; font-size: 11px; line-height: 1.5; text-wrap: pretty; }
 
 
 /* Linear handoff — live board columns, one example Feature ticket, and explicit gates. */
 .eon-linear-flow { display: flex; min-width: 0; margin-top: 32px; flex-direction: column; }
-.eon-linear-example { overflow: hidden; padding: 18px; border-radius: 24px; }
+.eon-linear-example { overflow: hidden; padding: 18px; border-radius: var(--radius-md); }
 .eon-linear-example > header { display: flex; align-items: flex-start; gap: 12px; }
-.eon-linear-example > header > span { display: grid; width: 40px; height: 40px; flex: 0 0 40px; place-items: center; border-radius: 12px; }
+.eon-linear-example > header > span { display: grid; width: 40px; height: 40px; flex: 0 0 40px; place-items: center; border-radius: var(--radius-sm); }
 .eon-linear-example > header > div { min-width: 0; }
 .eon-linear-example small { display: block; margin-bottom: 4px; font-size: 11px; font-weight: 750; }
 .eon-linear-example h3 { max-width: 640px; margin: 0; font-size: 17px; font-weight: 650; letter-spacing: -.02em; line-height: 1.35; text-wrap: balance; }
 .eon-linear-example header p { max-width: 640px; margin: 6px 0 0; font-size: 12px; line-height: 1.55; text-wrap: pretty; }
 .eon-linear-example-body { display: grid; grid-template-columns: minmax(150px, .7fr) minmax(0, 1.3fr); gap: 18px; margin-top: 18px; padding-top: 16px; border-top: 1px solid hsl(var(--border)); }
 .eon-linear-example-meta { display: flex; align-content: flex-start; align-items: flex-start; flex-wrap: wrap; gap: 6px; }
-.eon-linear-example-meta span { display: inline-flex; min-height: 26px; align-items: center; padding: 0 9px; border-radius: 8px; font-size: 11px; font-weight: 650; }
+.eon-linear-example-meta span { display: inline-flex; min-height: 26px; align-items: center; padding: 0 9px; border-radius: var(--radius-xs); font-size: 11px; font-weight: 650; }
 .eon-linear-example-body ul { display: flex; margin: 0; padding: 0; flex-wrap: wrap; gap: 8px 16px; list-style: none; }
 .eon-linear-example-body li { display: flex; min-width: 140px; flex: 1 1 160px; align-items: center; gap: 6px; font-size: 12px; line-height: 1.4; }
 .eon-linear-example-body li svg { flex: 0 0 auto; }
@@ -1895,8 +1895,8 @@ button.eon-save-state { cursor: pointer; }
 .eon-linear-board-heading strong { font-size: 11px; font-weight: 700; }
 .eon-linear-board-heading span, .eon-linear-board-heading small { overflow: hidden; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
 .eon-linear-board { display: grid; overflow-x: auto; grid-auto-columns: minmax(228px, 1fr); grid-auto-flow: column; gap: 10px; padding: 3px 3px 16px; scroll-snap-type: x proximity; scrollbar-color: rgba(144, 148, 165, .42) transparent; scrollbar-width: thin; }
-.eon-linear-board:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 4px; border-radius: 18px; }
-.eon-linear-column { position: relative; display: flex; overflow: hidden; min-height: 520px; flex-direction: column; border-radius: 20px; scroll-snap-align: start; }
+.eon-linear-board:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 4px; border-radius: var(--radius-md); }
+.eon-linear-column { position: relative; display: flex; overflow: hidden; min-height: 520px; flex-direction: column; border-radius: var(--radius-md); scroll-snap-align: start; }
 .eon-linear-column::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--linear-status); }
 .eon-linear-column > header { padding: 17px 16px 13px; }
 .eon-linear-column > header > div { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; }
@@ -1906,13 +1906,13 @@ button.eon-save-state { cursor: pointer; }
 .eon-linear-column > header p { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0 0 19px; }
 .eon-linear-column > header p span { font-size: 11px; }
 .eon-linear-column > header p b { font-size: 11px; font-weight: 700; }
-.eon-linear-column-owner { display: flex; min-height: 42px; align-items: center; justify-content: space-between; gap: 8px; margin: 0 10px 10px; padding: 8px 10px; border-radius: 10px; }
+.eon-linear-column-owner { display: flex; min-height: 42px; align-items: center; justify-content: space-between; gap: 8px; margin: 0 10px 10px; padding: 8px 10px; border-radius: var(--radius-sm); }
 .eon-linear-column-owner span { font-size: 11px; }
 .eon-linear-column-owner strong { font-size: 11px; font-weight: 650; text-align: right; }
-.eon-linear-ticket { display: flex; min-height: 245px; flex-direction: column; margin: 0 10px; padding: 13px; border-radius: 12px; box-shadow: 0 1px 0 rgba(255, 255, 255, .035), 0 10px 24px rgba(0, 0, 0, .12); }
+.eon-linear-ticket { display: flex; min-height: 245px; flex-direction: column; margin: 0 10px; padding: 13px; border-radius: var(--radius-md); box-shadow: 0 1px 0 rgba(255, 255, 255, .035), 0 10px 24px rgba(0, 0, 0, .12); }
 .eon-linear-ticket > div:first-child { display: flex; min-height: 24px; align-items: center; justify-content: space-between; gap: 7px; }
 .eon-linear-ticket > div:first-child span { font-size: 11px; font-weight: 650; font-variant-numeric: tabular-nums; }
-.eon-linear-ticket > div:first-child b { overflow: hidden; max-width: 132px; padding: 4px 6px; border-radius: 6px; font-size: 11px; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
+.eon-linear-ticket > div:first-child b { overflow: hidden; max-width: 132px; padding: 4px 6px; border-radius: var(--radius-xs); font-size: 11px; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
 .eon-linear-ticket > strong { margin-top: 12px; font-size: 11px; font-weight: 650; letter-spacing: -.01em; line-height: 1.4; text-wrap: balance; }
 .eon-linear-ticket > p { margin: 8px 0 0; font-size: 12px; line-height: 1.55; text-wrap: pretty; }
 .eon-linear-review-labels { display: flex; margin: 14px 0 0; padding: 10px 0 0; flex-direction: column; gap: 7px; border-top: 1px solid hsl(var(--border)); list-style: none; }
@@ -1926,25 +1926,25 @@ button.eon-save-state { cursor: pointer; }
 .eon-linear-column > footer span { font-size: 11px; font-weight: 700; }
 .eon-linear-column > footer p { margin: 6px 0 0; font-size: 12px; line-height: 1.5; text-wrap: pretty; }
 .eon-qa-protocol { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(220px, .65fr); align-items: start; gap: 28px; margin-top: 28px; }
-.eon-qa-thread { padding: 12px; border-radius: 24px; }
-.eon-qa-comment { padding: 16px; border-radius: 12px; }
+.eon-qa-thread { padding: 12px; border-radius: var(--radius-md); }
+.eon-qa-comment { padding: 16px; border-radius: var(--radius-md); }
 .eon-qa-comment > header { display: flex; align-items: center; gap: 10px; }
-.eon-qa-comment > header > span { display: grid; width: 36px; height: 36px; flex: 0 0 36px; place-items: center; border-radius: 10px; font-size: 10px; font-weight: 700; }
+.eon-qa-comment > header > span { display: grid; width: 36px; height: 36px; flex: 0 0 36px; place-items: center; border-radius: var(--radius-sm); font-size: 10px; font-weight: 700; }
 .eon-qa-comment > header > div { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
 .eon-qa-comment > header strong { font-size: 12px; font-weight: 650; }
 .eon-qa-comment > header small { font-size: 11px; }
 .eon-qa-comment > ul { display: flex; margin: 18px 0 0; padding: 0; flex-direction: column; gap: 10px; list-style: none; }
 .eon-qa-comment > ul li { display: flex; align-items: flex-start; gap: 9px; }
-.eon-qa-comment > ul li > span { display: grid; width: 20px; height: 20px; flex: 0 0 20px; place-items: center; border-radius: 6px; box-shadow: inset 0 0 0 1px currentColor; }
+.eon-qa-comment > ul li > span { display: grid; width: 20px; height: 20px; flex: 0 0 20px; place-items: center; border-radius: var(--radius-xs); box-shadow: inset 0 0 0 1px currentColor; }
 .eon-qa-comment > ul p { margin: 1px 0 0; font-size: 12px; line-height: 1.5; text-wrap: pretty; }
-.eon-qa-reply { display: flex; align-items: flex-start; gap: 10px; margin: 16px 0 0 28px; padding: 12px; border-radius: 10px; }
+.eon-qa-reply { display: flex; align-items: flex-start; gap: 10px; margin: 16px 0 0 28px; padding: 12px; border-radius: var(--radius-sm); }
 .eon-qa-reply > svg { flex: 0 0 auto; margin-top: 1px; }
 .eon-qa-reply strong { font-size: 11px; font-weight: 650; }
 .eon-qa-reply p { margin: 4px 0 0; font-size: 12px; line-height: 1.5; text-wrap: pretty; }
 .eon-qa-rules { display: flex; margin: 0; padding: 0; flex-direction: column; list-style: none; }
 .eon-qa-rules li { display: flex; align-items: flex-start; gap: 10px; padding: 15px 0; border-top: 1px solid hsl(var(--border)); }
 .eon-qa-rules li:first-child { padding-top: 2px; border-top: 0; }
-.eon-qa-rules li > span { display: grid; width: 28px; height: 28px; flex: 0 0 28px; place-items: center; border-radius: 9px; font-size: 10px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.eon-qa-rules li > span { display: grid; width: 28px; height: 28px; flex: 0 0 28px; place-items: center; border-radius: var(--radius-sm); font-size: 10px; font-weight: 750; font-variant-numeric: tabular-nums; }
 .eon-qa-rules strong { font-size: 11px; font-weight: 650; }
 .eon-qa-rules p { margin: 4px 0 0; font-size: 12px; line-height: 1.5; text-wrap: pretty; }
 
@@ -1982,7 +1982,7 @@ button.eon-save-state { cursor: pointer; }
 .eon-docs-hero h1, .eon-docs-editor-preview > h1 { margin: 0; font-size: 34px; font-weight: 650; letter-spacing: -.03em; line-height: 1.15; text-wrap: balance; }
 .eon-docs-lead { max-width: 680px; margin: 12px 0 0; font-size: 17px; line-height: 1.6; text-wrap: pretty; }
 .eon-docs-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 18px 0 0; font-size: 12px; }
-.eon-docs-meta > span { padding: 3px 8px; border-radius: 8px; font-size: 11.5px; font-weight: 500; }
+.eon-docs-meta > span { padding: 3px 8px; border-radius: var(--radius-xs); font-size: 11.5px; font-weight: 500; }
 
 .eon-docs-body { font-size: 15px; line-height: 1.68; color: var(--docs-secondary); }
 .eon-docs-body > :first-child { margin-top: 28px; }
@@ -1993,18 +1993,18 @@ button.eon-save-state { cursor: pointer; }
 .eon-docs-body li::marker { color: var(--docs-secondary); }
 .eon-docs-body a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .eon-docs-body hr { margin: 36px 0; border: 0; border-top: 1px solid; }
-.eon-docs-body blockquote { margin: 18px 0 0; padding: 12px 16px; border-left: 3px solid; border-radius: 0 10px 10px 0; }
+.eon-docs-body blockquote { margin: 18px 0 0; padding: 12px 16px; border-left: 3px solid; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
 .eon-docs-body blockquote > :first-child { margin-top: 0; }
 .eon-docs-heading { position: relative; color: var(--docs-text); scroll-margin-top: 28px; text-wrap: balance; }
 .eon-docs-body h2.eon-docs-heading { margin: 48px 0 0; font-size: 23px; font-weight: 650; letter-spacing: -.02em; line-height: 1.25; }
 .eon-docs-body h3.eon-docs-heading { margin: 30px 0 0; font-size: 17px; font-weight: 600; letter-spacing: -.01em; line-height: 1.35; }
-.eon-docs-heading-link { display: inline-grid; width: 26px; height: 26px; margin-left: 6px; place-items: center; vertical-align: middle; border: 0; border-radius: 7px; background: transparent; cursor: pointer; opacity: 0; transition-property: opacity; transition-duration: 120ms; }
+.eon-docs-heading-link { display: inline-grid; width: 26px; height: 26px; margin-left: 6px; place-items: center; vertical-align: middle; border: 0; border-radius: var(--radius-xs); background: transparent; cursor: pointer; opacity: 0; transition-property: opacity; transition-duration: 120ms; }
 .eon-docs-heading:hover .eon-docs-heading-link, .eon-docs-heading-link:focus-visible { opacity: 1; }
 @media (hover: none) { .eon-docs-heading-link { opacity: .6; } }
-.eon-docs-inline-code { padding: 2px 6px; border-radius: 6px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .84em; overflow-wrap: anywhere; }
-.eon-docs-pre { position: relative; margin-top: 16px; border-radius: 14px; }
+.eon-docs-inline-code { padding: 2px 6px; border-radius: var(--radius-xs); font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .84em; overflow-wrap: anywhere; }
+.eon-docs-pre { position: relative; margin-top: 16px; border-radius: var(--radius-md); }
 .eon-docs-pre pre { margin: 0; padding: 16px 48px 16px 18px; overflow-x: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12.5px; line-height: 1.6; color: var(--docs-text); }
-.eon-docs-pre-copy { position: absolute; top: 8px; right: 8px; display: grid; width: 30px; height: 30px; place-items: center; border: 0; border-radius: 8px; background: transparent; cursor: pointer; }
+.eon-docs-pre-copy { position: absolute; top: 8px; right: 8px; display: grid; width: 30px; height: 30px; place-items: center; border: 0; border-radius: var(--radius-md); background: transparent; cursor: pointer; }
 .eon-docs-block { margin-top: 20px; }
 .eon-docs-unknown { font-size: 13px; font-style: italic; }
 
@@ -2016,16 +2016,16 @@ button.eon-save-state { cursor: pointer; }
 .eon-token-table th:last-child, .eon-token-table td:last-child { padding-right: 0; }
 .eon-token-visual { width: 1%; min-width: 96px; white-space: nowrap; }
 .eon-token-bar { display: block; min-width: 2px; height: 12px; border-radius: 2px; }
-.eon-token-swatch { display: inline-block; width: 28px; height: 28px; border-radius: 7px; vertical-align: middle; }
+.eon-token-swatch { display: inline-block; width: 28px; height: 28px; border-radius: var(--radius-xs); vertical-align: middle; }
 .eon-token-radius { display: inline-block; width: 40px; height: 40px; border: 2px solid; border-right: 0; border-bottom: 0; vertical-align: middle; }
 .eon-token-pair { display: inline-flex; gap: 6px; }
 .eon-token-type { display: inline-block; color: var(--docs-text); line-height: 1; }
-.eon-token-text { display: inline-grid; width: 30px; height: 28px; place-items: center; border-radius: 7px; font-size: 13px; font-weight: 500; }
+.eon-token-text { display: inline-grid; width: 30px; height: 28px; place-items: center; border-radius: var(--radius-xs); font-size: 13px; font-weight: 500; }
 
 .eon-docs-refs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; margin-top: 64px; padding-top: 28px; border-top: 1px solid; }
 .eon-docs-refs h2 { margin: 0 0 12px; font-size: 13px; font-weight: 600; }
 .eon-docs-refs ul { display: flex; margin: 0; padding: 0; flex-direction: column; gap: 8px; list-style: none; }
-.eon-docs-refs button { display: flex; width: 100%; min-height: 56px; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border: 0; border-radius: 14px; cursor: pointer; text-align: left; }
+.eon-docs-refs button { display: flex; width: 100%; min-height: 56px; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border: 0; border-radius: var(--radius-md); cursor: pointer; text-align: left; }
 .eon-docs-refs button > span { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
 .eon-docs-refs strong { font-size: 13.5px; font-weight: 600; }
 .eon-docs-refs small { overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
@@ -2038,11 +2038,11 @@ button.eon-save-state { cursor: pointer; }
 .eon-docs-toc a:hover { color: inherit !important; }
 
 .eon-docs-tree { display: flex; flex-direction: column; gap: 10px; }
-.eon-docs-filter { display: flex; min-height: 34px; align-items: center; gap: 8px; margin: 0 4px 4px; padding: 0 10px; border-radius: 10px; }
+.eon-docs-filter { display: flex; min-height: 34px; align-items: center; gap: 8px; margin: 0 4px 4px; padding: 0 10px; border-radius: var(--radius-md); }
 .eon-docs-filter input { min-width: 0; flex: 1; border: 0; background: transparent; font: inherit; font-size: 13px; outline: none; }
-.eon-docs-filter button { display: grid; width: 22px; height: 22px; place-items: center; border: 0; border-radius: 6px; background: transparent; cursor: pointer; }
+.eon-docs-filter button { display: grid; width: 22px; height: 22px; place-items: center; border: 0; border-radius: var(--radius-sm); background: transparent; cursor: pointer; }
 .eon-docs-tree ul { margin: 0; padding: 0; list-style: none; }
-.eon-docs-tree-toggle, .eon-docs-tree-item { display: flex; width: 100%; min-height: 34px; align-items: center; gap: 6px; padding-right: 10px; border: 0; border-radius: 8px; background: transparent; cursor: pointer; text-align: left; font-size: 13px; }
+.eon-docs-tree-toggle, .eon-docs-tree-item { display: flex; width: 100%; min-height: 34px; align-items: center; gap: 6px; padding-right: 10px; border: 0; border-radius: var(--radius-sm); background: transparent; cursor: pointer; text-align: left; font-size: 13px; }
 .eon-docs-tree-toggle { font-weight: 600; }
 .eon-docs-tree-toggle svg { flex: 0 0 auto; transition-property: transform; transition-duration: 160ms; transition-timing-function: var(--ease-out); }
 .eon-docs-tree-toggle svg.is-open { transform: rotate(90deg); }
@@ -2051,12 +2051,12 @@ button.eon-save-state { cursor: pointer; }
 .eon-docs-tree-item:hover, .eon-docs-tree-toggle:hover { background: var(--ds-neutral-hovered) !important; }
 .eon-docs-tree-empty { margin: 8px 12px; font-size: 12.5px; }
 .eon-docs-sidebar-actions { display: flex; flex: 0 0 auto; gap: 2px; padding: 8px; border-top: 1px solid; }
-.eon-docs-sidebar-actions button { display: inline-flex; min-height: 32px; align-items: center; gap: 6px; padding: 0 9px; border: 0; border-radius: 8px; background: transparent; cursor: pointer; font-size: 12px; font-weight: 500; }
+.eon-docs-sidebar-actions button { display: inline-flex; min-height: 32px; align-items: center; gap: 6px; padding: 0 9px; border: 0; border-radius: var(--radius-sm); background: transparent; cursor: pointer; font-size: 12px; font-weight: 500; }
 .eon-docs-sidebar-actions button:first-child { margin-right: auto; }
 .eon-docs-sidebar-actions button:hover:not(:disabled) { background: var(--ds-neutral-hovered); }
 .eon-docs-crumb { display: inline-flex; align-items: center; gap: inherit; }
 
-.eon-docs-button { display: inline-flex; min-height: 32px; align-items: center; gap: 6px; padding: 0 12px; border: 0; border-radius: 9px; background: transparent; cursor: pointer; font-size: 12.5px; font-weight: 500; }
+.eon-docs-button { display: inline-flex; min-height: 32px; align-items: center; gap: 6px; padding: 0 12px; border: 0; border-radius: var(--radius-md); background: transparent; cursor: pointer; font-size: 12.5px; font-weight: 500; }
 .eon-docs-button:disabled { cursor: default; opacity: .45; }
 .eon-docs-edit { margin-left: auto; flex: 0 0 auto; }
 
@@ -2069,7 +2069,7 @@ button.eon-save-state { cursor: pointer; }
 .eon-docs-editor-form label { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 500; }
 .eon-docs-editor-form label.is-narrow { flex: 0 0 84px; }
 .eon-docs-editor-form label.is-grow { flex: 1 0 320px; }
-.eon-docs-editor-form input, .eon-docs-editor-form select, .eon-docs-editor-form textarea { min-height: 36px; padding: 7px 10px; border: 1px solid; border-radius: 9px; font: inherit; font-size: 13.5px; font-weight: 400; }
+.eon-docs-editor-form input, .eon-docs-editor-form select, .eon-docs-editor-form textarea { min-height: 36px; padding: 7px 10px; border: 1px solid; border-radius: var(--radius-md); font: inherit; font-size: 13.5px; font-weight: 400; }
 .eon-docs-editor-form input:disabled { opacity: .6; }
 .eon-docs-editor-form textarea { flex: 1; resize: none; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12.5px; line-height: 1.6; }
 .eon-docs-editor-row { display: flex; gap: 12px; }

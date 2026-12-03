@@ -90,7 +90,7 @@
 }
 
 .route-card {
-  border-radius: 24px;
+  border-radius: var(--radius-md);
   background: rgba(21, 22, 24, 0.98);
   box-shadow: var(--route-card-shadow);
 }
@@ -118,7 +118,7 @@
 }
 
 .route-brand-logo {
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   object-fit: cover;
   outline: 1px solid rgba(255, 255, 255, 0.1);
   outline-offset: -1px;
@@ -155,7 +155,7 @@
   height: 42px;
   min-width: 0;
   border: 1px solid var(--route-border-strong);
-  border-radius: 999px;
+  border-radius: var(--radius-md);
   outline: none;
   background: rgba(255, 255, 255, 0.075);
   color: var(--route-text);
@@ -215,7 +215,7 @@
   justify-content: center;
   padding: 0;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--route-muted);
   cursor: pointer;
@@ -267,7 +267,7 @@
   gap: 8px;
   padding: 0 15px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-md);
   cursor: pointer;
   font-size: 13px;
   font-weight: 600;
@@ -332,7 +332,7 @@
   justify-content: center;
   padding: 0;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--route-muted);
   box-shadow: 0 0 0 1px var(--route-border);
@@ -370,7 +370,7 @@
   align-items: flex-start;
   gap: 11px;
   padding: 14px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   color: var(--route-secondary);
   font-size: 13px;
   line-height: 1.5;
@@ -388,7 +388,7 @@
   flex: 0 0 36px;
   align-items: center;
   justify-content: center;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: var(--route-surface-raised);
   color: var(--route-brand);
 }
@@ -540,7 +540,7 @@
 
 .auth-shell--blueprint .auth-card {
   position: relative;
-  border-radius: 28px;
+  border-radius: var(--radius-lg);
   background: linear-gradient(180deg, #1c1e22 0%, #0a0b0d 100%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 0 0 1px rgba(255, 255, 255, 0.1), 0 32px 80px -24px #000;
 }
@@ -551,7 +551,7 @@
   position: absolute;
   inset: 7px;
   border: 1px solid rgba(255, 255, 255, 0.055);
-  border-radius: 21px;
+  border-radius: calc(var(--radius-lg) - 7px);
   pointer-events: none;
 }
 
@@ -654,7 +654,7 @@
   align-items: center;
   gap: 9px;
   padding: 9px 9px 9px 13px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   font-size: 13px;
   line-height: 1.45;
 }
@@ -689,7 +689,7 @@
   justify-content: center;
   padding: 0;
   border: 0;
-  border-radius: 9px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: currentColor;
   cursor: pointer;
@@ -819,7 +819,7 @@
   height: 20px;
   align-items: center;
   padding: 0 7px;
-  border-radius: 7px;
+  border-radius: var(--radius-xs);
   background: var(--route-surface-raised);
   color: var(--route-muted);
   font-size: 9px;
@@ -879,7 +879,7 @@
   align-items: center;
   gap: 2px;
   padding: 0 4px 0 10px;
-  border-radius: 999px;
+  border-radius: var(--radius-md);
   background: var(--route-surface-raised);
   box-shadow: 0 0 0 1px var(--route-border);
 }
@@ -901,7 +901,7 @@
   place-items: center;
   padding: 0;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--route-muted);
   cursor: pointer;
@@ -916,7 +916,7 @@
   min-width: 190px;
   flex-direction: column;
   padding: 6px;
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   background: var(--route-surface-raised);
   box-shadow: 0 0 0 1px var(--route-border-strong), 0 12px 32px rgba(0, 0, 0, 0.4);
 }
@@ -928,7 +928,7 @@
   gap: 9px;
   padding: 0 10px;
   border: 0;
-  border-radius: 9px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--route-text);
   cursor: pointer;
@@ -970,7 +970,7 @@
   gap: 16px;
   margin: 18px 22px 0;
   padding: 14px 16px;
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   background: var(--route-success-soft);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--route-success) 22%, transparent);
 }
@@ -1033,7 +1033,7 @@
 .admin-loading-avatar,
 .admin-loading-line {
   display: block;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: linear-gradient(90deg, #151618, #1c1d1f, #151618);
   background-size: 220% 100%;
   animation: route-shimmer 1.5s ease-in-out infinite;
@@ -1043,7 +1043,7 @@
   width: 36px;
   height: 36px;
   flex: 0 0 36px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
 }
 
 .admin-loading-line {
@@ -1076,7 +1076,7 @@
   flex: 0 0 40px;
   align-items: center;
   justify-content: center;
-  border-radius: 11px;
+  border-radius: var(--radius-sm);
   background: rgba(255, 255, 255, 0.065);
   color: var(--route-brand);
 }
@@ -1122,7 +1122,7 @@
   max-height: calc(100dvh - 40px);
   overflow-x: hidden;
   overflow-y: auto;
-  border-radius: 18px;
+  border-radius: var(--radius-lg);
   background: var(--route-surface);
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.11), 0 30px 100px rgba(0, 0, 0, 0.65);
   animation: route-modal-in 180ms cubic-bezier(0.23, 1, 0.32, 1);
@@ -1276,16 +1276,16 @@
 
   .auth-card {
     padding: 24px 20px;
-    border-radius: 18px;
+    border-radius: var(--radius-lg);
   }
 
   .auth-shell--blueprint .auth-card {
-    border-radius: 22px;
+    border-radius: var(--radius-lg);
   }
 
   .auth-shell--blueprint .auth-card::after {
     inset: 6px;
-    border-radius: 16px;
+    border-radius: calc(var(--radius-lg) - 7px);
   }
 
   .route-topbar {
@@ -1338,7 +1338,7 @@
   .route-modal {
     max-height: calc(100vh - 24px);
     max-height: calc(100dvh - 24px);
-    border-radius: 18px;
+    border-radius: var(--radius-lg);
   }
 
   .route-modal-footer {
