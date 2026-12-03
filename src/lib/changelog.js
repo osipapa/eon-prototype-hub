@@ -19,6 +19,29 @@ export const GROUP_ORDER = ["New", "Design", "Behavior", "Under the hood", "Fixe
 
 export const CHANGELOG = [
   {
+    date: "2026-12-03",
+    title: "Comments open the popup they were left in, and Claude can work through them",
+    image: "changelog/2026-12-03-claude-comments.png",
+    imageAlt: "A comment Claude has finished, with a check mark and its reply, above one it is working on.",
+    groups: [
+      {
+        label: "New",
+        items: [
+          "Claude can read a prototype's comments through the hub connector, with what each pin points at.",
+          "While Claude works on a comment it shows ⏳, then ✅ when it's done. Claude can also reply under it. Resolving stays with you.",
+        ],
+      },
+      {
+        label: "Behavior",
+        items: [
+          "Clicking any comment left in a popup, menu or later step opens it again, older comments included.",
+          "A pin keeps its place when the prototype around it is edited. If its spot is gone, the comment says so.",
+          "With a popup open, pins on the page behind it are hidden.",
+        ],
+      },
+    ],
+  },
+  {
     date: "2026-12-02",
     title: "Sign-in as a blueprint sheet, and pins that reopen where they were left",
     image: "changelog/2026-12-02-sign-in-blueprint.png",

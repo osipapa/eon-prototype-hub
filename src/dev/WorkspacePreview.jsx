@@ -172,7 +172,18 @@ const initialComments = [
       { emoji: "👍", profile_id: "teammate-2" },
       { emoji: "👍", profile_id: "preview-user" },
       { emoji: "🔥", profile_id: "teammate-2" },
+      { emoji: "✅", profile_id: "preview-user" },
     ],
+  },
+  // What Claude leaves through the hub connector: a reply under the comment.
+  {
+    id: "comment-reply",
+    project_id: "preview-dashboard",
+    author_id: "preview-user",
+    body: "Added 24px above the table.",
+    anchor: { reply_to: "comment-anchored", via: "claude" },
+    created_at: new Date(Date.now() - 4 * 60 * 1000).toISOString(),
+    author: { id: "preview-user", full_name: "Mate", email: "mate@example.com" },
   },
   {
     id: "comment-anchored-mobile",
@@ -186,6 +197,7 @@ const initialComments = [
       rel_x: 0.5, rel_y: 0.5, x_pct: 50, y_pct: 90,
       viewport: "mobile", args: { plan: "pro", state: "default" }, theme: "dark",
     },
+    reactions: [{ emoji: "⏳", profile_id: "preview-user" }],
     created_at: new Date(Date.now() - 9 * 60 * 1000).toISOString(),
     author: { id: "teammate-2", full_name: "Priya Nair", email: "priya@example.com" },
   },

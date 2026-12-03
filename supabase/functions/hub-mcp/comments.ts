@@ -1,0 +1,159 @@
+// Review comments for the hub MCP: read them with what they point at, then show
+// in the hub where each one stands. All I/O goes through CommentStore, so the
+// logic is tested against a fake store.
+import { clipAround } from "./lib.ts";
+import { notFound, type PrototypeStore, type ToolResult } from "./tools.ts";
+
+export const WORKING = "⏳";
+export const DONE = "✅";
+export const STATUSES = ["working", "done", "open"] as const;
+export const MAX_UPDATES = 50;
+
+// What a comment is attached to: a spot on the prototype, as the hub saves it
+// (src/features/hub/anchorBridge.js), or for a reply the comment above it.
+export type Anchor = {
+  text?: string; heading?: string; quote?: string; suggestion?: string;
+  viewport?: string; theme?: string; args?: Record<string, unknown>;
+  trail?: { name?: string }[];
+  reply_to?: string; via?: string;
+};
+export type Reaction = { emoji: string; by: string };
+export type CommentRow = {
+  id: string; body: string; image_url: string | null; anchor: Anchor | null; author: string;
+  created_at: string; resolved_at: string | null; reactions: Reaction[];
+  project: { slug: string; title: string };
+};
+export type NewReply = { id: string; body: string };
+
+export interface CommentStore {
+  // Oldest first, as the hub lists and numbers them. One prototype's, or everyone's.
+  list(projectId?: string): Promise<CommentRow[]>;
+  // Which of these ids the team has.
+  known(ids: string[]): Promise<string[]>;
+  // Adds and removes the caller's own reactions.
+  react(change: { add: { id: string; emoji: string }[]; remove: { id: string; emoji: string }[] }): Promise<void>;
+  reply(replies: NewReply[]): Promise<void>;
+}
+
+const ok = (text: string): ToolResult => ({ text });
+const fail = (message: string): ToolResult => ({ text: message, isError: true });
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+const when = (iso: string) => iso.slice(0, 16).replace("T", " ");
+
+// A pin keeps its element's text run together ("Next invoice$22,000.00Due Jan 1").
+// Split back where one piece ends and the next starts, without bare numbers.
+const phrases = (text: string) =>
+  text.split(/(?<=[\p{Ll}\p{N}.%)?!])(?=[\p{Lu}$€£])/u).map((part) => part.trim()).filter((part) => /\p{L}{3}/u.test(part));
+
+const COMMON = 8;
+
+// The lines of HTML behind a pin, numbered like read_prototype's. Text with a
+// number in it is usually put together by a script, so its start is tried too.
+export function sourceLines(html: string, anchor: Anchor, limit = 3): string[] {
+  const lines = html.split("\n");
+  const found = new Map<number, { at: number; hits: number }>();
+  for (const phrase of anchor.quote ? [anchor.quote] : phrases(anchor.text ?? "")) {
+    for (const probe of new Set([phrase, phrase.split(/\s*\d/)[0], phrase.split(" ").slice(0, 3).join(" ")])) {
+      if (probe.length < 4) continue;
+      const hits = lines.flatMap((line, n) => line.includes(probe) ? [{ n, at: line.indexOf(probe) }] : []);
+      if (!hits.length) continue;
+      // Words found all over the file point nowhere.
+      if (hits.length <= COMMON) hits.forEach(({ n, at }) => found.set(n, { at: found.get(n)?.at ?? at, hits: (found.get(n)?.hits ?? 0) + 1 }));
+      break;
+    }
+  }
+  return [...found].sort(([a, x], [b, y]) => y.hits - x.hits || a - b).slice(0, limit)
+    .sort(([a], [b]) => a - b).map(([n, { at }]) => `${n + 1}\t${clipAround(lines[n], at, 240).trim()}`);
+}
+
+const names = (reactions: Reaction[], emoji: string) => reactions.filter((item) => item.emoji === emoji).map((item) => item.by).join(", ");
+
+function statusOf({ resolved_at, reactions }: CommentRow): string {
+  if (resolved_at) return "resolved";
+  const done = names(reactions, DONE), working = names(reactions, WORKING);
+  return done ? `${DONE} done (${done})` : working ? `${WORKING} in progress (${working})` : "open";
+}
+
+function describe(row: CommentRow, pin: number | undefined, replies: CommentRow[], html: string | null): string {
+  const { anchor } = row;
+  const out = [`${pin ? `#${pin}` : "No pin"} · ${statusOf(row)} · ${row.author} · ${when(row.created_at)}`, `id: ${row.id}`];
+  // A copy suggestion's body only repeats it.
+  const stand = anchor?.suggestion ? `“${anchor.quote}” → “${anchor.suggestion}”` : null;
+  if (stand) out.push(`Copy: "${anchor!.quote}" → "${anchor!.suggestion}"`);
+  if (row.body && row.body !== stand) out.push(row.body);
+  if (row.image_url) out.push(`Image: ${row.image_url}`);
+  if (anchor?.text || anchor?.quote) {
+    const states = Object.entries(anchor.args ?? {}).map(([key, value]) => `${key} ${value}`);
+    const view = [anchor.viewport, anchor.theme, ...states].filter(Boolean).join(", ");
+    const under = anchor.heading && anchor.heading !== anchor.text ? `, under "${anchor.heading}"` : "";
+    out.push(`On: "${anchor.quote ?? anchor.text}"${under}${view ? ` (${view})` : ""}`);
+    const path = (anchor.trail ?? []).map((step) => step.name).filter(Boolean);
+    if (path.length) out.push(`Reached by clicking: ${path.join(" → ")}`);
+    const source = html == null ? [] : sourceLines(html, anchor);
+    if (source.length) out.push("Source:", ...source);
+    else if (html != null) out.push("Source: this text isn't in the HTML as written. It may be built by a script, or already changed.");
+  }
+  const others = [...new Set(row.reactions.map((item) => item.emoji))].filter((emoji) => emoji !== DONE && emoji !== WORKING);
+  if (others.length) out.push(`Reactions: ${others.map((emoji) => `${emoji} ${names(row.reactions, emoji)}`).join(", ")}`);
+  for (const reply of replies) out.push(`Reply from ${reply.author}${reply.anchor?.via === "claude" ? " via Claude" : ""}, ${when(reply.created_at)}: ${reply.body}`);
+  return out.join("\n");
+}
+
+export type CommentUpdate = { id: string; status?: typeof STATUSES[number]; reply?: string };
+
+export function createCommentTools(prototypes: Pick<PrototypeStore, "get" | "list">, store: CommentStore, { hubUrl }: { hubUrl: string }) {
+  return {
+    async list_comments({ slug, include_resolved }: { slug?: string; include_resolved?: boolean }): Promise<ToolResult> {
+      if (!slug) {
+        const counts = new Map<string, { title: string; open: number }>();
+        for (const row of await store.list()) {
+          if (row.resolved_at || row.anchor?.reply_to) continue;
+          const at = counts.get(row.project.slug) ?? { title: row.project.title, open: 0 };
+          counts.set(row.project.slug, { ...at, open: at.open + 1 });
+        }
+        const lines = [...counts].sort(([, a], [, b]) => b.open - a.open).map(([key, { title, open }]) => `${key} (${title}): ${open} open`);
+        return ok(lines.length ? `Prototypes with open comments. Pass a slug to read them.\n${lines.join("\n")}` : "No open comments on any prototype.");
+      }
+      const row = await prototypes.get(slug);
+      if (!row) return notFound(prototypes, slug);
+      const all = await store.list(row.id);
+      const comments = all.filter((item) => !item.anchor?.reply_to);
+      // The hub numbers open pins in order, so "#12" means the same to everyone.
+      const pins = new Map(comments.filter((item) => item.anchor && !item.resolved_at).map((item, index) => [item.id, index + 1]));
+      const open = comments.filter((item) => !item.resolved_at);
+      const shown = include_resolved ? comments : open;
+      const head = `${row.title} (${slug}) · version ${row.html_version} · ${open.length} open, ${comments.length - open.length} resolved`;
+      if (!shown.length) return ok(`${head}\nNo open comments.`);
+      const link = `${hubUrl}#/p/${slug}?comment=<id>`;
+      return ok([
+        `${head}\nTo see one where it was left, open ${link} in a browser signed in to the hub.`,
+        ...shown.map((item) => describe(item, pins.get(item.id), all.filter((other) => other.anchor?.reply_to === item.id), row.prototype_html)),
+      ].join("\n\n"));
+    },
+
+    async update_comments({ updates }: { updates: CommentUpdate[] }): Promise<ToolResult> {
+      const replies = updates.flatMap(({ id, reply }) => reply?.trim() ? [{ id, body: reply.trim() }] : []);
+      const idle = updates.find(({ id, status }) => !status && !replies.some((reply) => reply.id === id));
+      if (idle) return fail(`Nothing to do for ${idle.id}: pass a status, a reply, or both.`);
+      const ids = [...new Set(updates.map(({ id }) => id))];
+      const known = await store.known(ids);
+      const missing = ids.filter((id) => !known.includes(id));
+      if (missing.length) return fail(`No comment with id ${missing.join(", ")}. Nothing was changed. Call list_comments for the ids.`);
+      const marked = updates.filter(({ status }) => status);
+      const pick = (status: string, emoji: string) => marked.filter((item) => item.status === status).map(({ id }) => ({ id, emoji }));
+      const drop = (status: string, emoji: string) => marked.filter((item) => item.status !== status).map(({ id }) => ({ id, emoji }));
+      await Promise.all([
+        marked.length ? store.react({ add: [...pick("working", WORKING), ...pick("done", DONE)], remove: [...drop("working", WORKING), ...drop("done", DONE)] }) : null,
+        replies.length ? store.reply(replies) : null,
+      ]);
+      const count = (status: string) => marked.filter((item) => item.status === status).length;
+      const said = [
+        count("working") && `${WORKING} on ${plural(count("working"), "comment")}`,
+        count("done") && `${DONE} on ${plural(count("done"), "comment")}`,
+        count("open") && `cleared ${plural(count("open"), "comment")}`,
+        replies.length && `replied to ${plural(replies.length, "comment")}`,
+      ].filter(Boolean);
+      return ok(`Done: ${said.join(", ")}. Teammates see it in the hub now.`);
+    },
+  };
+}

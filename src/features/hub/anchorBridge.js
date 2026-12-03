@@ -6,10 +6,11 @@
 
    hub → prototype
      { eon:1, type:"eon-anchor-mode", on }        toggle pin-placement mode
-     { eon:1, type:"eon-anchor-query", targets }   pins to track: [{ key, selector, text?, heading?, quote? }]
+     { eon:1, type:"eon-anchor-query", targets }   pins to track: [{ key, selector, rel_x, rel_y, text?, heading?, quote?,
+                                                   edited? (the prototype changed since), placing? }]
      { eon:1, type:"eon-anchor-deselect" }         drop the text selection (a copy suggestion was sent or cancelled)
-     { eon:1, type:"eon-anchor-reveal", selector, text?, heading?, doc_x, doc_y, flash } show + scroll pin into view;
-                                                   flash outlines the element for a moment (check findings)
+     { eon:1, type:"eon-anchor-reveal", id, steps?, ...pin } show + scroll a pin into view
+     { eon:1, type:"eon-pin-seek", steps, target }  hidden copies only: does this path reach the pin? (pinPath.js)
      { eon:1, type:"eon-shot", code, scale }         render the viewport to a PNG (code is html-to-image)
      { eon:1, type:"eon-sync", on }                 report what the user does (phone mirror)
      { eon:1, type:"eon-sync-apply", event }        replay what the other screen reported
@@ -23,9 +24,12 @@
      { eon:1, type:"eon-shot-result", blob | error }
      { eon:1, type:"eon-sync-event", event }        a tap, typed value, or scroll: { kind, selector, ... }
      { eon:1, type:"eon-frame-pointer" }            any press inside (split view makes this pane active)
-     { eon:1, type:"eon-anchor-reload", reveal }    the pin needs its trail replayed on a fresh frame
-   click and select carry trail: [{ kind:"click"|"value", selector, value? }] (omitted when empty or over the cap);
-   reveal may carry trail and fresh
+     { eon:1, type:"eon-anchor-found" | "eon-anchor-lost" | "eon-anchor-reload", id }  how a reveal went:
+                                                   on screen, not reachable, or needs a fresh frame first
+     { eon:1, type:"eon-pin-seek-result", found, guess, options }  guess: something like it is there;
+                                                   options: what else could be clicked, likeliest first
+   click and select carry trail: [{ kind:"click"|"value"|"key", selector, name, value?, key? }], empty when
+   the pin is on the page as it opens
 
    Multi-screen prototypes (stepped flows toggling [hidden] or display:none)
    report anchors on inactive screens as {hidden:true}. The hub draws no pin
@@ -52,32 +56,56 @@
    Sync only reports trusted events, and replays are synthetic, so a replayed
    tap never echoes back. Scrolls fired by a replay are muted for a moment.
 
-   Trail: from load, the bridge keeps the taps and typed values that got the
-   prototype where it is (not pin-mode clicks, not scrolls), capped at
-   TRAIL_MAX steps; past the cap it gives up and saves none. Clicks and
-   selections carry it, so a pin on something only an interaction opens (a
-   modal, a sheet, a class-toggled screen) can get back there. Reveal with a
-   trail: a pin already visible just scrolls; else a fresh frame replays the
-   trail step by step, then reveals; a used frame answers eon-anchor-reload
-   and the hub remounts it and sends the reveal again with fresh:true.
-   Replayed steps join the trail, so a pin placed after a jump keeps the path. */
+   Trail: the taps and typed values that got the prototype where it is now. A
+   pin on something only an interaction opens (a popup, a sheet, a later step)
+   carries it, so opening the comment can get back there. Going somewhere and
+   back (a popup opened and closed) drops out of the trail. A step finds its
+   control by path and name, so it survives edits that move things around.
+   Values typed into password fields are never kept.
+
+   Reveal: a pin that is on screen is scrolled to. Otherwise a frame nobody has
+   touched replays the steps, and a used one asks to be reloaded first. A pin
+   that still isn't there is reported lost, and the hub looks for another way
+   to it in a hidden copy (pinPath.js).
+
+   A pin under something else (a page behind an open popup) is hidden too. */
 
 const BRIDGE_SCRIPT = `<script>(function(){
 var mode=false,watched=[],queued=false,hl=null,lastSent="",moTimer=0,swallow=false,down=false,downX=0,downY=0,hadSel=false,selTimer=0,selStyle=null;
-var trail=[],trailOver=false,TRAIL_MAX=50,replaying=false,lastLabel=null;
+var trail=[],places={},touched=false,TRAIL_MAX=30,replaying=false,lastLabel=null;
 function post(m){
   m.eon=1;
-  if((m.type==="eon-anchor-click"||(m.type==="eon-anchor-select"&&m.quote))&&!trailOver&&trail.length)m.trail=trail.slice();
+  if(m.type==="eon-anchor-click"||(m.type==="eon-anchor-select"&&m.quote)){prune();m.trail=trail.slice();}
   parent.postMessage(m,"*");
+}
+/* The page as it stands: its text, what is switched on, and what is filled in.
+   Only a checksum is kept. */
+var STATES=["class","open","data-state","aria-pressed","aria-selected","aria-checked","aria-expanded"];
+function look(){
+  var all=document.body.getElementsByTagName("*"),s=document.body.innerText,h=0;
+  for(var i=0;i<all.length;i++){
+    for(var k=0;k<STATES.length;k++)s+=all[i].getAttribute(STATES[k])||"";
+    s+="\\n"+(all[i].type==="checkbox"||all[i].type==="radio"?all[i].checked:typeof all[i].value==="string"?all[i].value:"");
+  }
+  for(var c=0;c<s.length;c++)h=(h*31+s.charCodeAt(c))|0;
+  return s.length+":"+h;
+}
+/* Back on a page just as it was before (a popup opened and closed): the steps in
+   between led nowhere. Runs as a press starts, since a tick box has already
+   changed by the time its click arrives. */
+function prune(){
+  var key=look(),was=places[key];
+  if(was&&was.length<=trail.length)trail=was.slice();
+  else places[key]=trail.slice();
 }
 /* One step on the way here. Typing into the same field again replaces its last
    value instead of adding a step per keystroke. */
 function record(s){
-  if(trailOver)return;
   var last=trail[trail.length-1];
+  touched=true;
   if(s.kind==="value"&&last&&last.kind==="value"&&last.selector===s.selector){last.value=s.value;return;}
   trail.push(s);
-  if(trail.length>TRAIL_MAX){trailOver=true;trail=[];}
+  if(trail.length>TRAIL_MAX)trail.shift();
 }
 function selectorFor(el){
   var parts=[];
@@ -89,7 +117,10 @@ function selectorFor(el){
   }
   return parts.join(" > ");
 }
-function resolve(sel){try{return sel?document.querySelector(sel):null;}catch(e){return null;}}
+/* Paths from selectorFor start at a child of body. Rooting them there keeps the
+   path to something that isn't on the page now (a closed popup) from matching
+   a lookalike further in. */
+function resolve(sel){try{return sel?document.querySelector(sel.indexOf(":nth-of-type")>0?"body > "+sel:sel):null;}catch(e){return null;}}
 function norm(s){return String(s||"").slice(0,2000).replace(/\\s+/g," ").trim().slice(0,120);}
 var HEAD="h1,h2,h3,h4,h5,h6,[role=heading],[class*=title i],[class*=heading i],[class*=headline i]";
 function headingOf(el){
@@ -116,6 +147,44 @@ function locate(t){
   var all=document.getElementsByTagName(tag);
   for(var i=0;i<all.length&&i<600;i++)if(all[i]!==el&&shown(all[i])&&matches(all[i],t))return all[i];
   return null;
+}
+function words(s){return norm(s).replace(/([\\p{Ll}\\p{N}.%)])(?=\\p{Lu})/gu,"$1 ").toLowerCase().replace(/\\p{N}+/gu,"0").split(/[^\\p{L}\\p{N}]+/u).filter(Boolean);}
+/* Words two labels share. Numbers count as equal, "invite" as "invites". */
+function shared(x,y){
+  var left=y.slice(),hits=0;
+  x.forEach(function(w){
+    for(var i=0;i<left.length;i++)if(left[i]===w||(w.length>3&&left[i].length>3&&(left[i].indexOf(w)===0||w.indexOf(left[i])===0))){hits++;left.splice(i,1);return;}
+  });
+  return hits;
+}
+/* Once a prototype was edited, a pin's exact text may be gone (often because the
+   comment asked for that). The same place with most of its words left still is
+   the pin's place. */
+function samePlace(t){
+  var want=words(t.text),el=resolve(t.selector);
+  if(!el||!want.length||!shown(el))return null;
+  var now=words(el.textContent),least=Math.min(now.length,want.length);
+  if(!least||shared(want,now)/(least>2?least:Math.max(now.length,want.length))<.75)return null;
+  return want.length>4||headingOf(el)===t.heading?el:null;
+}
+/* Failing that, the same words somewhere else. Only a few of them, under another
+   heading, are a guess and not a sure thing. */
+function closest(t){
+  var el=samePlace(t),want=words(t.text);
+  if(el)return{el:el,sure:true};
+  if(want.length<2)return null;
+  var all=document.getElementsByTagName(t.selector.split(" > ").pop().split(":")[0]),key=want.join(" ");
+  for(var i=0;i<all.length&&i<600;i++)if(shown(all[i])&&words(all[i].textContent).join(" ")===key)return{el:all[i],sure:want.length>4};
+  return null;
+}
+/* Where a tracked pin is now. One that was opened after such an edit stays on
+   the element it landed on. */
+var moved={};
+function track(t){
+  var el=locate(t)||(t.edited?samePlace(t):null),was=moved[t.key];
+  if(el||!was)return el;
+  if(!was.isConnected){var c=closest(t);was=c&&(moved[t.key]=c.el);}
+  return was;
 }
 function squash(s){return String(s||"").replace(/\\s+/g," ").trim();}
 /* The range of a quote inside an element, matched with whitespace collapsed
@@ -194,24 +263,46 @@ function visible(el){
   }catch(e){}
   return true;
 }
-/* Scroll every scrolling box around the element, then the page, to centre it. */
-function bringIntoView(el){
+/* Draws something of its own: a fill you can't see through, an image, a blur. */
+function paints(el){
+  var s=getComputedStyle(el),c=s.backgroundColor,a=/^rgba|\\//.test(c)?parseFloat(c.split(/[,\\/]/).pop()):1;
+  return a>.05||s.backgroundImage!=="none"||(s.backdropFilter||"none")!=="none"||/^(IMG|VIDEO|CANVAS|IFRAME)$/.test(el.tagName);
+}
+/* Where the pin itself sits, not its element, which can be taller than the screen. */
+function spotOf(el,t){
+  var r=el.getBoundingClientRect(),m=t.quote&&marksOf(el,t.quote)[0];
+  return m?{x:m.x+2,y:m.y+m.h/2}:{x:r.left+r.width*(t.rel_x==null?.5:t.rel_x),y:r.top+r.height*(t.rel_y==null?.5:t.rel_y)};
+}
+/* Something else is drawn over the pin's spot: a popup, its backdrop. */
+function covered(el,t){
+  var p=spotOf(el,t);
+  if(p.x<0||p.y<0||p.x>=innerWidth||p.y>=innerHeight)return false;
+  var top=document.elementFromPoint(p.x,p.y);
+  if(!top||el.contains(top)||top.contains(el))return false;
+  for(var a=top;a&&!a.contains(el);a=a.parentElement)if(paints(a))return true;
+  return false;
+}
+function onScreen(el,t){return visible(el)&&!covered(el,t);}
+/* Scroll the boxes around a pin, then the page, until its spot can be seen.
+   What is already in view stays where it is. */
+function bringIntoView(el,t){
+  var off=function(at,from,to){var edge=Math.min(48,(to-from)/4);return at<from+edge||at>to-edge?at-(from+to)/2:0;};
+  var fixed=getComputedStyle(el).position==="fixed",p;
   for(var a=el.parentElement;a&&a!==document.body&&a!==document.documentElement;a=a.parentElement){
-    var s=getComputedStyle(a);
-    if(!/auto|scroll/.test(s.overflowX+s.overflowY))continue;
-    var r=el.getBoundingClientRect(),c=a.getBoundingClientRect();
-    if(a.scrollHeight>a.clientHeight)a.scrollTop+=r.top+r.height/2-(c.top+c.height/2);
-    if(a.scrollWidth>a.clientWidth)a.scrollLeft+=r.left+r.width/2-(c.left+c.width/2);
+    var s=getComputedStyle(a),c=a.getBoundingClientRect();
+    if(/auto|scroll/.test(s.overflowX+s.overflowY)){p=spotOf(el,t);a.scrollTop+=off(p.y,c.top,c.bottom);a.scrollLeft+=off(p.x,c.left,c.right);}
+    if(s.position==="fixed")fixed=true;
   }
-  var p=el.getBoundingClientRect();
-  scrollTo(pageXOffset+p.left+p.width/2-innerWidth/2,pageYOffset+p.top+p.height/2-innerHeight/2);
+  p=spotOf(el,t);
+  if(!fixed)scrollBy(off(p.x,0,innerWidth),off(p.y,0,innerHeight));
 }
 function sendRects(force){
   queued=false;
   var rects={};
   watched.forEach(function(t){
-    var el=locate(t);
-    var rect=el?(visible(el)?rectOf(el):{hidden:true}):(typeof t.text==="string"?{hidden:true}:null);
+    var el=track(t);
+    /* The pin being placed stays put whatever happens around it. */
+    var rect=el?((t.placing?shown(el):onScreen(el,t))?rectOf(el):{hidden:true}):(typeof t.text==="string"?{hidden:true}:null);
     if(rect&&!rect.hidden&&t.quote){var marks=marksOf(el,t.quote);if(marks.length)rect.marks=marks;}
     rects[t.key]=rect;
   });
@@ -244,14 +335,6 @@ function highlight(el){
   if(!el){hl.style.display="none";return;}
   var r=el.getBoundingClientRect();
   hl.style.display="block";hl.style.left=r.left+"px";hl.style.top=r.top+"px";hl.style.width=r.width+"px";hl.style.height=r.height+"px";
-}
-var fl=null,flTimer=0;
-function flash(el){
-  if(!fl){fl=document.createElement("div");fl.setAttribute("data-eon-overlay","");fl.style.cssText="position:fixed;pointer-events:none;z-index:2147483647;border:2px solid #F5C451;border-radius:6px;box-shadow:0 0 0 4px rgba(245,196,81,.3);transition:opacity 400ms ease";document.documentElement.appendChild(fl);}
-  var r=el.getBoundingClientRect();
-  fl.style.left=(r.left-3)+"px";fl.style.top=(r.top-3)+"px";fl.style.width=(r.width+6)+"px";fl.style.height=(r.height+6)+"px";
-  fl.style.display="block";fl.style.opacity="1";
-  clearTimeout(flTimer);flTimer=setTimeout(function(){fl.style.opacity="0";},2400);
 }
 function onMove(e){if(!mode)return;highlight(e.target===document.documentElement||e.target===document.body?null:e.target);}
 /* Pin mode: releasing after a drag over text pins the selection, and the click
@@ -290,47 +373,108 @@ function setMode(on){
   else if(!on&&selStyle){selStyle.remove();selStyle=null;}
   if(!on)highlight(null);
 }
-function reveal(m){
-  var pinned=typeof m.text==="string",el=locate(m);
-  if(!el&&pinned){
-    /* The pinned screen may just be hidden: show it, then look again. A pin
-       on another step of the same node stays put, with nothing to flash. */
-    var at=resolve(m.selector);
-    if(at&&!shown(at)){forceShow(at);el=locate(m);}
-  }
-  if(el){
-    if(!shown(el))forceShow(el);
-    bringIntoView(el);
-    if(m.flash)flash(el);
-  }
-  else if(!pinned&&typeof m.doc_x==="number"&&typeof m.doc_y==="number")scrollTo(m.doc_x-innerWidth/2,m.doc_y-innerHeight/2);
-  queueRects();
+/* Last resort for a pin no click leads to: show its hidden screen by hand. */
+function force(m){
+  var el=locate(m)||resolve(m.selector);
+  if(!el)return null;
+  if(!shown(el))forceShow(el);
+  el=locate(m);
+  return el&&shown(el)?el:null;
 }
 /* "ready" is posted before the prototype's own load handlers run. */
 function whenLoaded(cb){
-  if(document.readyState==="complete")setTimeout(cb,120);
-  else addEventListener("load",function(){setTimeout(cb,120);});
+  var done=false;
+  function go(){if(!done){done=true;setTimeout(cb,60);}}
+  if(document.readyState==="complete")go();else{addEventListener("load",go);setTimeout(go,2500);}
 }
-function targetOf(sel){return sel==="body"?document.body:resolve(sel);}
-/* Replay the trail one step at a time. Each target gets about a second to
-   appear (async renders), and each step a moment to settle (transitions). */
-function runTrail(steps,done){
-  var i=0;
-  replaying=true;
-  function next(){
-    if(i>=steps.length){replaying=false;done();return;}
-    var s=steps[i++],tries=0;
-    if(!s||typeof s.selector!=="string"){next();return;}
-    (function attempt(){
-      var el=targetOf(s.selector);
-      if(!el&&tries++<20){setTimeout(attempt,50);return;}
-      if(el)replay(s);
-      record(s.kind==="value"?{kind:"value",selector:s.selector,value:String(s.value==null?"":s.value)}
-        :s.kind==="key"?{kind:"key",selector:s.selector,key:s.key}:{kind:"click",selector:s.selector});
-      setTimeout(next,el?260:0);
-    })();
+/* Calls back once the page has stopped changing for a moment. */
+function settle(cb){
+  var quiet=setTimeout(end,70),cap=setTimeout(end,500),mo=new MutationObserver(function(){clearTimeout(quiet);quiet=setTimeout(end,70);});
+  function end(){clearTimeout(quiet);clearTimeout(cap);mo.disconnect();cb();}
+  mo.observe(document.documentElement,{subtree:true,childList:true,attributes:true,characterData:true});
+}
+/* Calls back with the pin's element once it is on screen. After ms without it,
+   calls back with nothing but a guess, if there is one. */
+function find(t,ms,cb){
+  var end=Date.now()+ms;
+  (function look(){
+    var near=null,el=locate(t);
+    if(!el&&(near=closest(t))&&(near.sure||t.guess))el=near.el;
+    if(el&&shown(el)&&!onScreen(el,t))bringIntoView(el,t);
+    if(el&&onScreen(el,t))cb(el);
+    else if(Date.now()<end)setTimeout(look,50);
+    else cb(null,near&&!near.sure&&onScreen(near.el,t)?near.el:null);
+  })();
+}
+var CONTROL="a,button,summary,select,input,textarea,label,[role=button],[role=link],[role=tab],[role=menuitem],[role=option],[role=switch],[role=checkbox],[role=radio],[onclick]";
+var PRESS="button,a[href],summary,label,input[type=checkbox],input[type=radio],[role=button],[role=link],[role=tab],[role=menuitem],[role=option],[role=switch],[role=checkbox],[role=radio],[onclick]";
+/* What a control is called: its label, text, or placeholder. */
+function nameOf(el){
+  var c=el.closest&&el.closest(CONTROL)||el,get=function(k){return c.getAttribute&&c.getAttribute(k);};
+  return norm(get("aria-label")||c.textContent||(c.labels&&c.labels[0]&&c.labels[0].textContent)||get("title")||get("placeholder")||get("name")||"").slice(0,80);
+}
+/* Everything that can be clicked right now and stays inside the prototype. With
+   something open over the page, what is further down the page is behind it too. */
+function controls(){
+  var all=document.body.getElementsByTagName("*"),out=[],label=null,behind=false;
+  for(var i=0;i<all.length&&out.length<200;i++){
+    var el=all[i];
+    if(el.disabled||(label&&label.contains(el)))continue;
+    /* Cards and rows with a click handler: the outermost thing with a hand cursor. */
+    if(!el.matches(PRESS)&&(getComputedStyle(el).cursor!=="pointer"||getComputedStyle(el.parentElement).cursor==="pointer"))continue;
+    if(/^(?!javascript:)([a-z][a-z+.-]*:|\\/\\/)/i.test(el.getAttribute("href")||"")||!visible(el))continue;
+    if(covered(el,{})){behind=true;continue;}
+    if(el.tagName==="LABEL")label=el;
+    out.push(el);
   }
-  next();
+  return behind?out.filter(function(el){var r=el.getBoundingClientRect();return r.top<innerHeight&&r.bottom>0;}):out;
+}
+/* The control a step means: the one at its path if it is still called the same,
+   else another with that name, else whatever is at the path. */
+function stepTarget(s){
+  if(s.selector==="body")return document.body;
+  var el=resolve(s.selector);
+  if(!s.name||(el&&shown(el)&&nameOf(el)===s.name))return el;
+  var list=controls();
+  for(var i=0;i<list.length;i++)if(nameOf(list[i])===s.name)return list[i];
+  return el;
+}
+/* Replays steps one at a time. Each control gets about a second to appear. */
+function runSteps(steps,done){
+  var i=0;
+  (function next(){
+    var s=steps[i++],tries=0;
+    replaying=!!s;
+    if(!s){done();return;}
+    (function attempt(){
+      var el=stepTarget(s);
+      if(!el&&tries++<25){setTimeout(attempt,40);return;}
+      if(el){prune();record(s);press(el,s);}
+      settle(next);
+    })();
+  })();
+}
+/* How much two labels have in common, 0 to 1. */
+function alike(a,b){
+  var x=words(a),y=words(b);
+  return x.length&&y.length?2*shared(x,y)/(x.length+y.length):0;
+}
+/* How much of path b path a follows from the top, 0 to 1. */
+function near(a,b){
+  var x=a.split(" > "),y=b.split(" > "),n=0;
+  while(n<x.length&&x[n]===y[n])n++;
+  return n/y.length;
+}
+/* Clicks that might lead to a pin, likeliest first: a control named like the
+   pin's heading or text, then one of each kind, those close to the pin ahead. */
+function options(t){
+  var kinds={};
+  return controls().map(function(el){
+    var name=nameOf(el),kind=el.tagName+(el.getAttribute("class")||"")+Array.prototype.map.call(el.attributes,function(a){return a.name;});
+    var nth=kinds[kind]=(kinds[kind]||0)+1,opens=el.hasAttribute("aria-haspopup")||el.getAttribute("aria-expanded")==="false";
+    var at=stepSelector(el),score=Math.max(alike(name,t.heading),alike(name,t.text)*.6,.3/nth);
+    return{kind:"click",selector:at,name:name,score:score+near(at,t.selector)*.2+(opens?.1:0)};
+  }).sort(function(a,b){return b.score-a.score;}).slice(0,40);
 }
 function stepSelector(t){return t===document.body||t===document.documentElement?"body":selectorFor(t);}
 /* The trail records what a person does: trusted taps, typed values, and
@@ -342,18 +486,22 @@ function onTrailClick(e){
   if(lastLabel&&lastLabel.control===t&&Date.now()-lastLabel.at<100){lastLabel=null;return;}
   var lab=t.closest&&t.closest("label");
   lastLabel=lab&&lab.control?{control:lab.control,at:Date.now()}:null;
-  record({kind:"click",selector:stepSelector(t)});
+  record({kind:"click",selector:stepSelector(t),name:nameOf(t)});
 }
 function onTrailValue(e){
   var el=e.target;
   if(mode||replaying||!e.isTrusted||!el||el.nodeType!==1||el.type==="checkbox"||el.type==="radio"||!("value" in el))return;
   if(e.type==="change"&&el.tagName!=="SELECT")return;
-  record({kind:"value",selector:selectorFor(el),value:String(el.value).slice(0,500)});
+  /* Never keep a secret: a stand-in is enough to get past the field. */
+  var secret=el.type==="password"||/password|one-time-code|^cc-/.test(el.getAttribute("autocomplete")||"");
+  record({kind:"value",selector:selectorFor(el),name:nameOf(el),value:secret?"placeholder":String(el.value).slice(0,200)});
 }
 function onTrailKey(e){
-  if(mode||replaying||!e.isTrusted||(e.key!=="Enter"&&e.key!=="Escape"))return;
+  if(mode||replaying||!e.isTrusted||(e.key!=="Enter"&&e.key!=="Escape"&&e.key!==" "))return;
   var t=e.target&&e.target.nodeType===1?e.target:document.body;
-  record({kind:"key",selector:stepSelector(t),key:e.key});
+  prune();
+  /* Space presses a control, which arrives as its own click. */
+  if(e.key!==" ")record({kind:"key",selector:stepSelector(t),key:e.key});
 }
 addEventListener("message",function(e){
   var m=e.data;
@@ -362,16 +510,31 @@ addEventListener("message",function(e){
   else if(m.type==="eon-anchor-query"){watched=Array.isArray(m.targets)?m.targets.filter(function(t){return t&&t.key&&t.selector;}):[];sendRects(true);}
   else if(m.type==="eon-anchor-deselect"){var s=window.getSelection&&getSelection();if(s)s.removeAllRanges();}
   else if(m.type==="eon-anchor-reveal"){
-    var steps=Array.isArray(m.trail)?m.trail.slice(0,TRAIL_MAX):[];
-    if(!steps.length){reveal(m);return;}
-    /* Already on screen: just go there. Otherwise the pin needs the taps that
-       led to it, replayed on a frame nobody has touched yet. */
-    var now=locate(m);
-    if(now&&shown(now))bringIntoView(now);
-    if(now&&visible(now))reveal(m);
-    else if((trail.length||trailOver)&&!m.fresh)post({type:"eon-anchor-reload"});
-    else whenLoaded(function(){runTrail(steps,function(){reveal(m);});});
+    var tell=function(type){post({type:type,id:m.id});};
+    var arrive=function(el){
+      if(!el){tell("eon-anchor-lost");return;}
+      if(locate(m)!==el)moved[m.id]=el;
+      bringIntoView(el,m);tell("eon-anchor-found");queueRects();
+    };
+    if(!m.selector){
+      /* Nothing to find, only a spot on the page as it opens. */
+      if(m.steps&&touched){tell("eon-anchor-reload");return;}
+      if(typeof m.doc_x==="number")scrollTo(m.doc_x-innerWidth/2,m.doc_y-innerHeight/2);
+      tell("eon-anchor-found");return;
+    }
+    if(m.force){arrive(force(m));return;}
+    find(m,0,function(el){
+      if(el)arrive(el);
+      else if(!m.steps)whenLoaded(function(){find(m,250,arrive);});
+      else if(touched)tell("eon-anchor-reload");
+      else whenLoaded(function(){runSteps(m.steps,function(){find(m,900,arrive);});});
+    });
   }
+  else if(m.type==="eon-pin-seek")whenLoaded(function(){
+    runSteps(m.steps,function(){find(m.target,m.ms,function(el,guess){
+      post({type:"eon-pin-seek-result",found:!!el,guess:!!guess,options:el?[]:options(m.target)});
+    });});
+  });
   else if(m.type==="eon-shot"){
     var fail=function(err){post({type:"eon-shot-result",error:String(err&&err.message||err)});};
     try{
@@ -383,13 +546,10 @@ addEventListener("message",function(e){
   }
   else if(m.type==="eon-sync")sync=!!m.on;
   else if(m.type==="eon-sync-apply"){
-    replay(m.event);
     /* Taps mirrored from the phone count toward the trail too. */
-    var ev=m.event;
-    if(ev&&typeof ev.selector==="string"&&!mode){
-      if(ev.kind==="click")record({kind:"click",selector:ev.selector||"body"});
-      else if(ev.kind==="value")record({kind:"value",selector:ev.selector,value:String(ev.value==null?"":ev.value).slice(0,500)});
-    }
+    var ev=m.event,on=ev&&ev.kind!=="scroll"&&resolve(ev.selector);
+    if(on&&!mode){prune();record({kind:ev.kind,selector:ev.selector,name:nameOf(on),value:on.type==="password"?"placeholder":ev.value});}
+    replay(ev);
   }
 });
 var sync=false,quiet={},scrollTimers={};
@@ -419,8 +579,11 @@ function replay(ev){
     if(target){quiet[ev.selector]=Date.now()+300;target.scrollTo(ev.x||0,ev.y||0);}
     return;
   }
-  var el=targetOf(ev.selector);
-  if(!el)return;
+  var el=resolve(ev.selector);
+  if(el)press(el,ev);
+}
+/* What a person would have done to el: typed, pressed a key, or tapped. */
+function press(el,ev){
   if(ev.kind==="key"){
     var k={key:ev.key,code:ev.key,bubbles:true,cancelable:true};
     el.dispatchEvent(new KeyboardEvent("keydown",k));
@@ -446,7 +609,7 @@ function onWheel(e){
   post({type:"eon-anchor-zoom",delta:e.deltaY});
 }
 addEventListener("wheel",onWheel,{passive:false,capture:true});
-addEventListener("pointerdown",function(e){down=true;swallow=false;downX=e.clientX;downY=e.clientY;post({type:"eon-frame-pointer"});},true);
+addEventListener("pointerdown",function(e){if(e.isTrusted&&!mode&&!replaying)prune();down=true;swallow=false;downX=e.clientX;downY=e.clientY;post({type:"eon-frame-pointer"});},true);
 addEventListener("pointerup",function(){down=false;if(!mode)queueSelection();},true);
 addEventListener("pointercancel",function(){down=false;},true);
 addEventListener("mouseup",onUp,true);
@@ -505,7 +668,7 @@ export function injectFullViewExit(html) {
 
 export function injectAnchorBridge(html) {
   if (!html) return html;
-  if (/<\/body>/i.test(html)) return html.replace(/<\/body>/i, `${BRIDGE_SCRIPT}</body>`);
+  if (/<\/body>/i.test(html)) return html.replace(/<\/body>/i, () => `${BRIDGE_SCRIPT}</body>`);
   return html + BRIDGE_SCRIPT;
 }
 
@@ -548,26 +711,43 @@ export function anchorPoint(anchor, tracked, vpWidth, vpHeight, scroll) {
 export function anchorTarget(key, anchor) {
   if (!anchor?.selector) return null;
   return {
-    key, selector: anchor.selector,
+    key, selector: anchor.selector, rel_x: anchor.rel_x, rel_y: anchor.rel_y,
     ...(typeof anchor.text === "string" ? { text: anchor.text, heading: anchor.heading || "" } : {}),
     ...(anchor.quote ? { quote: anchor.quote } : {}),
   };
 }
 
 // The taps and typed values that led to a pin, as { trail } to spread into an
-// anchor or a reveal, or {} when there are none. The bridge caps the trail;
-// this re-checks it, since the message comes from inside the prototype.
+// anchor. They come from inside the prototype, so only the known fields are kept.
 export function trailOf(source) {
-  const steps = source?.trail;
-  if (!Array.isArray(steps) || !steps.length || steps.length > 50) return {};
-  const clean = steps
+  if (!Array.isArray(source?.trail)) return {};
+  const trail = source.trail
     .filter((step) => step && typeof step.selector === "string" && ["click", "value", "key"].includes(step.kind))
+    .slice(-30)
     .map((step) => ({
       kind: step.kind, selector: step.selector.slice(0, 600),
-      ...(step.kind === "value" ? { value: String(step.value ?? "").slice(0, 500) } : {}),
+      ...(step.name ? { name: String(step.name).slice(0, 80) } : {}),
+      ...(step.kind === "value" ? { value: String(step.value ?? "").slice(0, 200) } : {}),
       ...(step.kind === "key" ? { key: step.key === "Escape" ? "Escape" : "Enter" } : {}),
     }));
-  return clean.length ? { trail: clean } : {};
+  return { trail };
+}
+
+// A reply is anchored to a comment instead of the prototype: { reply_to, via }.
+// Groups replies under their comment, so only comments are listed, numbered, and
+// pinned. One whose comment was deleted stands on its own.
+export function threadComments(comments) {
+  const ids = new Set(comments.map((comment) => comment.id));
+  const replies = {};
+  const threads = comments.flatMap((comment) => {
+    const { reply_to: parent, via } = comment.anchor || {};
+    if (!parent) return [comment];
+    const reply = { ...comment, anchor: null, via };
+    if (!ids.has(parent)) return [reply];
+    (replies[parent] ||= []).push(reply);
+    return [];
+  });
+  return threads.map((comment) => (replies[comment.id] ? { ...comment, replies: replies[comment.id] } : comment));
 }
 
 // The comment text a copy suggestion carries when it has no note of its own.

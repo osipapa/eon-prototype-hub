@@ -42,8 +42,9 @@ import { fullViewUrl } from "@/lib/mirror";
 import PrototypeSwitcher, { SHORTCUT_MOD, rememberRecent } from "./PrototypeSwitcher";
 import { isForeignChange, reconnectPlan } from "./fileSyncGuard";
 import {
-  anchorMatchesState, anchorPoint, anchorStateLabel, anchorTarget, injectAnchorBridge, injectFullViewExit, isBridgeMessage, suggestionBody, trailOf,
+  anchorMatchesState, anchorPoint, anchorStateLabel, anchorTarget, injectAnchorBridge, injectFullViewExit, isBridgeMessage, suggestionBody, threadComments, trailOf,
 } from "./anchorBridge";
+import { findPath } from "./pinPath";
 import {
   ensureReadPermission, ensureWritePermission, forgetFileLink, pickHtmlFile, recallFileLink,
   rememberFileLink, supportsFileLink, watchFile, writeFileText,
@@ -236,13 +237,17 @@ export default function PrototypeWorkspace({
   const [anchorRects, setAnchorRects] = useState({});
   const [anchorScroll, setAnchorScroll] = useState({ x: 0, y: 0 });
   const [activeAnchorId, setActiveAnchorId] = useState(null);
-  // Reveal waiting for the iframe to remount into the pin's canvas state.
+  // A reveal the frame hasn't answered yet. One that is still loading, or about to
+  // remount into the pin's canvas state, gets it once it says "ready".
   const pendingRevealRef = useRef(null);
-  // The last reveal sent, kept so a frame that asks to be reloaded gets the
-  // same reveal back once, on a fresh frame (never one the prototype wrote).
-  const lastRevealRef = useRef(null);
-  // Bumped per prototype to remount its frame for a clean trail replay.
+  // The reveal under way: a pin that isn't on screen takes a few rounds.
+  const revealRef = useRef(null);
+  // Bumped per prototype to remount its frame for a clean replay.
   const [frameReload, setFrameReload] = useState({});
+  // A comment whose spot is being looked for, or ({ lost }) wasn't found.
+  const [seeking, setSeeking] = useState(null);
+  const seekRef = useRef(null);
+  const foundPaths = useRef(new Map());
   const frameRef = useRef(null);
   const seenStorageKey = `eon-review-seen:${profile?.id || "anonymous"}`;
   const [seenComments, setSeenComments] = useState(() => readStoredJson(seenStorageKey));
@@ -415,7 +420,7 @@ export default function PrototypeWorkspace({
   }, [linearByProject]);
 
   const storyComments = useMemo(
-    () => comments.filter((comment) => comment.project_id === story?.id),
+    () => threadComments(comments.filter((comment) => comment.project_id === story?.id)),
     [comments, story?.id],
   );
 
@@ -445,9 +450,14 @@ export default function PrototypeWorkspace({
   // Each pin is tracked on its own (keyed by comment), so two pins on one node
   // in different steps of a flow don't share a position.
   const watchedTargets = useMemo(() => [
-    ...visiblePins.map(({ comment }) => anchorTarget(comment.id, comment.anchor)),
-    anchorTarget(PENDING_PIN_KEY, pendingAnchor),
-  ].filter(Boolean), [visiblePins, pendingAnchor]);
+    ...visiblePins.map(({ comment }) => comment.anchor.selector && {
+      ...anchorTarget(comment.id, comment.anchor),
+      // Its exact text may have been changed since, so near enough will do.
+      edited: comment.anchor.version ? comment.anchor.version !== story?.html_version
+        : Date.parse(story?.updated_at) > Date.parse(comment.created_at),
+    }),
+    pendingAnchor?.selector && { ...anchorTarget(PENDING_PIN_KEY, pendingAnchor), placing: true },
+  ].filter(Boolean), [visiblePins, pendingAnchor, story?.updated_at, story?.html_version]);
   const postToFrame = (message) => frameRef.current?.contentWindow?.postMessage({ eon: 1, ...message }, "*");
   const pinchZoom = (delta) => setZoom((value) => Math.min(4, Math.max(0.25, +(value * Math.exp(-delta / 240)).toFixed(3))));
 
@@ -461,23 +471,23 @@ export default function PrototypeWorkspace({
       if (message.type === "eon-anchor-ready") {
         postToFrame({ type: "eon-anchor-mode", on: anchorMode });
         postToFrame({ type: "eon-anchor-query", targets: watchedTargets });
-        if (pendingRevealRef.current) {
-          postToFrame(pendingRevealRef.current);
-          pendingRevealRef.current = null;
-        }
+        // A page that is only waiting for its HTML has nothing to reveal yet.
+        if (pendingRevealRef.current && !canvasRef.current.pending) postToFrame(pendingRevealRef.current);
       } else if (message.type === "eon-anchor-rects") {
         setAnchorRects(message.rects || {});
         setAnchorScroll(message.scroll || { x: 0, y: 0 });
       } else if (message.type === "eon-anchor-cancel") {
         setAnchorMode(false);
       } else if (message.type === "eon-anchor-reload") {
-        // The pin is behind taps this frame can't replay from where it is.
-        const reveal = lastRevealRef.current;
-        lastRevealRef.current = null;
-        if (reveal && story) {
-          pendingRevealRef.current = { ...reveal, fresh: true };
-          setFrameReload((current) => ({ ...current, [story.id]: (current[story.id] || 0) + 1 }));
-        }
+        // The steps start from a fresh page, and this one has been used.
+        if (revealRef.current?.id !== message.id || !story) return;
+        pendingRevealRef.current = revealRef.current;
+        setFrameReload((current) => ({ ...current, [story.id]: (current[story.id] || 0) + 1 }));
+      } else if (["eon-anchor-found", "eon-anchor-lost"].includes(message.type)) {
+        if (revealRef.current?.id !== message.id) return;
+        pendingRevealRef.current = null;
+        if (message.type === "eon-anchor-lost") findPin();
+        else if (revealRef.current.stage !== "gone") setSeeking(null);
       } else if (message.type === "eon-anchor-click") {
         setPendingAnchor({
           selector: message.selector || null,
@@ -488,7 +498,7 @@ export default function PrototypeWorkspace({
           rel_x: message.rel_x, rel_y: message.rel_y,
           x_pct: message.x_pct, y_pct: message.y_pct,
           doc_x: message.doc_x, doc_y: message.doc_y,
-          ...trailOf(message),
+          ...trailOf(message), version: story?.html_version,
           viewport, args, theme: protoTheme,
         });
         setAnchorMode(false);
@@ -506,7 +516,7 @@ export default function PrototypeWorkspace({
             rel_x: message.rel_x, rel_y: message.rel_y,
             x_pct: message.x_pct, y_pct: message.y_pct,
             doc_x: message.doc_x, doc_y: message.doc_y,
-            ...trailOf(message),
+            ...trailOf(message), version: story?.html_version,
             viewport, args, theme: protoTheme,
           },
         } : null);
@@ -514,7 +524,7 @@ export default function PrototypeWorkspace({
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [anchorMode, watchedTargets, viewport, args, protoTheme, story?.id]);
+  }, [anchorMode, watchedTargets, viewport, args, protoTheme, story?.id, story?.html_version]);
 
   // A pane switch hands the pins to a frame that is already loaded and will
   // not say "ready" again, so the new active frame is told directly.
@@ -600,8 +610,11 @@ export default function PrototypeWorkspace({
     setAnchorRects({});
     setAnchorScroll({ x: 0, y: 0 });
     pendingRevealRef.current = null;
-    lastRevealRef.current = null;
+    revealRef.current = null;
+    seekRef.current?.abort();
+    setSeeking(null);
   }, [story?.id]);
+  useEffect(() => () => seekRef.current?.abort(), []);
 
   // Restore the exact canvas state a pin was placed in, then scroll the
   // prototype so the pinned spot is actually on screen.
@@ -613,13 +626,14 @@ export default function PrototypeWorkspace({
     if (["light", "dark"].includes(anchor.theme)) setProtoTheme(anchor.theme);
     if (anchor.args && story) setLiveArgs((current) => ({ ...current, [story.id]: { ...current[story.id], ...anchor.args } }));
     setActiveAnchorId(comment.id);
+    seekRef.current?.abort();
+    setSeeking(null);
     const reveal = {
-      type: "eon-anchor-reveal", selector: anchor.selector || null, doc_x: anchor.doc_x, doc_y: anchor.doc_y,
-      ...(anchor.selector && typeof anchor.text === "string" ? { text: anchor.text, heading: anchor.heading || "" } : {}),
-      // The taps that opened what the pin sits on (a modal, a sheet, a step).
-      ...trailOf(anchor),
+      type: "eon-anchor-reveal", ...anchorTarget(comment.id, anchor), id: comment.id, doc_x: anchor.doc_x, doc_y: anchor.doc_y,
+      // The taps that opened what the pin sits on (a popup, a sheet, a step).
+      ...(anchor.trail ? { steps: anchor.trail } : {}),
     };
-    lastRevealRef.current = reveal;
+    revealRef.current = reveal;
     // Theme and argument changes remount the iframe because its key includes both,
     // and the state grid has no frame until single view mounts one. Wait for the
     // new frame's "ready" before revealing. Otherwise post now, or once a new
@@ -627,9 +641,43 @@ export default function PrototypeWorkspace({
     const willRemount = layout !== "single"
       || (anchor.theme && anchor.theme !== protoTheme)
       || Object.entries(anchor.args || {}).some(([key, value]) => String(value) !== String(args[key]));
-    if (willRemount) pendingRevealRef.current = reveal;
-    else if (VIEWPORTS[anchor.viewport] && anchor.viewport !== viewport) setTimeout(() => postToFrame(reveal), 150);
+    pendingRevealRef.current = reveal;
+    if (willRemount || storyPending) return;
+    if (VIEWPORTS[anchor.viewport] && anchor.viewport !== viewport) setTimeout(() => postToFrame(reveal), 150);
     else postToFrame(reveal);
+  };
+
+  // The frame couldn't get to the pin. Look for a way there in hidden copies of
+  // the prototype and replay it; failing that, show its hidden screen by hand;
+  // failing that, go to where it was on the page.
+  const canvasRef = useRef(null);
+  canvasRef.current = { html, width: vp.w, height: vp.h, pending: storyPending };
+  const findPin = async () => {
+    const { stage, steps: trail, ...pin } = revealRef.current;
+    if (stage === "searching") return;
+    let path = null;
+    if (!stage) {
+      const copy = canvasRef.current;
+      revealRef.current.stage = "searching";
+      const known = foundPaths.current.get(pin.id);
+      if (known?.html === copy.html) path = known.path;
+      else {
+        const search = new AbortController();
+        seekRef.current = search;
+        setSeeking({ id: pin.id });
+        path = await findPath({ ...copy, target: pin, trail, signal: search.signal });
+        if (search.signal.aborted) return;
+        foundPaths.current.set(pin.id, { html: copy.html, path });
+      }
+    }
+    if (path) revealRef.current = { ...pin, ...path, stage: "found" };
+    else if (stage !== "forced") revealRef.current = { ...pin, force: true, stage: "forced" };
+    else {
+      setSeeking({ id: pin.id, lost: true });
+      revealRef.current = { ...pin, selector: null, steps: [], stage: "gone" };
+    }
+    pendingRevealRef.current = revealRef.current;
+    postToFrame(revealRef.current);
   };
 
   // ?comment=<id> (a comment's timestamp link): open the thread on it and, for
@@ -647,7 +695,8 @@ export default function PrototypeWorkspace({
 
   useEffect(() => {
     if (!story?.id || !inspectorOpen || inspectorTab !== "comments" || storyComments.length === 0) return;
-    const latest = Math.max(...storyComments.map((comment) => new Date(comment.created_at).getTime()));
+    const latest = Math.max(...storyComments.flatMap((comment) => [comment, ...(comment.replies || [])])
+      .map((comment) => new Date(comment.created_at).getTime()));
     setSeenComments((current) => {
       if (Number(current[story.id] || 0) >= latest) return current;
       const next = { ...current, [story.id]: latest };
@@ -1623,7 +1672,9 @@ export default function PrototypeWorkspace({
                   reloadKey={frameReload[pane.project.id] || 0}
                   renderFrameOverlay={pane.active ? ({ frameScale }) => (
                     <PinOverlay
-                      c={c} pins={visiblePins} pendingAnchor={pendingAnchor} rects={anchorRects} scroll={anchorScroll}
+                      c={c} pins={visiblePins} pendingAnchor={pendingAnchor} scroll={anchorScroll}
+                      // A pin whose element is gone has no tracked place, so it falls back to its saved one.
+                      rects={seeking?.lost ? { ...anchorRects, [seeking.id]: null } : anchorRects}
                       vp={vp} frameScale={frameScale} activeAnchorId={activeAnchorId} currentUserId={profile?.id}
                       ringOpen={ringOpen} pinWriteOpen={pinWriteOpen} onQuickComment={(body) => quickComment(body)}
                       onWriteComment={writeComment} onCancelRing={cancelRing}
@@ -1695,7 +1746,7 @@ export default function PrototypeWorkspace({
             pinNumberById, activeAnchorId, setActiveAnchorId, onResolveComment, onToggleReaction,
             onEditComment, onDeleteComment,
             commentHref: (id) => `#/p/${story.slug}?comment=${id}`,
-            jumpToAnchor, anchorMode, setAnchorMode, canPlacePin, pendingAnchor,
+            jumpToAnchor, seeking, anchorMode, setAnchorMode, canPlacePin, pendingAnchor,
             clearPendingAnchor: () => setPendingAnchor(null),
             canvasState: { viewport, args, theme: protoTheme },
             currentUserId: profile?.id,
@@ -2936,11 +2987,18 @@ function CommentThread({ c, comments, profile, projectId, onCreateComment, ancho
             stateMismatch={Boolean(comment.anchor && anchors.canvasState
               && !anchorMatchesState(comment.anchor, anchors.canvasState.viewport, anchors.canvasState.args, anchors.canvasState.theme))}
             onJump={() => anchors.jumpToAnchor?.(comment)}
+            seeking={anchors.seeking?.id === comment.id ? anchors.seeking : null}
             onToggleResolved={anchors.onResolveComment ? () => toggleResolved(comment) : null}
             onToggleReaction={anchors.onToggleReaction ? (emoji) => toggleReaction(comment, emoji) : null}
             onEdit={anchors.onEditComment ? (body) => editComment(comment, body) : null}
             onDelete={anchors.onDeleteComment ? () => deleteComment(comment) : null}
-            href={anchors.commentHref?.(comment.id)} />
+            href={anchors.commentHref?.(comment.id)}>
+            {comment.replies?.map((reply) => (
+              <CommentBubble key={reply.id} isReply c={c} comment={reply} currentUserId={profile?.id}
+                onEdit={anchors.onEditComment ? (body) => editComment(reply, body) : null}
+                onDelete={anchors.onDeleteComment ? () => deleteComment(reply) : null} />
+            ))}
+          </CommentBubble>
         ))}
       </div>
       <div className="eon-comment-composer" style={{ borderColor: c.border }}
@@ -2999,8 +3057,8 @@ function CommentThread({ c, comments, profile, projectId, onCreateComment, ancho
 const REACTION_EMOJI = ["👍", "❤️", "🔥", "🎉", "👀", "😕"];
 
 function CommentBubble({
-  c, comment, currentUserId, pinNumber, active, onSelect, stateMismatch, onJump, onToggleResolved,
-  onToggleReaction, onEdit, onDelete, href,
+  c, comment, currentUserId, pinNumber, active, onSelect, stateMismatch, onJump, seeking, onToggleResolved,
+  onToggleReaction, onEdit, onDelete, href, isReply = false, children,
 }) {
   const [pickerOpen, setPickerOpen] = useState(false);
   // null, "edit", or "delete": an author's own comment can be changed in place.
@@ -3047,7 +3105,7 @@ function CommentBubble({
         ? (event) => { if (!event.target.closest("button, a, textarea, input")) onJump(); }
         : undefined}
       style={{ opacity: comment.pending ? 0.6 : resolved ? 0.75 : 1, boxShadow: active ? `inset 2px 0 0 ${c.brand}` : "none", cursor: comment.anchor && onJump ? "pointer" : undefined }}>
-      <ProfileIcon email={author.email} name={name} src={author.avatar_url} size={32} className="eon-comment-avatar" />
+      <ProfileIcon email={author.email} name={name} src={author.avatar_url} size={isReply ? 20 : 32} className="eon-comment-avatar" />
       <div className="eon-comment-body">
         <div className="eon-comment-meta">
           {comment.anchor && (
@@ -3058,6 +3116,7 @@ function CommentBubble({
             </button>
           )}
           <strong>{mine ? "You" : name}</strong>
+          {comment.via === "claude" && <span className="eon-comment-via" style={{ color: c.muted }}>via Claude</span>}
           {href && !comment.pending ? (
             <a className="eon-comment-time" href={href} title="Link to this comment" style={{ color: c.muted }}>
               <time dateTime={comment.created_at}>{relativeTime(comment.created_at)}</time>
@@ -3129,6 +3188,12 @@ function CommentBubble({
             <Pin size={11} /> {anchorStateLabel(comment.anchor)}
           </button>
         )}
+        {seeking && (
+          <span className="eon-resolved-label eon-seek-label" role="status" style={{ color: c.muted }}>
+            {seeking.lost ? "Changed since this comment. The pin is where it was."
+              : <><Loader2 size={11} className="eon-spin" aria-hidden="true" /> Finding this spot…</>}
+          </span>
+        )}
         {(reactionGroups.length > 0 || (onToggleReaction && !comment.pending)) && (
           <div className="eon-reactions">
             {reactionGroups.map((group) => (
@@ -3159,6 +3224,7 @@ function CommentBubble({
           </div>
         )}
         {resolved && <span className="eon-resolved-label" style={{ color: c.muted }}><Check size={11} /> Resolved</span>}
+        {children}
       </div>
     </article>
   );

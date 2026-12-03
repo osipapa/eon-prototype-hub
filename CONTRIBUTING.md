@@ -87,8 +87,9 @@ Tools: `list_prototypes`, `read_prototype`, `search_prototype`, `edit_prototype`
 `list_revisions`, `restore_revision`, `create_prototype`, `get_states` /
 `set_states` (State options), `check_prototype` (the file against the setup
 guide), `preview_links` (hub links per state, theme, and screen size),
-`upload_media` / `extract_media` (media library files used as `{{key}}`), the
-`kb_*` knowledge base tools, and `whoami`. Every save returns the HTML's
+`list_comments` (feedback with what each pin points at) / `update_comments`
+(⏳ while working, ✅ when done, replies), `upload_media` / `extract_media` (media
+library files used as `{{key}}`), the `kb_*` knowledge base tools, and `whoami`. Every save returns the HTML's
 SHA-256, the same value as `shasum -a 256` on a local copy.
 The server is `supabase/functions/hub-mcp` (deploy with `verify_jwt: false`).
 

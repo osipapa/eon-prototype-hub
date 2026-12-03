@@ -4,6 +4,7 @@ import { createHtmlCache, type HtmlCache } from "./cache.ts";
 import { sha256Hex } from "./lib.ts";
 import { type MediaStore, type ProtoMeta, type PrototypeStore, RevisionNotFound, SlugTaken, VersionConflict } from "./tools.ts";
 import type { KbRow, KbStore } from "./kbTools.ts";
+import type { Anchor, CommentStore } from "./comments.ts";
 
 // Each query crosses from the function's region to the database's, so the
 // stores ask for as little as they can: no HTML when a tool only needs the
@@ -175,6 +176,64 @@ export function supabaseMediaStore(db: SupabaseClient, userId: string): MediaSto
       const path = decodeURI(url.slice(base.length).split(/[?#]/)[0]);
       const { error } = await bucket().remove([path]);
       if (error) throw error;
+    },
+  };
+}
+
+type Person = { full_name?: string | null; email?: string | null } | null;
+const nameOf = (person: unknown) => (person as Person)?.full_name || (person as Person)?.email?.split("@")[0] || "Teammate";
+
+export function supabaseCommentStore(db: SupabaseClient, userId: string): CommentStore {
+  return {
+    async list(projectId) {
+      const query = db.from("comments").select(
+        "id,body,image_url,anchor,created_at,resolved_at,project:projects(slug,title),author:profiles!comments_author_id_fkey(full_name,email)," +
+          "reactions:comment_reactions(emoji,profile:profiles(full_name,email))",
+      ).order("created_at", { ascending: true });
+      const { data, error } = await (projectId ? query.eq("project_id", projectId) : query.is("resolved_at", null));
+      if (error) throw error;
+      // deno-lint-ignore no-explicit-any
+      return ((data ?? []) as any[]).map((row) => ({
+        id: row.id, body: row.body, image_url: row.image_url, anchor: row.anchor as Anchor | null, created_at: row.created_at,
+        resolved_at: row.resolved_at, project: row.project, author: nameOf(row.author),
+        reactions: (row.reactions ?? []).map((item: { emoji: string; profile: unknown }) => ({ emoji: item.emoji, by: nameOf(item.profile) })),
+      }));
+    },
+
+    async known(ids) {
+      const { data, error } = await db.from("comments").select("id").in("id", ids);
+      if (error) throw error;
+      return (data ?? []).map((row) => row.id);
+    },
+
+    async react({ add, remove }) {
+      const team_id = await teamId(db, userId);
+      const emojis = [...new Set(remove.map((item) => item.emoji))];
+      const results = await Promise.all([
+        ...emojis.map((emoji) => db.from("comment_reactions").delete().eq("profile_id", userId).eq("emoji", emoji)
+          .in("comment_id", remove.filter((item) => item.emoji === emoji).map((item) => item.id))),
+        ...(add.length
+          ? [db.from("comment_reactions").upsert(
+            add.map(({ id, emoji }) => ({ team_id, comment_id: id, profile_id: userId, emoji })),
+            { onConflict: "comment_id,profile_id,emoji", ignoreDuplicates: true },
+          )]
+          : []),
+      ]);
+      const failed = results.find(({ error }) => error);
+      if (failed) throw failed.error;
+    },
+
+    async reply(replies) {
+      const [team_id, { data: parents, error }] = await Promise.all([
+        teamId(db, userId),
+        db.from("comments").select("id,project_id").in("id", replies.map(({ id }) => id)),
+      ]);
+      if (error) throw error;
+      const projectOf = new Map((parents ?? []).map((row) => [row.id, row.project_id]));
+      const { error: failed } = await db.from("comments").insert(replies.map(({ id, body }) => ({
+        team_id, project_id: projectOf.get(id), author_id: userId, body, anchor: { reply_to: id, via: "claude" },
+      })));
+      if (failed) throw failed;
     },
   };
 }

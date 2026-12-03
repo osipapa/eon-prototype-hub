@@ -166,10 +166,11 @@ create table if not exists public.comments (
   body text not null,
   -- Public URL of an attached screenshot in the `media` bucket, under comments/.
   image_url text,
-  -- Pin on the rendered prototype:
-  -- { selector, rel_x, rel_y, x_pct, y_pct, viewport, args, theme, trail? }
-  -- trail: the taps and typed values that opened what the pin sits on, replayed
-  -- on a fresh frame when the comment is opened.
+  -- What the comment is attached to. A pin on the rendered prototype:
+  -- { selector, text, heading, rel_x, rel_y, x_pct, y_pct, viewport, args, theme, version, trail }
+  -- (trail: the taps that opened what the pin sits on, replayed to get back there;
+  -- version: the html_version it was placed on. Older pins have neither.)
+  -- A reply: { reply_to: <comment id>, via?: "claude" }.
   anchor jsonb,
   -- Resolution is a team action (see set_comment_resolved below).
   resolved_at timestamptz,

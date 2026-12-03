@@ -884,6 +884,9 @@ button.eon-save-state { cursor: pointer; }
 .eon-comment-empty > span:last-child { max-width: 250px; font-size: 13px; line-height: 1.5; }
 .eon-comment { display: flex; gap: 10px; padding: 10px 0; transition: opacity 150ms var(--ease-out); }
 .eon-comment-avatar { flex: 0 0 32px; }
+.eon-comment .eon-comment { gap: 8px; padding: 10px 0 0; }
+.eon-comment .eon-comment .eon-comment-avatar { flex-basis: 20px; }
+.eon-comment-via { flex: 0 0 auto; font-size: 11px; }
 .eon-comment-body { min-width: 0; flex: 1; }
 .eon-comment-meta { display: flex; align-items: baseline; gap: 7px; }
 .eon-comment-meta strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
@@ -939,6 +942,8 @@ button.eon-save-state { cursor: pointer; }
 .eon-comment-edit-actions .eon-text-button { min-height: 30px; padding: 0 8px; border: 0; border-radius: 8px; background: none; cursor: pointer; font-size: 12px; }
 .eon-comment-save { min-height: 30px; padding: 0 12px; border: 0; border-radius: 9px; cursor: pointer; font-size: 12px; font-weight: 600; }
 .eon-resolved-label { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 11px; }
+/* Most spots are found at once, so the note only shows up when one takes a moment. */
+.eon-seek-label { animation: eon-loading-fade .2s .35s both; }
 .eon-anchor-context { display: inline-flex; align-items: center; gap: 5px; margin-top: 6px; padding: 4px 9px; border: 1px solid; border-radius: 999px; font-size: 11px; cursor: pointer; }
 .eon-composer-pin { display: flex; align-items: center; gap: 7px; width: fit-content; max-width: 100%; margin-bottom: 8px; padding: 5px 6px 5px 5px; border: 1px solid; border-radius: 999px; font-size: 12px; }
 .eon-composer-pin .eon-text-button { display: grid; place-items: center; padding: 2px; border: 0; background: none; cursor: pointer; }

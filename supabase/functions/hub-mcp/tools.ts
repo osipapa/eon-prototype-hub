@@ -87,7 +87,7 @@ const stampOf = (size: number, sha256: string) => `${size.toLocaleString("en-US"
 const stamp = async (html: string, sha256?: string | null) => stampOf(bytes(html), sha256 || await sha256Hex(html));
 
 // Names the slugs that exist, so a wrong slug doesn't cost another call.
-async function notFound(store: PrototypeStore, slug: string): Promise<ToolResult> {
+export async function notFound(store: Pick<PrototypeStore, "list">, slug: string): Promise<ToolResult> {
   const slugs = await store.list().then((rows) => rows.map((row) => row.slug)).catch(() => [] as string[]);
   if (!slugs.length) return fail(`No prototype with slug "${slug}". Call list_prototypes for the slugs.`);
   const wanted = slug.toLowerCase();
