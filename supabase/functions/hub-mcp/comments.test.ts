@@ -86,3 +86,50 @@ Deno.test("update_comments changes nothing when an id is wrong or an update is e
   assert((await tools.update_comments({ updates: [{ id: "a", reply: "  " }] })).isError);
   assertEquals(calls, { react: [], reply: [] });
 });
+
+const asked = (id: string, patch: Partial<CommentRow> = {}) =>
+  row(id, { body: "@claude make it shorter", reactions: [{ emoji: WORKING, by: "Mate", mine: true }], ...patch });
+
+Deno.test("list_comments can show only what was tagged for this person's Claude", async () => {
+  const { tools } = fake([
+    asked("mine"),
+    asked("done", { reactions: [{ emoji: DONE, by: "Mate", mine: true }] }),
+    asked("theirs", { reactions: [{ emoji: WORKING, by: "Ana", mine: false }] }),
+    asked("closed", { resolved_at: "2026-12-03T00:00:00Z" }),
+    row("plain"),
+  ]);
+  const { text } = await tools.list_comments({ slug: "teams", tagged: true });
+  assertEquals(text.match(/^id: .*$/gm), ["id: mine"]);
+  assertStringIncludes(text, "⏳ tagged @claude, waiting for you");
+  assertStringIncludes((await fake([row("plain")]).tools.list_comments({ slug: "teams", tagged: true })).text, "Nothing is waiting for you");
+});
+
+Deno.test("finishing a comment says what else was tagged on that prototype meanwhile", async () => {
+  const elsewhere = asked("cars-1", { project: { slug: "cars", title: "Cars" } });
+  const { tools } = fake([row("a"), asked("b"), elsewhere]);
+  const { text } = await tools.update_comments({ updates: [{ id: "a", status: "done" }] });
+  assertStringIncludes(text, "1 more comment tagged @claude on teams: b.");
+  assert(!text.includes("cars-1"));
+  assert(!(await tools.update_comments({ updates: [{ id: "a", status: "working" }] })).text.includes("more comment"));
+});
+
+Deno.test("a tag in a reply makes its comment wait for Claude again", async () => {
+  const { tools } = fake([
+    row("a", { body: "Make it shorter", reactions: [{ emoji: WORKING, by: "Mate", mine: true }] }),
+    row("r", { body: "@claude too short now", anchor: { reply_to: "a" } }),
+  ]);
+  const { text } = await tools.list_comments({ slug: "teams", tagged: true });
+  assertEquals(text.match(/^id: .*$/gm), ["id: a"]);
+  assertStringIncludes(text, "Reply from Ana, 2026-12-02 21:46: @claude too short now");
+});
+
+Deno.test("ending on a question still passes on what else was tagged, and what was added meanwhile", async () => {
+  const { tools } = fake([
+    asked("a", { reactions: [{ emoji: WORKING, by: "Mate", mine: true, at: "2026-12-02T21:40:00Z" }] }),
+    row("late", { body: "@claude no, make it 16", anchor: { reply_to: "a" } }),
+    asked("b"),
+  ]);
+  const { text } = await tools.update_comments({ updates: [{ id: "a", status: "open", reply: "Which one?" }] });
+  assertStringIncludes(text, 'a got a newer message: "@claude no, make it 16"');
+  assertStringIncludes(text, "1 more comment tagged @claude on teams: b.");
+});

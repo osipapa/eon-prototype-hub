@@ -10,8 +10,9 @@ import {
   listProjects, patchProject as dbPatch, publishHtmlIfUnchanged, fetchProjectHtml, fetchProjectBySlug, createProject, deleteProject, subscribeProjects,
   listAssets, upsertAsset, deleteAsset, subscribeAssets, removeMediaFile, listComments, createComment, subscribeComments,
   setCommentResolved, addCommentReaction, removeCommentReaction, listActivity, subscribeActivity,
-  updateCommentBody, deleteComment, syncLinearAttachment,
+  updateCommentBody, deleteComment, syncLinearAttachment, tagClaude,
 } from "../lib/data";
+import { tagsClaude } from "../../supabase/functions/_shared/mention.js";
 import { joinTeamPresence } from "../lib/presence";
 import { carryHtml, withFetchedHtml } from "../lib/projectHtml";
 
@@ -501,6 +502,14 @@ export default function Hub() {
     navigate(`/p/${newSlug}`);
   }
 
+  // How each @claude comment sent from this tab is going, by comment id.
+  const [claudeRuns, setClaudeRuns] = useState({});
+  async function askClaude(commentId) {
+    const note = (run) => setClaudeRuns((runs) => ({ ...runs, [commentId]: run }));
+    note({ state: "starting" });
+    note(await tagClaude(commentId).catch(() => ({ state: "off", message: "Claude couldn't start.", retry: true })));
+  }
+
   async function onCreateComment(projectId, body, imageUrl = null, anchor = null) {
     const text = body.trim();
     // A screenshot on its own is a complete comment.
@@ -529,6 +538,7 @@ export default function Hub() {
         anchor,
       });
       setComments((items) => items.map((item) => item.id === optimisticId ? saved : item));
+      if (tagsClaude(saved.body)) askClaude(saved.id);
     } catch (error) {
       setComments((items) => items.filter((item) => item.id !== optimisticId));
       throw error;
@@ -556,6 +566,7 @@ export default function Hub() {
     setComments((items) => items.map((item) => item.id === commentId ? { ...item, body } : item));
     try { await updateCommentBody(commentId, body); }
     catch (error) { setComments(before); throw error; }
+    if (tagsClaude(body) && !tagsClaude(before.find((item) => item.id === commentId)?.body)) askClaude(commentId);
   }
 
   async function onDeleteComment(commentId) {
@@ -672,6 +683,8 @@ export default function Hub() {
         onEditComment={onEditComment}
         onDeleteComment={onDeleteComment}
         onToggleReaction={onToggleReaction}
+        claudeRuns={claudeRuns}
+        onAskClaude={askClaude}
         onOpenDesign={() => navigate("/design")}
         onOpenPrompts={() => navigate("/prompts")}
         onOpenAdmin={() => navigate("/admin")}

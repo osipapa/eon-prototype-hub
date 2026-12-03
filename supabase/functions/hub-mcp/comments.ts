@@ -1,6 +1,7 @@
 // Review comments for the hub MCP: read them with what they point at, then show
 // in the hub where each one stands. All I/O goes through CommentStore, so the
 // logic is tested against a fake store.
+import { tagsClaude } from "../_shared/mention.js";
 import { clipAround } from "./lib.ts";
 import { notFound, type PrototypeStore, type ToolResult } from "./tools.ts";
 
@@ -24,7 +25,7 @@ export type Anchor = {
   trail?: { name?: string }[];
   reply_to?: string; via?: string;
 };
-export type Reaction = { emoji: string; by: string };
+export type Reaction = { emoji: string; by: string; mine?: boolean; at?: string };
 export type CommentRow = {
   id: string; body: string; image_url: string | null; anchor: Anchor | null; author: string;
   created_at: string; resolved_at: string | null; reactions: Reaction[];
@@ -73,17 +74,25 @@ export function sourceLines(html: string, anchor: Anchor, limit = 3): string[] {
     .sort(([a], [b]) => a - b).map(([n, { at }]) => `${n + 1}\t${clipAround(lines[n], at, 240).trim()}`);
 }
 
+// Tagged @claude, in the comment or a reply, by the person this connector is
+// signed in as, and not done yet (claude-tag puts the hourglass on).
+const isWaiting = (row: CommentRow, replies: CommentRow[]) =>
+  !row.resolved_at && [row, ...replies].some((item) => tagsClaude(item.body)) && row.reactions.some((item) => item.mine && item.emoji === WORKING);
+const repliesTo = (row: CommentRow, all: CommentRow[]) => all.filter((item) => item.anchor?.reply_to === row.id);
+
 const names = (reactions: Reaction[], emoji: string) => reactions.filter((item) => item.emoji === emoji).map((item) => item.by).join(", ");
 
-function statusOf({ resolved_at, reactions }: CommentRow): string {
+function statusOf(row: CommentRow, replies: CommentRow[]): string {
+  const { resolved_at, reactions } = row;
   if (resolved_at) return "resolved";
+  if (isWaiting(row, replies)) return `${WORKING} tagged @claude, waiting for you`;
   const done = names(reactions, DONE), working = names(reactions, WORKING);
   return done ? `${DONE} done (${done})` : working ? `${WORKING} in progress (${working})` : "open";
 }
 
 function describe(row: CommentRow, pin: number | undefined, replies: CommentRow[], html: string | null): string {
   const { anchor } = row;
-  const out = [`${pin ? `#${pin}` : "No pin"} · ${statusOf(row)} · ${row.author} · ${when(row.created_at)}`, `id: ${row.id}`];
+  const out = [`${pin ? `#${pin}` : "No pin"} · ${statusOf(row, replies)} · ${row.author} · ${when(row.created_at)}`, `id: ${row.id}`];
   // A copy suggestion's body only repeats it.
   const stand = anchor?.suggestion ? `“${anchor.quote}” → “${anchor.suggestion}”` : null;
   if (stand) out.push(`Copy: "${anchor!.quote}" → "${anchor!.suggestion}"`);
@@ -109,8 +118,27 @@ function describe(row: CommentRow, pin: number | undefined, replies: CommentRow[
 export type CommentUpdate = { id: string; status?: typeof STATUSES[number]; reply?: string };
 
 export function createCommentTools(prototypes: Pick<PrototypeStore, "get" | "list">, store: CommentStore, { hubUrl }: { hubUrl: string }) {
+  // What was tagged on a prototype while a session worked there. It is the only
+  // session there, so it has to hear about it before it stops. `open` is how things
+  // stood before the comments in `ended` were finished.
+  function cameIn(open: CommentRow[], ended: string[]): string {
+    const finished = open.filter((row) => ended.includes(row.id));
+    const newer = finished.flatMap((row) => {
+      const since = Date.parse(row.reactions.find((item) => item.mine && item.emoji === WORKING)?.at ?? "");
+      const late = repliesTo(row, open).filter((reply) => tagsClaude(reply.body) && Date.parse(reply.created_at) > since).at(-1);
+      return late ? [`\n${row.id} got a newer message: "${late.body}". If you haven't done that yet, mark it working again and do it.`] : [];
+    });
+    const slugs = new Set(finished.map((row) => row.project.slug));
+    const next = open.filter((row) => slugs.has(row.project.slug) && !ended.includes(row.id) && isWaiting(row, repliesTo(row, open)));
+    const more = next.length
+      ? `\n${plural(next.length, "more comment")} tagged @claude on ${[...slugs].join(", ")}: ${next.map((row) => row.id).join(", ")}. ` +
+        "Read them with list_comments (tagged: true) and do them before you stop."
+      : "";
+    return newer.join("") + more;
+  }
+
   return {
-    async list_comments({ slug, include_resolved }: { slug?: string; include_resolved?: boolean }): Promise<ToolResult> {
+    async list_comments({ slug, include_resolved, tagged }: { slug?: string; include_resolved?: boolean; tagged?: boolean }): Promise<ToolResult> {
       if (!slug) {
         const counts = new Map<string, { title: string; open: number }>();
         for (const row of await store.list()) {
@@ -128,13 +156,13 @@ export function createCommentTools(prototypes: Pick<PrototypeStore, "get" | "lis
       // The hub numbers open pins in order, so "#12" means the same to everyone.
       const pins = new Map(comments.filter((item) => item.anchor && !item.resolved_at).map((item, index) => [item.id, index + 1]));
       const open = comments.filter((item) => !item.resolved_at);
-      const shown = include_resolved ? comments : open;
+      const shown = tagged ? open.filter((item) => isWaiting(item, repliesTo(item, all))) : include_resolved ? comments : open;
       const head = `${row.title} (${slug}) · version ${row.html_version} · ${open.length} open, ${comments.length - open.length} resolved`;
-      if (!shown.length) return ok(`${head}\nNo open comments.`);
+      if (!shown.length) return ok(`${head}\n${tagged ? "Nothing is waiting for you: no open comment tags @claude." : "No open comments."}`);
       const link = `${hubUrl}#/p/${slug}?comment=<id>`;
       return ok([
         `${head}\nTo see one where it was left, open ${link} in a browser signed in to the hub.`,
-        ...shown.map((item) => describe(item, pins.get(item.id), all.filter((other) => other.anchor?.reply_to === item.id), row.prototype_html)),
+        ...shown.map((item) => describe(item, pins.get(item.id), repliesTo(item, all), row.prototype_html)),
       ].join("\n\n"));
     },
 
@@ -149,6 +177,8 @@ export function createCommentTools(prototypes: Pick<PrototypeStore, "get" | "lis
       const marked = updates.filter(({ status }) => status);
       const pick = (status: string, emoji: string) => marked.filter((item) => item.status === status).map(({ id }) => ({ id, emoji }));
       const drop = (status: string, emoji: string) => marked.filter((item) => item.status !== status).map(({ id }) => ({ id, emoji }));
+      const ended = marked.filter(({ status }) => status !== "working").map(({ id }) => id);
+      const open = ended.length ? await store.list() : [];
       await Promise.all([
         marked.length ? store.react({ add: [...pick("working", WORKING), ...pick("done", DONE)], remove: [...drop("working", WORKING), ...drop("done", DONE)] }) : null,
         replies.length ? store.reply(replies) : null,
@@ -160,7 +190,7 @@ export function createCommentTools(prototypes: Pick<PrototypeStore, "get" | "lis
         count("open") && `cleared ${plural(count("open"), "comment")}`,
         replies.length && `replied to ${plural(replies.length, "comment")}`,
       ].filter(Boolean);
-      return ok(`Done: ${said.join(", ")}. Teammates see it in the hub now.`);
+      return ok(`Done: ${said.join(", ")}. Teammates see it in the hub now.${cameIn(open, ended)}`);
     },
   };
 }

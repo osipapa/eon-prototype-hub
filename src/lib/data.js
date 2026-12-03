@@ -214,6 +214,15 @@ export async function deleteComment(commentId) {
   if (error) throw error;
 }
 
+// "@claude" in a comment (the claude-tag edge function): a Claude session starts
+// on that prototype, or the one already there takes it next. Resolves to
+// { state: "started" | "queued" | "off", url?, message?, retry? }.
+export async function tagClaude(commentId) {
+  const { data, error } = await supabase.functions.invoke("claude-tag", { body: { comment_id: commentId } });
+  if (error) throw error;
+  return data;
+}
+
 export function subscribeComments(cb) {
   const ch = supabase
     .channel("comments-changes")

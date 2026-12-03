@@ -45,6 +45,7 @@ import {
   anchorMatchesState, anchorPoint, anchorStateLabel, anchorTarget, injectAnchorBridge, injectFullViewExit, isBridgeMessage, suggestionBody, threadComments, trailOf,
 } from "./anchorBridge";
 import { findPath } from "./pinPath";
+import { splitTags, tagsClaude } from "../../../supabase/functions/_shared/mention.js";
 import {
   ensureReadPermission, ensureWritePermission, forgetFileLink, pickHtmlFile, recallFileLink,
   rememberFileLink, supportsFileLink, watchFile, writeFileText,
@@ -139,7 +140,7 @@ export default function PrototypeWorkspace({
   toasts = [], onDismissToast, isAdmin, profile, userEmail,
   activeId, onSelectStory,
   onPatchProject, onPublishHtml, onFetchHtml, onNeedHtml, onSetAsset, onDeleteAsset, onNewProject, onDeleteProject, onReorder, initialView = "stories",
-  onCreateComment, onResolveComment, onEditComment, onDeleteComment, onToggleReaction, onOpenDesign, onOpenPrompts, onOpenTracking, onOpenAdmin, onSignOut,
+  onCreateComment, onResolveComment, onEditComment, onDeleteComment, onToggleReaction, claudeRuns, onAskClaude, onOpenDesign, onOpenPrompts, onOpenTracking, onOpenAdmin, onSignOut,
   saveState = "idle", onRetrySave, loadError, onRetryLoad,
   mirrorTransport = "supabase", loadLinearIssue = fetchLinearIssue,
 }) {
@@ -1746,7 +1747,7 @@ export default function PrototypeWorkspace({
             pinNumberById, activeAnchorId, setActiveAnchorId, onResolveComment, onToggleReaction,
             onEditComment, onDeleteComment,
             commentHref: (id) => `#/p/${story.slug}?comment=${id}`,
-            jumpToAnchor, seeking, anchorMode, setAnchorMode, canPlacePin, pendingAnchor,
+            jumpToAnchor, seeking, claudeRuns, onAskClaude, anchorMode, setAnchorMode, canPlacePin, pendingAnchor,
             clearPendingAnchor: () => setPendingAnchor(null),
             canvasState: { viewport, args, theme: protoTheme },
             currentUserId: profile?.id,
@@ -2890,6 +2891,14 @@ function CommentThread({ c, comments, profile, projectId, onCreateComment, ancho
     catch (err) { setError(err.message || "Couldn't delete the comment."); }
   };
 
+  const replyTo = async (comment, body) => {
+    setError("");
+    try { await onCreateComment(projectId, body, null, { reply_to: comment.id }); }
+    catch (err) { setError(err.message || "Couldn't send your reply."); throw err; }
+  };
+  // What a tagged comment or reply says about Claude, until Claude is done with it.
+  const runOf = (comment, id) => (comment.reactions?.some((item) => item.emoji === "✅") ? null : anchors.claudeRuns?.[id]);
+
   const toggleReaction = async (comment, emoji) => {
     if (!anchors.onToggleReaction) return;
     setError("");
@@ -2965,7 +2974,9 @@ function CommentThread({ c, comments, profile, projectId, onCreateComment, ancho
   const status = sending
     ? (attachment ? "Uploading image…" : "Sending comment…")
     : anchors.anchorMode ? (finePointer ? "Click the prototype to place the pin · Esc to cancel" : "Tap the prototype to place the pin")
-    : finePointer ? "Enter to send · paste or drop an image" : "";
+    : tagsClaude(draft) && profile?.role === "admin" ? "Claude starts on this once you send it"
+    : !finePointer ? ""
+    : profile?.role === "admin" ? "Enter to send · tag @claude to get it fixed" : "Enter to send · paste or drop an image";
 
   return (
     <div className="eon-comments">
@@ -2988,6 +2999,8 @@ function CommentThread({ c, comments, profile, projectId, onCreateComment, ancho
               && !anchorMatchesState(comment.anchor, anchors.canvasState.viewport, anchors.canvasState.args, anchors.canvasState.theme))}
             onJump={() => anchors.jumpToAnchor?.(comment)}
             seeking={anchors.seeking?.id === comment.id ? anchors.seeking : null}
+            claude={runOf(comment, comment.id)} onAskClaude={() => anchors.onAskClaude?.(comment.id)}
+            onReply={comment.resolved_at || comment.pending ? null : (body) => replyTo(comment, body)}
             onToggleResolved={anchors.onResolveComment ? () => toggleResolved(comment) : null}
             onToggleReaction={anchors.onToggleReaction ? (emoji) => toggleReaction(comment, emoji) : null}
             onEdit={anchors.onEditComment ? (body) => editComment(comment, body) : null}
@@ -2995,6 +3008,7 @@ function CommentThread({ c, comments, profile, projectId, onCreateComment, ancho
             href={anchors.commentHref?.(comment.id)}>
             {comment.replies?.map((reply) => (
               <CommentBubble key={reply.id} isReply c={c} comment={reply} currentUserId={profile?.id}
+                claude={runOf(comment, reply.id)} onAskClaude={() => anchors.onAskClaude?.(reply.id)}
                 onEdit={anchors.onEditComment ? (body) => editComment(reply, body) : null}
                 onDelete={anchors.onDeleteComment ? () => deleteComment(reply) : null} />
             ))}
@@ -3056,12 +3070,19 @@ function CommentThread({ c, comments, profile, projectId, onCreateComment, ancho
 
 const REACTION_EMOJI = ["👍", "❤️", "🔥", "🎉", "👀", "😕"];
 
+// What a comment says after someone tags @claude in it.
+const CLAUDE_RUN = {
+  starting: "Calling Claude…",
+  started: "Claude is on it.",
+  queued: "Claude is already on this prototype. This one's next.",
+};
+
 function CommentBubble({
-  c, comment, currentUserId, pinNumber, active, onSelect, stateMismatch, onJump, seeking, onToggleResolved,
-  onToggleReaction, onEdit, onDelete, href, isReply = false, children,
+  c, comment, currentUserId, pinNumber, active, onSelect, stateMismatch, onJump, seeking, claude, onAskClaude, onToggleResolved,
+  onToggleReaction, onReply, onEdit, onDelete, href, isReply = false, children,
 }) {
   const [pickerOpen, setPickerOpen] = useState(false);
-  // null, "edit", or "delete": an author's own comment can be changed in place.
+  // null, "reply", "edit", or "delete": an author's own comment can be changed in place.
   const [mode, setMode] = useState(null);
   const [draft, setDraft] = useState("");
   const [saving, setSaving] = useState(false);
@@ -3081,11 +3102,12 @@ function CommentBubble({
       window.setTimeout(() => setCopiedSuggestion(false), 1600);
     }, () => {});
   };
-  const canSave = Boolean(draft.trim() || comment.image_url) && draft.trim() !== comment.body && !saving;
-  const saveEdit = async () => {
+  const replying = mode === "reply";
+  const canSave = !saving && (replying ? Boolean(draft.trim()) : Boolean(draft.trim() || comment.image_url) && draft.trim() !== comment.body);
+  const save = async () => {
     if (!canSave) return;
     setSaving(true);
-    try { await onEdit(draft.trim()); setMode(null); }
+    try { await (replying ? onReply : onEdit)(draft.trim()); setMode(null); }
     catch { /* The thread shows the error; keep the draft to retry. */ }
     finally { setSaving(false); }
   };
@@ -3099,6 +3121,22 @@ function CommentBubble({
     });
     return [...groups.values()];
   }, [comment.reactions, currentUserId]);
+  const editor = (
+    <div className="eon-comment-edit">
+      <Textarea value={draft} autoFocus maxLength={4000} aria-label={replying ? "Write a reply" : "Edit your comment"} placeholder={replying ? "Reply…" : undefined}
+        onChange={(event) => setDraft(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") { event.stopPropagation(); setMode(null); }
+          if (hasFinePointer() && event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); save(); }
+        }}
+        style={{ minHeight: replying ? 44 : 64, background: c.raised, borderColor: c.border, color: c.text, borderRadius: 14, fontSize: 13, lineHeight: 1.5 }} />
+      <div className="eon-comment-edit-actions">
+        <button type="button" className="eon-buttonish eon-text-button" onClick={() => setMode(null)} style={{ color: c.muted }}>Cancel</button>
+        <button type="button" className="eon-buttonish eon-comment-save" onClick={save} disabled={!canSave}
+          style={{ background: c.primary, color: c.primaryText, opacity: canSave ? 1 : 0.5 }}>{replying ? (saving ? "Sending…" : "Reply") : (saving ? "Saving…" : "Save")}</button>
+      </div>
+    </div>
+  );
   return (
     <article className="eon-comment" data-comment-id={comment.id}
       onClick={comment.anchor && onJump
@@ -3141,22 +3179,11 @@ function CommentBubble({
             </button>
           )}
         </div>
-        {mode === "edit" ? (
-          <div className="eon-comment-edit">
-            <Textarea value={draft} autoFocus maxLength={4000} aria-label="Edit your comment"
-              onChange={(event) => setDraft(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Escape") { event.stopPropagation(); setMode(null); }
-                if (hasFinePointer() && event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); saveEdit(); }
-              }}
-              style={{ minHeight: 64, background: c.raised, borderColor: c.border, color: c.text, borderRadius: 14, fontSize: 13, lineHeight: 1.5 }} />
-            <div className="eon-comment-edit-actions">
-              <button type="button" className="eon-buttonish eon-text-button" onClick={() => setMode(null)} style={{ color: c.muted }}>Cancel</button>
-              <button type="button" className="eon-buttonish eon-comment-save" onClick={saveEdit} disabled={!canSave}
-                style={{ background: c.primary, color: c.primaryText, opacity: canSave ? 1 : 0.5 }}>{saving ? "Saving…" : "Save"}</button>
-            </div>
-          </div>
-        ) : comment.body && !bodyIsSuggestion && <p style={{ color: c.secondary }}>{comment.body}</p>}
+        {mode === "edit" ? editor : comment.body && !bodyIsSuggestion && (
+          <p style={{ color: c.secondary }}>
+            {splitTags(comment.body).map((part, index) => (index % 3 === 2 ? <span key={index} style={{ color: c.brand }}>{part}</span> : part))}
+          </p>
+        )}
         {suggestion && (
           <div className="eon-copy-suggestion" style={{ borderColor: c.border, background: c.raised }}>
             <del style={{ color: c.muted }}>{suggestion.quote}</del>
@@ -3194,6 +3221,13 @@ function CommentBubble({
               : <><Loader2 size={11} className="eon-spin" aria-hidden="true" /> Finding this spot…</>}
           </span>
         )}
+        {claude && (
+          <span className="eon-resolved-label" role="status" style={{ color: c.muted }}>
+            {CLAUDE_RUN[claude.state] || claude.message}
+            {claude.url && <a href={claude.url} target="_blank" rel="noreferrer" style={{ color: c.brand }}>Watch</a>}
+            {claude.retry && <button type="button" className="eon-buttonish eon-inline-link" onClick={onAskClaude} style={{ color: c.brand }}>Try again</button>}
+          </span>
+        )}
         {(reactionGroups.length > 0 || (onToggleReaction && !comment.pending)) && (
           <div className="eon-reactions">
             {reactionGroups.map((group) => (
@@ -3211,6 +3245,9 @@ function CommentBubble({
                 <SmilePlus size={12} />
               </button>
             )}
+            {onReply && !mode && (
+              <button type="button" className="eon-buttonish eon-reply-button" onClick={() => { setDraft(""); setMode("reply"); }} style={{ color: c.muted }}>Reply</button>
+            )}
             {pickerOpen && (
               <div className="eon-reaction-picker" role="menu" style={{ background: c.panel, borderColor: c.border, boxShadow: "0 8px 24px rgba(0,0,0,.3)" }}>
                 {REACTION_EMOJI.map((emoji) => (
@@ -3225,6 +3262,7 @@ function CommentBubble({
         )}
         {resolved && <span className="eon-resolved-label" style={{ color: c.muted }}><Check size={11} /> Resolved</span>}
         {children}
+        {replying && editor}
       </div>
     </article>
   );

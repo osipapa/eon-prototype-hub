@@ -887,6 +887,7 @@ button.eon-save-state { cursor: pointer; }
 .eon-comment .eon-comment { gap: 8px; padding: 10px 0 0; }
 .eon-comment .eon-comment .eon-comment-avatar { flex-basis: 20px; }
 .eon-comment-via { flex: 0 0 auto; font-size: 11px; }
+.eon-inline-link { padding: 0; border: 0; background: none; font-size: inherit; text-decoration: underline; cursor: pointer; }
 .eon-comment-body { min-width: 0; flex: 1; }
 .eon-comment-meta { display: flex; align-items: baseline; gap: 7px; }
 .eon-comment-meta strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
@@ -989,9 +990,11 @@ button.eon-save-state { cursor: pointer; }
 .eon-reactions { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 7px; }
 .eon-reaction-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border: 1px solid; border-radius: 999px; font-size: 12px; cursor: pointer; }
 .eon-reaction-chip span { font-size: 11px; font-variant-numeric: tabular-nums; }
+.eon-reply-button { min-height: 22px; padding: 0 6px; border: 0; background: none; font-size: 12px; cursor: pointer; }
 .eon-reaction-add { display: grid; width: 24px; height: 22px; place-items: center; padding: 0; border: 1px solid; border-radius: 999px; cursor: pointer; }
 @media (hover: hover) and (pointer: fine) {
-  .eon-comment:not(:hover) .eon-reaction-add:not([aria-expanded="true"]):not(:focus-visible) { opacity: 0; }
+  .eon-comment:not(:hover) .eon-reaction-add:not([aria-expanded="true"]):not(:focus-visible),
+  .eon-comment:not(:hover) .eon-reply-button:not(:focus-visible) { opacity: 0; }
 }
 .eon-reaction-picker { position: absolute; bottom: calc(100% + 5px); left: 0; z-index: 6; display: flex; gap: 2px; padding: 4px; border: 1px solid; border-radius: 10px; }
 .eon-reaction-picker button { padding: 3px 5px; border: 0; background: none; border-radius: 7px; font-size: 15px; cursor: pointer; }

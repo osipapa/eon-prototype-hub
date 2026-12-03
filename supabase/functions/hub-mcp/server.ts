@@ -228,6 +228,7 @@ export function buildServer(db: SupabaseClient, user: HubUser, claims: Claims) {
     inputSchema: {
       slug: slug.optional(),
       include_resolved: z.boolean().optional(),
+      tagged: z.boolean().optional().describe("Only the comments that tag @claude and are waiting for you."),
     },
     annotations: { readOnlyHint: true },
   }, (args) => guard(() => comments.list_comments(args)).then(reply));

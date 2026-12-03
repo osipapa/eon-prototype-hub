@@ -188,7 +188,7 @@ export function supabaseCommentStore(db: SupabaseClient, userId: string): Commen
     async list(projectId) {
       const query = db.from("comments").select(
         "id,body,image_url,anchor,created_at,resolved_at,project:projects(slug,title),author:profiles!comments_author_id_fkey(full_name,email)," +
-          "reactions:comment_reactions(emoji,profile:profiles(full_name,email))",
+          "reactions:comment_reactions(emoji,profile_id,created_at,profile:profiles(full_name,email))",
       ).order("created_at", { ascending: true });
       const { data, error } = await (projectId ? query.eq("project_id", projectId) : query.is("resolved_at", null));
       if (error) throw error;
@@ -196,7 +196,8 @@ export function supabaseCommentStore(db: SupabaseClient, userId: string): Commen
       return ((data ?? []) as any[]).map((row) => ({
         id: row.id, body: row.body, image_url: row.image_url, anchor: row.anchor as Anchor | null, created_at: row.created_at,
         resolved_at: row.resolved_at, project: row.project, author: nameOf(row.author),
-        reactions: (row.reactions ?? []).map((item: { emoji: string; profile: unknown }) => ({ emoji: item.emoji, by: nameOf(item.profile) })),
+        reactions: (row.reactions ?? []).map((item: { emoji: string; profile_id: string; created_at: string; profile: unknown }) =>
+          ({ emoji: item.emoji, by: nameOf(item.profile), mine: item.profile_id === userId, at: item.created_at })),
       }));
     },
 

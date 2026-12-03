@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import LoadingScreen from "../components/LoadingScreen";
 import PrototypeWorkspace from "../features/hub/PrototypeWorkspace";
 import FirstRunTutorial from "../features/onboarding/FirstRunTutorial";
+import { tagsClaude } from "../../supabase/functions/_shared/mention.js";
 
 // A small clickable flow, so the preview can exercise interaction mirroring.
 export const CHECKOUT_DEMO = `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>
@@ -252,6 +253,9 @@ export default function WorkspacePreview() {
   if (tutorialParams.has("loading")) return <LoadingScreen>Loading prototypes…</LoadingScreen>;
   const [projects, setProjects] = useState(initialProjects);
   const [comments, setComments] = useState(initialComments);
+  // Stands in for the claude-tag edge function.
+  const [claudeRuns, setClaudeRuns] = useState({});
+  const askClaude = (id) => setClaudeRuns((runs) => ({ ...runs, [id]: Object.keys(runs).length ? { state: "queued" } : { state: "started", url: "#" } }));
   // The real workspace gets this from the media library; seeding it here lets
   // the preview exercise the mobile mockup.
   const [assets, setAssets] = useState({
@@ -354,8 +358,10 @@ export default function WorkspacePreview() {
           return { ...item, sort_order: index, group_name: groupById[id] ?? item.group_name };
         }))}
         onCreateComment={async (projectId, body, imageUrl = null, anchor = null) => {
+          const id = `preview-${Date.now()}`;
+          if (tagsClaude(body)) askClaude(id);
           setComments((items) => [...items, {
-            id: `preview-${Date.now()}`,
+            id,
             project_id: projectId,
             author_id: "preview-user",
             body,
@@ -388,6 +394,8 @@ export default function WorkspacePreview() {
             };
           }));
         }}
+        claudeRuns={claudeRuns}
+        onAskClaude={askClaude}
         onOpenDesign={() => {}}
         onOpenPrompts={() => {}}
         onOpenTracking={() => {}}

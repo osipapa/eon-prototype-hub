@@ -93,6 +93,13 @@ library files used as `{{key}}`), the `kb_*` knowledge base tools, and `whoami`.
 SHA-256, the same value as `shasum -a 256` on a local copy.
 The server is `supabase/functions/hub-mcp` (deploy with `verify_jwt: false`).
 
+**@claude in a comment** (admins only) starts a Claude cloud session that does what
+the comment asks, through the same connector. `supabase/functions/claude-tag` starts
+it, one session per prototype. It needs two function secrets: `CLAUDE_ROUTINE_ID` (a
+cloud task from claude.ai/code/routines) and `CLAUDE_ROUTINE_TOKEN` (that task's API
+trigger token). Only the person who owns that task can be the admin tagging: the
+session is signed in as them and looks for their hourglass.
+
 ## Guardrails
 
 - Only the **public anon key** belongs in the client. Never add the Supabase
