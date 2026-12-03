@@ -181,7 +181,7 @@ const initialComments = [
     id: "comment-reply",
     project_id: "preview-dashboard",
     author_id: "preview-user",
-    body: "Added 24px above the table.",
+    body: "Added 24px. That table had less breathing room than a damn clown car.",
     anchor: { reply_to: "comment-anchored", via: "claude" },
     created_at: new Date(Date.now() - 4 * 60 * 1000).toISOString(),
     author: { id: "preview-user", full_name: "Mate", email: "mate@example.com" },

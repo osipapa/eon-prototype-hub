@@ -3077,6 +3077,13 @@ const CLAUDE_RUN = {
   queued: "Claude is already on this prototype. This one's next.",
 };
 
+// Claude's replies are saved under a teammate's account but shown as Claude.
+const ClaudeIcon = ({ size }) => (
+  <svg className="eon-comment-avatar" width={size} height={size} viewBox="0 0 100 100" fill="#D97757" aria-hidden="true">
+    <path d="m19.6 66.5 19.7-11 .3-1-.3-.5h-1l-3.3-.2-11.2-.3L14 53l-9.5-.5-2.4-.5L0 49l.2-1.5 2-1.3 2.9.2 6.3.5 9.5.6 6.9.4L38 49.1h1.6l.2-.7-.5-.4-.4-.4L29 41l-10.6-7-5.6-4.1-3-2-1.5-2-.6-4.2 2.7-3 3.7.3.9.2 3.7 2.9 8 6.1L37 36l1.5 1.2.6-.4.1-.3-.7-1.1L33 25l-6-10.4-2.7-4.3-.7-2.6c-.3-1-.4-2-.4-3l3-4.2L28 0l4.2.6L33.8 2l2.6 6 4.1 9.3L47 29.9l2 3.8 1 3.4.3 1h.7v-.5l.5-7.2 1-8.7 1-11.2.3-3.2 1.6-3.8 3-2L61 2.6l2 2.9-.3 1.8-1.1 7.7L59 27.1l-1.5 8.2h.9l1-1.1 4.1-5.4 6.9-8.6 3-3.5L77 13l2.3-1.8h4.3l3.1 4.7-1.4 4.9-4.4 5.6-3.7 4.7-5.3 7.1-3.2 5.7.3.4h.7l12-2.6 6.4-1.1 7.6-1.3 3.5 1.6.4 1.6-1.4 3.4-8.2 2-9.6 2-14.3 3.3-.2.1.2.3 6.4.6 2.8.2h6.8l12.6 1 3.3 2 1.9 2.7-.3 2-5.1 2.6-6.8-1.6-16-3.8-5.4-1.3h-.8v.4l4.6 4.5 8.3 7.5L89 80.1l.5 2.4-1.3 2-1.4-.2-9.2-7-3.6-3-8-6.8h-.5v.7l1.8 2.7 9.8 14.7.5 4.5-.7 1.4-2.6 1-2.7-.6-5.8-8-6-9-4.7-8.2-.5.4-2.9 30.2-1.3 1.5-3 1.2-2.5-2-1.4-3 1.4-6.2 1.6-8 1.3-6.4 1.2-7.9.7-2.6v-.2H49L43 72l-9 12.3-7.2 7.6-1.7.7-3-1.5.3-2.8L24 86l10-12.8 6-7.9 4-4.6-.1-.5h-.3L17.2 77.4l-4.7.6-2-2 .2-3 1-1 8-5.5Z" />
+  </svg>
+);
+
 function CommentBubble({
   c, comment, currentUserId, pinNumber, active, onSelect, stateMismatch, onJump, seeking, claude, onAskClaude, onToggleResolved,
   onToggleReaction, onReply, onEdit, onDelete, href, isReply = false, children,
@@ -3089,6 +3096,7 @@ function CommentBubble({
   const author = comment.author || {};
   const name = author.full_name || author.email?.split("@")[0] || "Teammate";
   const mine = comment.author_id === currentUserId;
+  const byClaude = comment.via === "claude";
   const resolved = Boolean(comment.resolved_at);
   const canChange = mine && !comment.pending && onEdit && onDelete;
   // A copy suggestion shows as old → new. Its stand-in body says the same thing
@@ -3143,7 +3151,9 @@ function CommentBubble({
         ? (event) => { if (!event.target.closest("button, a, textarea, input")) onJump(); }
         : undefined}
       style={{ opacity: comment.pending ? 0.6 : resolved ? 0.75 : 1, boxShadow: active ? `inset 2px 0 0 ${c.brand}` : "none", cursor: comment.anchor && onJump ? "pointer" : undefined }}>
-      <ProfileIcon email={author.email} name={name} src={author.avatar_url} size={isReply ? 20 : 32} className="eon-comment-avatar" />
+      {byClaude
+        ? <ClaudeIcon size={isReply ? 20 : 32} />
+        : <ProfileIcon email={author.email} name={name} src={author.avatar_url} size={isReply ? 20 : 32} className="eon-comment-avatar" />}
       <div className="eon-comment-body">
         <div className="eon-comment-meta">
           {comment.anchor && (
@@ -3153,8 +3163,7 @@ function CommentBubble({
               {pinNumber || <Pin size={10} />}
             </button>
           )}
-          <strong>{mine ? "You" : name}</strong>
-          {comment.via === "claude" && <span className="eon-comment-via" style={{ color: c.muted }}>via Claude</span>}
+          <strong title={byClaude ? `From ${mine ? "your" : `${name}'s`} Claude` : undefined}>{byClaude ? "Claude" : mine ? "You" : name}</strong>
           {href && !comment.pending ? (
             <a className="eon-comment-time" href={href} title="Link to this comment" style={{ color: c.muted }}>
               <time dateTime={comment.created_at}>{relativeTime(comment.created_at)}</time>

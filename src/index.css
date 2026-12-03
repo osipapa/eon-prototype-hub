@@ -886,7 +886,6 @@ button.eon-save-state { cursor: pointer; }
 .eon-comment-avatar { flex: 0 0 32px; }
 .eon-comment .eon-comment { gap: 8px; padding: 10px 0 0; }
 .eon-comment .eon-comment .eon-comment-avatar { flex-basis: 20px; }
-.eon-comment-via { flex: 0 0 auto; font-size: 11px; }
 .eon-inline-link { padding: 0; border: 0; background: none; font-size: inherit; text-decoration: underline; cursor: pointer; }
 .eon-comment-body { min-width: 0; flex: 1; }
 .eon-comment-meta { display: flex; align-items: baseline; gap: 7px; }
