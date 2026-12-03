@@ -14,7 +14,8 @@
     --space-100: 8px; --space-150: 12px; --space-200: 16px; --space-250: 20px;
     --space-300: 24px; --space-400: 32px; --space-500: 40px; --space-600: 48px;
     --space-700: 56px; --space-800: 64px; --space-1000: 80px;
-    /* Safari · Radius */
+    /* Safari · Radius: 2xs tiny marks, xs chips, sm rows and tiles, md buttons,
+       fields, cards and menus, lg dialogs */
     --radius-2xs: 4px; --radius-xs: 6px; --radius-sm: 8px; --radius-md: 16px; --radius-lg: 24px; --radius-pill: 100px;
     --radius: var(--radius-md);
 
