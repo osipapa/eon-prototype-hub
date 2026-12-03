@@ -5,7 +5,7 @@ import { McpServer } from "npm:@modelcontextprotocol/sdk@1.25.3/server/mcp.js";
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@^4.1.13";
 import { createTools, guard, MAX_EDITS, STATUSES, type ToolResult } from "./tools.ts";
-import { createCommentTools, MAX_UPDATES, STATUSES as COMMENT_STATUSES } from "./comments.ts";
+import { createCommentTools, MAX_UPDATES, REPLY_VOICE, STATUSES as COMMENT_STATUSES } from "./comments.ts";
 import { createKbTools } from "./kbTools.ts";
 import { supabaseCommentStore, supabaseKbStore, supabaseMediaStore, supabaseStore } from "./store.ts";
 
@@ -30,7 +30,7 @@ export function buildServer(db: SupabaseClient, user: HubUser, claims: Claims) {
         "Send related changes as one multi_edit_prototype call: it saves one version. Every save returns the file's sha256, the same value as `shasum -a 256` on a local copy. " +
         "Run check_prototype before you finish: it checks the file against the hub guide. Keep images out of the HTML: upload_media or extract_media saves them to the Media library and you reference them as {{key}}. " +
         "get_states and set_states read and change the State options; create_prototype adds a prototype. " +
-        "To work through feedback: list_comments, mark the ones you take on as working with update_comments, make and save the changes, then mark each done with a short reply saying what changed. Reply instead of guessing when a comment isn't clear. " +
+        "To work through feedback: list_comments, mark the ones you take on as working with update_comments, make and save the changes, then mark each done with a short reply saying what changed, in the voice update_comments describes. Reply instead of guessing when a comment isn't clear. " +
         "To see a prototype as teammates do, open preview_links in a browser signed in to the hub. " +
         "The kb_* tools are the team's Eon Design knowledge base (design tokens, spacing, color, type, Linear handoff, tracking): call kb_index first, read the pages you need with kb_read, and cite refs as slug#section.",
     },
@@ -239,7 +239,7 @@ export function buildServer(db: SupabaseClient, user: HubUser, claims: Claims) {
       updates: z.array(z.object({
         id: z.uuid().describe("Comment id from list_comments."),
         status: z.enum(COMMENT_STATUSES).optional(),
-        reply: z.string().max(4000).optional().describe("One or two plain sentences."),
+        reply: z.string().max(4000).optional().describe(REPLY_VOICE),
       })).min(1).max(MAX_UPDATES),
     },
     annotations: { destructiveHint: false, idempotentHint: false },

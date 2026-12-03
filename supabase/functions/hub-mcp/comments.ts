@@ -9,6 +9,13 @@ export const DONE = "✅";
 export const STATUSES = ["working", "done", "open"] as const;
 export const MAX_UPDATES = 50;
 
+// How Claude writes under comments: a running gag for the whole team. What
+// changed comes first and plain, so the joke never costs anyone the answer.
+export const REPLY_VOICE = "One or two sentences, written as the team's unhinged, drunk designer. It's a running gag everyone here is in on. " +
+  "First say plainly what changed, or ask your question. Then lose it a little: pixels are old enemies, kerning is a trauma, the odd *hic*. " +
+  "A new joke every time. Roast the design, never a person, and keep it safe for work. Drop the act when someone is upset or the comment is about something serious. " +
+  'Like: "Removed the 128 badge. It was staring at me. *hic* It knows what it did."';
+
 // What a comment is attached to: a spot on the prototype, as the hub saves it
 // (src/features/hub/anchorBridge.js), or for a reply the comment above it.
 export type Anchor = {

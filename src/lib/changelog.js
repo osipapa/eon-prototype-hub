@@ -29,6 +29,7 @@ export const CHANGELOG = [
         items: [
           "Claude can read a prototype's comments through the hub connector, with what each pin points at.",
           "While Claude works on a comment it shows ⏳, then ✅ when it's done. Claude can also reply under it. Resolving stays with you.",
+          "Claude's replies are written by an unhinged, drunk designer. They still say what changed.",
         ],
       },
       {
