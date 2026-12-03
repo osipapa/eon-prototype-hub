@@ -151,7 +151,7 @@ export default function PhoneMirrorButton({ c, view, frameRef, transport = "supa
         aria-expanded={open} aria-haspopup="dialog" title="Open on your phone"
         style={{ color: connected ? c.brand : c.muted, boxShadow: "var(--shadow-surface)" }}>
         <QrCode size={16} />
-        {connected && <span className="eon-mirror-live" style={{ background: c.brand, boxShadow: `0 0 0 2px ${c.nav}` }} aria-hidden="true" />}
+        {connected && <span className="eon-mirror-live" style={{ background: c.brand, boxShadow: `0 0 0 2px ${c.bg}` }} aria-hidden="true" />}
       </button>
       {open && (
         <div className="eon-mirror-popover" role="dialog" aria-label="Open on your phone"

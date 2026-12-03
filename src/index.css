@@ -96,14 +96,12 @@
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
     --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
-    --shadow-surface:
-      0 0 0 1px var(--ds-border),
-      0 1px 3px rgba(0, 0, 0, .1),
-      0 1px 2px -1px rgba(0, 0, 0, .1);
-    --shadow-surface-hover:
-      0 0 0 1px var(--ds-neutral-pressed),
-      0 2px 5px rgba(0, 0, 0, .16),
-      0 1px 2px -1px rgba(0, 0, 0, .14);
+    /* Safari · elevation/shadow. A shadow hardly shows on a near-black page, so
+       dark adds a lit top edge. */
+    --shadow-raised: inset 0 1px 0 #FFFFFF0D, 0 1px 1px #080808CC, 0 0 1px #FFFFFF14;
+    --shadow-overlay: inset 0 1px 0 #FFFFFF14, 0 8px 12px #080808CC, 0 16px 40px #08080880, 0 0 1px #FFFFFF14;
+    --shadow-surface: 0 0 0 1px var(--ds-border), var(--shadow-raised);
+    --shadow-surface-hover: 0 0 0 1px var(--ds-neutral-pressed), var(--shadow-overlay);
   }
   .light {
     /* Safari · Global (Light) */
@@ -173,14 +171,10 @@
     --input: 216 9.1% 89.2%;                /* the hub's fields #E1E3E6 */
     --ring: 216 18.5% 5.3%;                 /* border/focused #0B0D10 */
     --brand: 292.5 84.9% 39%;               /* icon/brand #A30FB8 */
-    --shadow-surface:
-      0 0 0 1px var(--ds-border),
-      0 1px 3px rgba(0, 0, 0, .08),
-      0 1px 2px -1px rgba(0, 0, 0, .08);
-    --shadow-surface-hover:
-      0 0 0 1px var(--ds-neutral-pressed),
-      0 2px 5px rgba(0, 0, 0, .1),
-      0 1px 2px -1px rgba(0, 0, 0, .1);
+    --shadow-raised: 0 1px 1px #0B0D1038, 0 0 1px #0B0D101F;
+    --shadow-overlay: 0 8px 12px #0B0D101F, 0 16px 40px #0B0D101F, 0 0 1px #0B0D101F;
+    --shadow-surface: 0 0 0 1px var(--ds-border), var(--shadow-raised);
+    --shadow-surface-hover: 0 0 0 1px var(--ds-neutral-pressed), var(--shadow-overlay);
   }
 }
 
@@ -479,7 +473,20 @@ svg.eon-accent-icon,
 .eon-sidebar-mode-icon { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 13px; }
 
 .eon-workspace-main { display: flex; min-width: 0; flex: 1; flex-direction: column; overflow: hidden; }
-.eon-toolbar { position: relative; z-index: 20; flex: 0 0 auto; border-bottom: 1px solid; box-shadow: 0 8px 24px rgba(0, 0, 0, .04); container: eon-toolbar / inline-size; }
+/* One background runs behind the whole hub, and the main area sits on it as a
+   panel. Full view and small windows give that area the whole screen. */
+.eon-workspace-main, .eon-design-main, .eon-prompt-main { overflow: hidden; background: var(--ds-surface); }
+@media (min-width: 901px) {
+  .eon-workspace:not(.is-focus) > .eon-workspace-main, .eon-design-main, .eon-prompt-main { margin: 8px; border: 1px solid var(--ds-border); border-radius: var(--radius-md); box-shadow: var(--shadow-raised); }
+  /* A docked sidebar needs no edge of its own, and no gap beside the panel. */
+  .eon-workspace:not(.is-focus):not(.is-nav-collapsed) > .eon-sidebar, .eon-prompt-sidebar, .eon-design-sidebar { border-right: 0; box-shadow: none; }
+  .eon-workspace:not(.is-nav-collapsed) > .eon-sidebar ~ .eon-workspace-main, .eon-design-sidebar ~ .eon-design-main, .eon-prompt-sidebar ~ .eon-prompt-main { margin-left: 0; }
+}
+@media (min-width: 1181px) {
+  .eon-workspace:not(.is-focus) > .eon-inspector { border-left: 0; box-shadow: none; }
+  .eon-workspace:not(.is-focus) > .eon-workspace-main:has(~ .eon-inspector) { margin-right: 0; }
+}
+.eon-toolbar { position: relative; z-index: 20; flex: 0 0 auto; border-bottom: 1px solid; container: eon-toolbar / inline-size; }
 .eon-toolbar-primary { display: flex; min-height: 60px; align-items: center; gap: 9px; padding: 9px 14px; }
 .eon-toolbar-title { display: flex; min-width: 0; align-items: center; gap: 8px; }
 .eon-toolbar-title > span { min-width: 64px; max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
@@ -550,6 +557,9 @@ button.eon-save-state { cursor: pointer; }
 .eon-peek-segment.is-scrolling .eon-peek-segment-window { overflow-x: auto; scrollbar-width: none; }
 .eon-peek-segment.is-scrolling .eon-peek-segment-window::-webkit-scrollbar { width: 0; height: 0; }
 .eon-peek-segment-track { width: max-content; transition: transform var(--peek-duration) var(--peek-ease); }
+/* The pills float over the prototype, like the zoom bar beside them. */
+.eon-ctlbar-float .eon-peek-segment-pill { border-radius: 999px; box-shadow: var(--shadow-overlay); }
+.eon-ctlbar-float > .eon-liquid-segment-shell { box-shadow: inset 0 0 0 1px var(--ds-border), var(--shadow-overlay) !important; }
 /* Expanded, the state pills overlap the zoom cluster rather than moving: a bar
    that slides out from under the cursor un-hovers itself and oscillates. */
 .eon-ctlbar-float.is-expanded { z-index: 14; }
@@ -570,6 +580,12 @@ button.eon-save-state { cursor: pointer; }
 .eon-viewctl-float .eon-zoom { border-radius: 12px; }
 .eon-viewctl-divider { width: 1px; height: 20px; margin: 0 3px; flex: 0 0 1px; }
 .eon-viewctl-popover { display: flex; flex-direction: column; gap: 12px; min-width: 210px; padding: 12px 14px; border-radius: 16px; backdrop-filter: blur(18px); }
+.eon-viewctl-shield { position: absolute; inset: 0; z-index: 11; }
+.eon-viewctl-popover { transform-origin: bottom right; transition: opacity 120ms var(--ease-out), transform 140ms var(--ease-out); }
+@starting-style { .eon-viewctl-popover { opacity: 0; transform: scale(.97); } }
+.eon-viewctl-popover .eon-liquid-segment-button { min-width: 0; flex: 1 1 0; }
+/* The swatches' tap areas are wider than the swatches, so they're pulled out to line up with the switch above. */
+.eon-viewctl-popover .eon-swatches { justify-content: space-between; margin-inline: -11px; }
 .eon-viewctl-popover .eon-tool-group { width: 100%; align-items: stretch; flex-direction: column; gap: 6px; }
 @starting-style {
   .eon-story-menu {
@@ -1255,7 +1271,7 @@ button.eon-save-state { cursor: pointer; }
 .eon-prompt-nav-empty { display: flex; min-height: 128px; align-items: center; justify-content: center; flex-direction: column; gap: 8px; padding: 18px; text-align: center; font-size: 12px; }
 
 .eon-prompt-main { display: flex; min-width: 0; min-height: 0; flex: 1; flex-direction: column; }
-.eon-prompt-toolbar { display: flex; min-height: 60px; flex: 0 0 60px; align-items: center; gap: 10px; padding: 9px 14px; border-bottom: 1px solid; box-shadow: 0 8px 24px rgba(0, 0, 0, .04); }
+.eon-prompt-toolbar { display: flex; min-height: 60px; flex: 0 0 60px; align-items: center; gap: 10px; padding: 9px 14px; border-bottom: 1px solid; }
 .eon-prompt-breadcrumbs { display: flex; min-width: 0; align-items: center; gap: 7px; font-size: 12px; }
 .eon-prompt-breadcrumbs strong { max-width: min(380px, 45vw); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 600; letter-spacing: -.01em; }
 .eon-prompt-toolbar-spacer { flex: 1; }

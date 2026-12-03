@@ -185,7 +185,7 @@ function PaneHeader({ c, story, active, pane }) {
     <div className={`eon-pane-head${active ? " is-active" : ""}`} draggable
       onDragStart={(event) => { startPrototypeDrag(event, story.id); pane.onDragStart?.(story.id); }}
       onDragEnd={pane.onDragEnd}
-      style={{ background: c.nav, borderColor: c.border }}>
+      style={{ background: c.bg, borderColor: c.border }}>
       <button type="button" className="eon-buttonish eon-pane-title" onClick={active ? undefined : pane.onActivate}
         aria-current={active ? "true" : undefined}
         aria-label={active ? `${story.title}, active pane` : `Make ${story.title} the active pane`}

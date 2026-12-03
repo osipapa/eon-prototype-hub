@@ -10,7 +10,7 @@ import DesignHubSwitcher from "@/components/DesignHubSwitcher";
 import { HubChangelogDialog, useHubChangelog } from "@/components/HubChangelog";
 import HubSidebarFooter from "@/components/HubSidebarFooter";
 import SidebarResizeHandle, { useResizableSidebar } from "@/components/SidebarResizeHandle";
-import { HUB } from "@/features/hub/prototypes";
+import { HUB, menuShadow } from "@/features/hub/prototypes";
 import { useSystemTheme } from "@/lib/systemTheme";
 import { copyText } from "@/lib/uiState";
 import {
@@ -125,7 +125,7 @@ export default function PromptLibrary({
   };
 
   return (
-    <div className={`${hubTheme === "dark" ? "" : "light"} eon-prompt-workspace`} style={{ background: c.bg, color: c.text }}>
+    <div className={`${hubTheme === "dark" ? "" : "light"} eon-prompt-workspace`} style={{ background: c.nav, color: c.text }}>
       {narrow && navOpen && (
         <button
           className="eon-drawer-scrim"
@@ -169,7 +169,7 @@ export default function PromptLibrary({
       )}
 
       <main className="eon-prompt-main">
-        <header className="eon-prompt-toolbar" style={{ background: c.nav, borderColor: c.border }}>
+        <header className="eon-prompt-toolbar" style={{ background: c.bg, borderColor: c.border }}>
           {narrow && !navOpen && (
             <button
               className="eon-buttonish eon-icon-button"
@@ -488,7 +488,7 @@ function PromptSidebar({
                             <MoreHorizontal size={16} aria-hidden="true" />
                           </button>
                           {promptMenuId === prompt.id && (
-                            <div className="eon-story-menu" role="menu" style={{ background: c.panel, boxShadow: hubShadow(c) }}>
+                            <div className="eon-story-menu" role="menu" style={{ background: c.panel, boxShadow: menuShadow(c) }}>
                               {onRequestEditPrompt && (
                                 <button className="eon-buttonish" type="button" role="menuitem" onClick={() => { setPromptMenuId(null); onRequestEditPrompt(prompt); }} style={{ color: c.text }}>
                                   <Pencil size={14} aria-hidden="true" /> Edit
@@ -570,7 +570,7 @@ function PromptArticle({
               <MoreHorizontal size={17} aria-hidden="true" />
             </button>
             {menuOpen && (
-              <div className="eon-story-menu" role="menu" style={{ background: c.panel, boxShadow: hubShadow(c) }}>
+              <div className="eon-story-menu" role="menu" style={{ background: c.panel, boxShadow: menuShadow(c) }}>
                 {canEdit && <button className="eon-buttonish" type="button" role="menuitem" onClick={() => { setMenuOpen(false); onEdit(); }} style={{ color: c.text }}><Pencil size={14} /> Edit</button>}
                 {canDelete && <button className="eon-buttonish" type="button" role="menuitem" onClick={() => { setMenuOpen(false); onDelete(); }} style={{ color: c.danger }}><Trash2 size={14} /> Delete</button>}
               </div>

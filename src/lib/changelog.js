@@ -38,6 +38,8 @@ export const CHANGELOG = [
         label: "Design",
         items: [
           "The hub's colours now come from the new Safari design system: purple accents, neutral greys, and pink main buttons in dark mode. The canvas starts on its default background.",
+          "The sidebars share one background, and the canvas sits on it as a rounded panel. Menus, pills and popups cast a shadow.",
+          "Theme and canvas colour open when you rest on their button.",
         ],
       },
       {

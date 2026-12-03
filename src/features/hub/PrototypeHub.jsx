@@ -7,7 +7,7 @@ import {
   ExternalLink, ChevronDown, Upload, Trash2, Copy, Check, AlertCircle, Loader2, LayoutGrid,
   ImageOff, Link2, MoreHorizontal, RotateCcw,
 } from "lucide-react";
-import { VIEWPORTS, MEDIA, PRESET_MEDIA, renderStory, currentArgs, stateCombos, safeMediaUrl, isVideoUrl } from "./prototypes";
+import { VIEWPORTS, MEDIA, menuShadow, PRESET_MEDIA, renderStory, currentArgs, stateCombos, safeMediaUrl, isVideoUrl } from "./prototypes";
 import { markdownBlocks } from "./markdownBlocks";
 import { buildSetupPrompt } from "./setupPrompt";
 import { MEDIA_IMAGE_TYPES, MEDIA_VIDEO_TYPES, mediaFileProblem, uploadMedia } from "@/lib/data";
@@ -764,7 +764,7 @@ function MediaTile({ c, item, busy, copied, onCopyToken, onCopyLink, onPickFile,
                 <MoreHorizontal size={16} aria-hidden="true" />
               </button>
               {menuOpen && (
-                <div className="eon-story-menu eon-media-menu" role="menu" style={{ background: c.panel, boxShadow: "var(--shadow-surface)" }}>
+                <div className="eon-story-menu eon-media-menu" role="menu" style={{ background: c.panel, boxShadow: menuShadow(c) }}>
                   <button type="button" className="eon-buttonish" role="menuitem" onClick={act(onPickFile)} style={{ color: c.text }}><Upload size={14} /> Upload file</button>
                   <button type="button" className="eon-buttonish" role="menuitem" onClick={act(() => setEditingLink(true))} style={{ color: c.text }}><Link2 size={14} /> Paste link</button>
                   <button type="button" className="eon-buttonish" role="menuitem" onClick={act(onCopyLink)} disabled={!available} style={{ color: c.text }}><Copy size={14} /> Copy link</button>

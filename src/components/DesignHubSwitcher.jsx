@@ -3,6 +3,7 @@ import {
   BookOpen, Check, ChevronDown, Monitor, Shapes,
 } from "lucide-react";
 import { EonBlueprintTile } from "@/components/EonGlyph";
+import { menuShadow } from "@/features/hub/prototypes";
 
 const PRODUCTS = [
   { id: "design", label: "Eon Design", description: "How Eon designs and ships", Icon: Shapes },
@@ -50,7 +51,7 @@ export default function DesignHubSwitcher({ active, c, onSelect }) {
       </button>
 
       {open && (
-        <div className="eon-design-switcher-menu" role="menu" aria-label="Eon Design areas" style={{ background: c.panel, boxShadow: "var(--shadow-surface)" }}>
+        <div className="eon-design-switcher-menu" role="menu" aria-label="Eon Design areas" style={{ background: c.panel, boxShadow: menuShadow(c) }}>
           {PRODUCTS.map(({ id, label, description, Icon }) => {
             const selected = active === id;
             return (

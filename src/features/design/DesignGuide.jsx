@@ -111,7 +111,7 @@ export default function DesignGuide({
   const crumbs = entry.group_path ? entry.group_path.split("/") : [];
 
   return (
-    <div className={`${hubTheme === "dark" ? "" : "light"} eon-design-workspace`} style={{ background: c.bg, color: c.text }}>
+    <div className={`${hubTheme === "dark" ? "" : "light"} eon-design-workspace`} style={{ background: c.nav, color: c.text }}>
       {narrow && navOpen && <button className="eon-drawer-scrim" type="button" aria-label="Close Eon Design navigation" onClick={() => setNavOpen(false)} />}
       {navOpen && (
         <aside
@@ -147,7 +147,7 @@ export default function DesignGuide({
       )}
 
       <main className="eon-design-main">
-        <header className="eon-prompt-toolbar" style={{ background: c.nav, borderColor: c.border }}>
+        <header className="eon-prompt-toolbar" style={{ background: c.bg, borderColor: c.border }}>
           {narrow && !navOpen && (
             <button className="eon-buttonish eon-icon-button" type="button" onClick={() => setNavOpen(true)} aria-label="Open Eon Design navigation" style={{ color: c.muted, boxShadow: "var(--shadow-surface)" }}><Menu size={17} /></button>
           )}

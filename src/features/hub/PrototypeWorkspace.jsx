@@ -27,7 +27,7 @@ import {
 } from "lucide-react";
 import {
   HUB, PROTOTYPE_SANDBOX, VIEWPORTS, currentArgs,
-  effectiveStory, insetCropStyle, parsePrototypeConfig, renderStory, stateCombos, tabsStyle,
+  effectiveStory, insetCropStyle, menuShadow, parsePrototypeConfig, renderStory, stateCombos, tabsStyle,
 } from "./prototypes";
 import {
   LinearCard, MediaManager,
@@ -1571,7 +1571,7 @@ export default function PrototypeWorkspace({
     .sort((a, b) => (a.project.id === panes?.first ? -1 : b.project.id === panes?.first ? 1 : 0));
 
   return (
-    <div data-tutorial="workspace" className={`${hubTheme === "dark" ? "" : "light"} eon-workspace${focusMode ? " is-focus" : ""}${navCollapsed ? " is-nav-collapsed" : ""}`} style={{ background: c.bg, color: c.text }}>
+    <div data-tutorial="workspace" className={`${hubTheme === "dark" ? "" : "light"} eon-workspace${focusMode ? " is-focus" : ""}${navCollapsed ? " is-nav-collapsed" : ""}`} style={{ background: c.nav, color: c.text }}>
       {(focusMode || navCollapsed) && (
         <div className={`eon-peek-zone is-left${focusMode ? "" : " is-below-toolbar"}`} onMouseEnter={() => setPeek("nav")} aria-hidden="true" />
       )}
@@ -1580,7 +1580,7 @@ export default function PrototypeWorkspace({
           <div className="eon-peek-zone is-right" onMouseEnter={() => setPeek("inspector")} aria-hidden="true" />
           <button className={`eon-buttonish eon-focus-exit${splitOpen ? " is-split" : ""}`} onClick={() => { setFocusMode(false); setPeek(null); }}
             aria-label="Exit full view" title="Exit full view (Esc)"
-            style={{ background: c.panel, borderColor: c.border, color: c.secondary, boxShadow: hubShadow(c) }}>
+            style={{ background: c.panel, borderColor: c.border, color: c.secondary, boxShadow: c.float }}>
             <Minimize2 size={15} aria-hidden="true" /> <span>Exit full view</span>
           </button>
         </>
@@ -1708,7 +1708,7 @@ export default function PrototypeWorkspace({
                     />
                   )}
                   {breakpoints.compactControls && layout === "single" && (
-                    <div className="eon-zoom eon-zoom-float" style={{ background: c.panel, border: `1px solid ${c.border}`, boxShadow: c.bg === HUB.dark.bg ? "0 8px 30px rgba(0,0,0,.35)" : "0 8px 30px rgba(0,0,0,.14)" }}>
+                    <div className="eon-zoom eon-zoom-float" style={{ background: c.panel, border: `1px solid ${c.border}`, boxShadow: c.float }}>
                       <button className="eon-buttonish eon-icon-button" onClick={() => setZoom((value) => Math.max(0.25, +(value - 0.1).toFixed(2)))} aria-label="Zoom out" style={{ color: c.muted }}><Minus size={15} /></button>
                       <button className="eon-buttonish eon-zoom-value" onClick={() => setZoom(1)} title="Fit prototype to canvas" aria-label={`Zoom ${Math.round(activeScale * zoom * 100)}%. Fit prototype to canvas`} style={{ color: c.text }}>{Math.round(activeScale * zoom * 100)}%</button>
                       <button className="eon-buttonish eon-icon-button" onClick={() => setZoom((value) => Math.min(4, +(value + 0.1).toFixed(2)))} aria-label="Zoom in" style={{ color: c.muted }}><Plus size={15} /></button>
@@ -2226,7 +2226,7 @@ function WorkspaceToolbar({
 }) {
   const linearConnection = linearConnectionState(liveLinear, linearId, c);
   return (
-    <header className="eon-toolbar" style={{ background: c.nav, borderColor: c.border }}>
+    <header className="eon-toolbar" style={{ background: c.bg, borderColor: c.border }}>
       <div className="eon-toolbar-primary">
         {navDrawer && !navOpen && (
           <button
@@ -2396,7 +2396,7 @@ function CanvasControlBar({
       <div className="eon-mobile-controls">
         <button data-tutorial="canvas-controls" className="eon-buttonish eon-controls-trigger" onClick={() => setOpen(true)}
           aria-expanded={open} aria-haspopup="dialog" aria-controls="eon-mobile-controls-sheet"
-          style={{ background: c.panel, color: c.text, boxShadow: c.bg === HUB.dark.bg ? "0 8px 30px rgba(0,0,0,.35)" : "0 8px 30px rgba(0,0,0,.14)" }}>
+          style={{ background: c.panel, color: c.text, boxShadow: c.float }}>
           <SlidersHorizontal size={16} aria-hidden="true" />
           <span>Controls</span>
           <span className="eon-controls-trigger-value" style={{ color: c.muted }}>{String(activeSummary || "")}</span>
@@ -2438,8 +2438,20 @@ function CanvasViewControls({
   c, scale, zoom, setZoom, layout, effGridBy, protoTheme, setProtoTheme,
   canvasBg, setCanvasBg, segmented, onScreenshot, shotState,
 }) {
+  // false, "hover" or "click". Resting on the button opens the options and moving
+  // off closes them; a click keeps them open.
   const [open, setOpen] = useState(false);
   const wrapRef = useRef(null);
+  const hoverTimer = useRef(0);
+  useEffect(() => () => window.clearTimeout(hoverTimer.current), []);
+  const onHover = (next, delay) => (event) => {
+    if (event.pointerType !== "mouse") return;
+    window.clearTimeout(hoverTimer.current);
+    hoverTimer.current = window.setTimeout(() => setOpen((now) => (
+      // The colour picker is a window of its own, so using it isn't leaving.
+      now === "click" || (!next && document.activeElement?.type === "color") ? now : next
+    )), delay);
+  };
 
   useEffect(() => {
     if (!open) return undefined;
@@ -2458,13 +2470,18 @@ function CanvasViewControls({
   const surface = {
     background: c.panel,
     border: `1px solid ${c.border}`,
-    boxShadow: c.bg === HUB.dark.bg ? "0 8px 30px rgba(0,0,0,.35)" : "0 8px 30px rgba(0,0,0,.14)",
+    boxShadow: c.float,
   };
 
   return (
+    <>
+    {/* The prototype is a frame of its own and swallows the pointer, so while the
+        options are open this catches it leaving, and the click that closes them. */}
+    {open && <div className="eon-viewctl-shield" aria-hidden="true" />}
     <div ref={wrapRef} className="eon-viewctl-float">
       {open && (
-        <div className="eon-viewctl-popover" role="group" aria-label="Canvas appearance" style={surface}>
+        <div className="eon-viewctl-popover" role="group" aria-label="Canvas appearance" style={surface}
+          onPointerEnter={onHover("hover", 0)} onPointerLeave={onHover(false, 200)}>
           {!(layout === "grid" && effGridBy === "themes") && (
             <ToolGroup label="Theme" c={c}>{segmented(["light", "dark"], protoTheme, setProtoTheme)}</ToolGroup>
           )}
@@ -2493,13 +2510,15 @@ function CanvasViewControls({
               : <Camera size={15} />}
           </button>
         )}
-        <button className="eon-buttonish eon-icon-button" onClick={() => setOpen((value) => !value)}
-          aria-label="Theme and background" aria-expanded={open} title="Theme and background"
+        <button className="eon-buttonish eon-icon-button" onClick={() => { window.clearTimeout(hoverTimer.current); setOpen((now) => (now === "click" ? false : "click")); }}
+          onPointerEnter={onHover("hover", 80)} onPointerLeave={onHover(false, 200)}
+          aria-label="Theme and background" aria-expanded={Boolean(open)}
           style={{ color: open ? c.brand : c.muted }}>
           <SlidersHorizontal size={15} />
         </button>
       </div>
     </div>
+    </>
   );
 }
 
@@ -2752,7 +2771,7 @@ function FloatingMenu({ c, anchor, storyId, itemCount, triggerRef, onClose, chil
         width: WIDTH,
         transformOrigin: flipUp ? "bottom right" : "top right",
         background: c.panel,
-        boxShadow: hubShadow(c),
+        boxShadow: menuShadow(c),
       }}
     >
       {children}
@@ -2769,7 +2788,7 @@ function SourceSheet({ c, story, onClose, children }) {
     <>
       <button className="eon-sheet-scrim" aria-label="Close prototype source" onClick={onClose} />
       <section ref={sheetRef} className="eon-sheet" role="dialog" aria-modal="true" aria-labelledby="eon-source-title"
-        style={{ background: c.panel, borderColor: c.border, color: c.text, boxShadow: hubShadow(c) }}>
+        style={{ background: c.panel, borderColor: c.border, color: c.text, boxShadow: c.float }}>
         <div className="eon-sheet-head" style={{ borderColor: c.border }}>
           <div>
             <strong id="eon-source-title">Prototype source</strong>
@@ -3118,7 +3137,7 @@ function CommentInput({ c, canTag, inputRef, onChange, onKeyDown, ...props }) {
       {menu && createPortal(
         <div id={id} className="eon-tag-menu" role="listbox" aria-label="Tag"
           style={{
-            left: menu.left, width: menu.width, background: c.panel, boxShadow: hubShadow(c),
+            left: menu.left, width: menu.width, background: c.panel, boxShadow: menuShadow(c),
             ...(menu.top > 60 ? { top: menu.top - 6, translate: "0 -100%" } : { top: menu.bottom + 6 }),
           }}>
           <button id={`${id}-claude`} type="button" className="eon-buttonish" role="option" aria-selected="true" tabIndex={-1}
@@ -3306,7 +3325,7 @@ function CommentBubble({
               <button type="button" className="eon-buttonish eon-reply-button" onClick={() => { setDraft(""); setMode("reply"); }} style={{ color: c.muted }}>Reply</button>
             )}
             {pickerOpen && (
-              <div className="eon-reaction-picker" role="menu" style={{ background: c.panel, borderColor: c.border, boxShadow: "0 8px 24px rgba(0,0,0,.3)" }}>
+              <div className="eon-reaction-picker" role="menu" style={{ background: c.panel, borderColor: c.border, boxShadow: c.float }}>
                 {REACTION_EMOJI.map((emoji) => (
                   <button key={emoji} type="button" role="menuitem" className="eon-buttonish"
                     onClick={() => { onToggleReaction(emoji); setPickerOpen(false); }} aria-label={`React with ${emoji}`}>
@@ -3497,7 +3516,7 @@ function PinOverlay({
             style={{ left: point.left, top: point.top, background: active ? c.brand : c.panel, color: active ? c.primaryText : c.brand, borderColor: c.brand, transform: active ? "scale(1.15)" : undefined }}>
             {emoji || number}
             <span className="eon-pin-card" data-below={point.top < 130 || undefined} aria-hidden="true"
-              style={{ background: c.panel, borderColor: c.border, boxShadow: "0 10px 30px rgba(0,0,0,.35)" }}>
+              style={{ background: c.panel, borderColor: c.border, boxShadow: c.float }}>
               <span className="eon-pin-card-meta"><strong style={{ color: c.text }}>{name}</strong><span style={{ color: c.muted }}>{relativeTime(comment.created_at)}</span></span>
               {comment.body && <span className="eon-pin-card-body" style={{ color: c.secondary }}>{comment.body}</span>}
               {comment.image_url && <img src={comment.image_url} alt="" loading="lazy" />}
@@ -3634,12 +3653,12 @@ function PresenceAvatars({ c, viewers }) {
   return (
     <div className="eon-presence" title={label} aria-label={label}>
       {shown.map((viewer) => (
-        <span key={viewer.id} className="eon-presence-avatar" title={viewer.name} style={{ background: c.nav, borderColor: c.nav }}>
+        <span key={viewer.id} className="eon-presence-avatar" title={viewer.name} style={{ background: c.bg, borderColor: c.bg }}>
           <ProfileIcon email={viewer.email} name={viewer.name} src={viewer.avatar_url} size={22} />
         </span>
       ))}
       {extra > 0 && (
-        <span className="eon-presence-avatar eon-presence-more" style={{ background: c.raised, color: c.muted, borderColor: c.nav }}>+{extra}</span>
+        <span className="eon-presence-avatar eon-presence-more" style={{ background: c.raised, color: c.muted, borderColor: c.bg }}>+{extra}</span>
       )}
     </div>
   );
@@ -3667,7 +3686,7 @@ function Toast({ c, toast, onDismiss }) {
   const danger = error || isDangerAction(toast.action);
   const Icon = error ? AlertCircle : activityMeta(toast.action).icon;
   return (
-    <div className="eon-toast" style={{ background: c.panel, borderColor: c.border, boxShadow: hubShadow(c) }}>
+    <div className="eon-toast" style={{ background: c.panel, borderColor: c.border, boxShadow: c.float }}>
       <span className={`eon-toast-icon${danger ? "" : " eon-accent-icon"}`} style={{ background: c.raised, color: danger ? c.danger : c.brand }}>
         <Icon size={14} />
       </span>

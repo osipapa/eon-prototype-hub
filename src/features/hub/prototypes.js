@@ -29,15 +29,21 @@ export const HUB = {
     danger: "#FB4649", dangerSoft: "rgba(251,70,73,0.15)", dangerText: "#0B0D10",
     primary: "#F5D2EC", primaryText: "#0B0D10",
     selected: "#FBFBFA", selectedText: "#0B0D10",
-    well: "inset 0 0 0 1px rgba(201,206,214,0.09)" },
+    well: "inset 0 0 0 1px rgba(201,206,214,0.09)",
+    float: "inset 0 1px 0 rgba(255,255,255,0.08), 0 8px 12px rgba(8,8,8,0.8), 0 16px 40px rgba(8,8,8,0.5), 0 0 1px rgba(255,255,255,0.08)" },
   light: { bg: "#FBFBFA", nav: "#F3F3F3", panel: "#FFFFFF", raised: "#E1E3E6", border: "rgba(107,114,128,0.20)",
     text: "#0B0D10", muted: "rgba(11,13,16,0.60)", secondary: "rgba(11,13,16,0.68)",
     active: "rgba(107,114,128,0.20)", brand: "#A30FB8",
     danger: "#9F0C13", dangerSoft: "rgba(251,70,73,0.20)", dangerText: "#FFFFFF",
     primary: "#0B0D10", primaryText: "#FFFFFF",
     selected: "#FFFFFF", selectedText: "#0B0D10",
-    well: "inset 0 1px 2px rgba(11,13,16,0.09), inset 0 0 0 1px rgba(11,13,16,0.07)" },
+    well: "inset 0 1px 2px rgba(11,13,16,0.09), inset 0 0 0 1px rgba(11,13,16,0.07)",
+    float: "0 8px 12px rgba(11,13,16,0.12), 0 16px 40px rgba(11,13,16,0.12), 0 0 1px rgba(11,13,16,0.12)" },
 };
+
+// `float` is --shadow-overlay for menus in portals, outside the themed page.
+// Menus have no border of their own, so theirs comes with a ring.
+export const menuShadow = (c) => `0 0 0 1px ${c.border}, ${c.float}`;
 
 // Every tab bar reads its colours from these, so tabs in portals (dialogs)
 // match the theme of the page that opened them.
