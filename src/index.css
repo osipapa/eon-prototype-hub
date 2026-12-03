@@ -478,7 +478,7 @@ svg.eon-accent-icon,
    panel. Full view and small windows give that area the whole screen. */
 .eon-workspace-main, .eon-design-main, .eon-prompt-main { overflow: hidden; background: var(--ds-surface); }
 @media (min-width: 901px) {
-  .eon-workspace:not(.is-focus) > .eon-workspace-main, .eon-design-main, .eon-prompt-main { margin: 8px; border: 1px solid var(--ds-border); border-radius: var(--radius-md); box-shadow: var(--shadow-raised); }
+  .eon-workspace:not(.is-focus) > .eon-workspace-main, .eon-design-main, .eon-prompt-main { margin: 8px; border: 1px solid var(--ds-border); border-radius: var(--radius-md); }
   /* A docked sidebar needs no edge of its own, and no gap beside the panel. */
   .eon-workspace:not(.is-focus):not(.is-nav-collapsed) > .eon-sidebar, .eon-prompt-sidebar, .eon-design-sidebar { border-right: 0; box-shadow: none; }
   .eon-workspace:not(.is-nav-collapsed) > .eon-sidebar ~ .eon-workspace-main, .eon-design-sidebar ~ .eon-design-main, .eon-prompt-sidebar ~ .eon-prompt-main { margin-left: 0; }
@@ -633,7 +633,7 @@ button.eon-save-state { cursor: pointer; }
 }
 .eon-canvas-stage { display: flex; align-items: center; justify-content: center; padding: 32px 32px 96px; box-sizing: border-box; }
 .eon-grid-stage { min-width: 100%; min-height: 100%; padding: 28px; box-sizing: border-box; }
-.eon-prototype-frame { display: block; border: 0; border-radius: var(--radius-md); background: #fff; box-shadow: 0 0 0 1px rgba(255,255,255,.1), 0 18px 60px rgba(0,0,0,.32); }
+.eon-prototype-frame { display: block; border: 0; border-radius: var(--radius-md); background: #fff; box-shadow: 0 0 0 1px rgba(255,255,255,.1); }
 
 /* Mobile viewport sits in a phone shell. The shell is decoration drawn around
    the frame box, so pin coordinates and scaling are untouched. */
@@ -643,7 +643,7 @@ button.eon-save-state { cursor: pointer; }
 }
 /* The mockup is a cut-out, so it lays over the iframe and its bezel masks the
    corners. The prototype keeps square corners underneath. */
-.eon-device-png { position: absolute; z-index: 2; max-width: none; pointer-events: none; object-fit: fill; filter: drop-shadow(0 22px 46px rgba(0,0,0,.42)); }
+.eon-device-png { position: absolute; z-index: 2; max-width: none; pointer-events: none; object-fit: fill; }
 /* The cut-out is a rounded rectangle, so square iframe corners would poke into
    the transparent gap beside the phone's rounded body. 63pt measured off the
    mockup, scaled with the canvas. */
@@ -661,7 +661,7 @@ button.eon-save-state { cursor: pointer; }
 .eon-device-island { left: 50%; transform: translateX(-50%); background: #050505; }
 .eon-device-key { background: linear-gradient(to bottom, #c9cace, #9fa1a6 45%, #c9cace); }
 .light .eon-device-shell { border-color: #b9bbc0; }
-.light .eon-prototype-frame { box-shadow: 0 0 0 1px rgba(0,0,0,.1), 0 18px 60px rgba(0,0,0,.18); }
+.light .eon-prototype-frame { box-shadow: 0 0 0 1px rgba(0,0,0,.1); }
 .eon-media-scroll { min-height: 0; flex: 1; overflow: auto; }
 .eon-media-page { display: flex; box-sizing: border-box; min-height: 100%; max-width: 1360px; flex-direction: column; gap: 22px; padding: 20px 20px 32px; }
 .eon-media-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }

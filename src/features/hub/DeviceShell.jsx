@@ -39,7 +39,7 @@ export default function DeviceShell({ frame, scale }) {
         inset: `-${px(15)}`,
         borderRadius: px(66),
         borderWidth: px(3),
-        boxShadow: `inset 0 0 0 ${px(12)} #050505, 0 ${px(22)} ${px(60)} rgba(0,0,0,.42)`,
+        boxShadow: `inset 0 0 0 ${px(12)} #050505`,
       }}
     >
       <span className="eon-device-island" style={{ top: px(24), width: px(122), height: px(35), borderRadius: px(20) }} />
