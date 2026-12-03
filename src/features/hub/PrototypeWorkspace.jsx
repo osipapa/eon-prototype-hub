@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { fetchLinearIssue, uploadCommentImage, MAX_COMMENT_IMAGE_BYTES } from "@/lib/data";
 import { Badge } from "@/components/ui/badge";
@@ -45,7 +45,7 @@ import {
   anchorMatchesState, anchorPoint, anchorStateLabel, anchorTarget, injectAnchorBridge, injectFullViewExit, isBridgeMessage, suggestionBody, threadComments, trailOf,
 } from "./anchorBridge";
 import { findPath } from "./pinPath";
-import { splitTags, tagsClaude } from "../../../supabase/functions/_shared/mention.js";
+import { splitTags, tagBeingTyped, tagsClaude } from "../../../supabase/functions/_shared/mention.js";
 import {
   ensureReadPermission, ensureWritePermission, forgetFileLink, pickHtmlFile, recallFileLink,
   rememberFileLink, supportsFileLink, watchFile, writeFileText,
@@ -1676,7 +1676,7 @@ export default function PrototypeWorkspace({
                       c={c} pins={visiblePins} pendingAnchor={pendingAnchor} scroll={anchorScroll}
                       // A pin whose element is gone has no tracked place, so it falls back to its saved one.
                       rects={seeking?.lost ? { ...anchorRects, [seeking.id]: null } : anchorRects}
-                      vp={vp} frameScale={frameScale} activeAnchorId={activeAnchorId} currentUserId={profile?.id}
+                      vp={vp} frameScale={frameScale} activeAnchorId={activeAnchorId} currentUserId={profile?.id} canTag={profile?.role === "admin"}
                       ringOpen={ringOpen} pinWriteOpen={pinWriteOpen} onQuickComment={(body) => quickComment(body)}
                       onWriteComment={writeComment} onCancelRing={cancelRing}
                       onSuggestCopy={suggestCopy} onSuggestForPin={suggestForPin}
@@ -2971,12 +2971,13 @@ function CommentThread({ c, comments, profile, projectId, onCreateComment, ancho
 
   const canSend = Boolean(draft.trim() || attachment) && !sending;
   const finePointer = hasFinePointer();
+  const canTag = profile?.role === "admin";
   const status = sending
     ? (attachment ? "Uploading image…" : "Sending comment…")
     : anchors.anchorMode ? (finePointer ? "Click the prototype to place the pin · Esc to cancel" : "Tap the prototype to place the pin")
-    : tagsClaude(draft) && profile?.role === "admin" ? "Claude starts on this once you send it"
+    : tagsClaude(draft) && canTag ? "Claude starts on this once you send it"
     : !finePointer ? ""
-    : profile?.role === "admin" ? "Enter to send · tag @claude to get it fixed" : "Enter to send · paste or drop an image";
+    : canTag ? "Enter to send · tag @claude to get it fixed" : "Enter to send · paste or drop an image";
 
   return (
     <div className="eon-comments">
@@ -2989,7 +2990,7 @@ function CommentThread({ c, comments, profile, projectId, onCreateComment, ancho
             <strong style={{ color: c.text }}>{filter === "resolved" ? "Nothing resolved yet" : "Start the conversation"}</strong>
           </div>
         ) : shown.map((comment) => (
-          <CommentBubble key={comment.id} c={c} comment={comment} currentUserId={profile?.id}
+          <CommentBubble key={comment.id} c={c} comment={comment} currentUserId={profile?.id} canTag={canTag}
             pinNumber={anchors.pinNumberById?.[comment.id]}
             active={anchors.activeAnchorId === comment.id}
             onSelect={() => (anchors.activeAnchorId === comment.id
@@ -3007,7 +3008,7 @@ function CommentThread({ c, comments, profile, projectId, onCreateComment, ancho
             onDelete={anchors.onDeleteComment ? () => deleteComment(comment) : null}
             href={anchors.commentHref?.(comment.id)}>
             {comment.replies?.map((reply) => (
-              <CommentBubble key={reply.id} isReply c={c} comment={reply} currentUserId={profile?.id}
+              <CommentBubble key={reply.id} isReply c={c} comment={reply} currentUserId={profile?.id} canTag={canTag}
                 claude={runOf(comment, reply.id)} onAskClaude={() => anchors.onAskClaude?.(reply.id)}
                 onEdit={anchors.onEditComment ? (body) => editComment(reply, body) : null}
                 onDelete={anchors.onDeleteComment ? () => deleteComment(reply) : null} />
@@ -3036,7 +3037,7 @@ function CommentThread({ c, comments, profile, projectId, onCreateComment, ancho
             </button>
           </div>
         )}
-        <Textarea value={draft} maxLength={4000} onChange={(event) => setDraft(event.target.value)} onPaste={onPaste}
+        <CommentInput c={c} canTag={canTag} value={draft} maxLength={4000} onChange={(event) => setDraft(event.target.value)} onPaste={onPaste}
           onKeyDown={(event) => { if (finePointer && event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); submit(); } }}
           placeholder={anchors.pendingAnchor ? "Describe what the pin points at…" : "Write a comment…"} aria-label="Write a comment"
           style={{ minHeight: 76, maxHeight: 180, resize: "vertical", background: c.raised, borderColor: error ? c.danger : dragging ? c.brand : c.border, color: c.text, borderRadius: 20, fontSize: 14, lineHeight: 1.5 }} />
@@ -3078,14 +3079,71 @@ const CLAUDE_RUN = {
 };
 
 // Claude's replies are saved under a teammate's account but shown as Claude.
-const ClaudeIcon = ({ size }) => (
-  <svg className="eon-comment-avatar" width={size} height={size} viewBox="0 0 100 100" fill="#D97757" aria-hidden="true">
+const ClaudeIcon = ({ size, className }) => (
+  <svg className={className} width={size} height={size} viewBox="0 0 100 100" fill="#D97757" aria-hidden="true">
     <path d="m19.6 66.5 19.7-11 .3-1-.3-.5h-1l-3.3-.2-11.2-.3L14 53l-9.5-.5-2.4-.5L0 49l.2-1.5 2-1.3 2.9.2 6.3.5 9.5.6 6.9.4L38 49.1h1.6l.2-.7-.5-.4-.4-.4L29 41l-10.6-7-5.6-4.1-3-2-1.5-2-.6-4.2 2.7-3 3.7.3.9.2 3.7 2.9 8 6.1L37 36l1.5 1.2.6-.4.1-.3-.7-1.1L33 25l-6-10.4-2.7-4.3-.7-2.6c-.3-1-.4-2-.4-3l3-4.2L28 0l4.2.6L33.8 2l2.6 6 4.1 9.3L47 29.9l2 3.8 1 3.4.3 1h.7v-.5l.5-7.2 1-8.7 1-11.2.3-3.2 1.6-3.8 3-2L61 2.6l2 2.9-.3 1.8-1.1 7.7L59 27.1l-1.5 8.2h.9l1-1.1 4.1-5.4 6.9-8.6 3-3.5L77 13l2.3-1.8h4.3l3.1 4.7-1.4 4.9-4.4 5.6-3.7 4.7-5.3 7.1-3.2 5.7.3.4h.7l12-2.6 6.4-1.1 7.6-1.3 3.5 1.6.4 1.6-1.4 3.4-8.2 2-9.6 2-14.3 3.3-.2.1.2.3 6.4.6 2.8.2h6.8l12.6 1 3.3 2 1.9 2.7-.3 2-5.1 2.6-6.8-1.6-16-3.8-5.4-1.3h-.8v.4l4.6 4.5 8.3 7.5L89 80.1l.5 2.4-1.3 2-1.4-.2-9.2-7-3.6-3-8-6.8h-.5v.7l1.8 2.7 9.8 14.7.5 4.5-.7 1.4-2.6 1-2.7-.6-5.8-8-6-9-4.7-8.2-.5.4-2.9 30.2-1.3 1.5-3 1.2-2.5-2-1.4-3 1.4-6.2 1.6-8 1.3-6.4 1.2-7.9.7-2.6v-.2H49L43 72l-9 12.3-7.2 7.6-1.7.7-3-1.5.3-2.8L24 86l10-12.8 6-7.9 4-4.6-.1-.5h-.3L17.2 77.4l-4.7.6-2-2 .2-3 1-1 8-5.5Z" />
   </svg>
 );
 
+// A comment's text box. Typing "@" offers Claude to anyone who can tag it: Enter,
+// Tab or a click fills it in. The menu is portalled because some of these boxes
+// sit in panels that scroll and clip.
+function CommentInput({ c, canTag, inputRef, onChange, onKeyDown, ...props }) {
+  const ownRef = useRef(null);
+  const ref = inputRef || ownRef;
+  const id = useId();
+  const [menu, setMenu] = useState(null); // how much of the tag is typed, and where the box is
+  const look = () => {
+    const box = ref.current;
+    const typed = canTag && box.selectionStart === box.selectionEnd ? tagBeingTyped(box.value, box.selectionStart) : 0;
+    if (!typed) { setMenu(null); return; }
+    const { left, top, bottom, width } = (box.closest(".eon-pin-composer") || box).getBoundingClientRect();
+    setMenu({ typed, left, top, bottom, width });
+  };
+  // It follows the box. Closing here would let the next Enter send a half-typed tag.
+  useEffect(() => {
+    if (!menu) return undefined;
+    window.addEventListener("scroll", look, true);
+    return () => window.removeEventListener("scroll", look, true);
+  }, [menu]);
+  // Typed in rather than set, so undo still works and the caret stays put.
+  const pick = () => {
+    const box = ref.current;
+    const caret = box.selectionStart;
+    box.setSelectionRange(caret - menu.typed, box.value[caret] === " " ? caret + 1 : caret);
+    document.execCommand("insertText", false, "@claude ");
+  };
+  return (
+    <>
+      <Textarea {...props} ref={ref} onSelect={look} onBlur={() => setMenu(null)}
+        onChange={(event) => { onChange(event); look(); }}
+        onKeyDown={(event) => {
+          const takes = menu && !event.nativeEvent.isComposing && !event.shiftKey && ["Enter", "Tab", "Escape"].includes(event.key);
+          if (!takes) { onKeyDown?.(event); return; }
+          event.preventDefault();
+          event.stopPropagation();
+          if (event.key === "Escape") setMenu(null); else pick();
+        }}
+        aria-autocomplete={canTag ? "list" : undefined} aria-controls={menu ? id : undefined} aria-activedescendant={menu ? `${id}-claude` : undefined} />
+      {menu && createPortal(
+        <div id={id} className="eon-tag-menu" role="listbox" aria-label="Tag"
+          style={{
+            left: menu.left, width: menu.width, background: c.panel, boxShadow: hubShadow(c),
+            ...(menu.top > 60 ? { top: menu.top - 6, translate: "0 -100%" } : { top: menu.bottom + 6 }),
+          }}>
+          <button id={`${id}-claude`} type="button" className="eon-buttonish" role="option" aria-selected="true" tabIndex={-1}
+            onMouseDown={(event) => event.preventDefault()} onClick={pick} style={{ background: c.raised, color: c.text }}>
+            <ClaudeIcon size={16} /> Claude <span style={{ color: c.muted }}>Fixes it for you</span>
+          </button>
+        </div>,
+        document.body,
+      )}
+    </>
+  );
+}
+
 function CommentBubble({
-  c, comment, currentUserId, pinNumber, active, onSelect, stateMismatch, onJump, seeking, claude, onAskClaude, onToggleResolved,
+  c, comment, currentUserId, canTag, pinNumber, active, onSelect, stateMismatch, onJump, seeking, claude, onAskClaude, onToggleResolved,
   onToggleReaction, onReply, onEdit, onDelete, href, isReply = false, children,
 }) {
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -3131,7 +3189,7 @@ function CommentBubble({
   }, [comment.reactions, currentUserId]);
   const editor = (
     <div className="eon-comment-edit">
-      <Textarea value={draft} autoFocus maxLength={4000} aria-label={replying ? "Write a reply" : "Edit your comment"} placeholder={replying ? "Reply…" : undefined}
+      <CommentInput c={c} canTag={canTag} value={draft} autoFocus maxLength={4000} aria-label={replying ? "Write a reply" : "Edit your comment"} placeholder={replying ? "Reply…" : undefined}
         onChange={(event) => setDraft(event.target.value)}
         onKeyDown={(event) => {
           if (event.key === "Escape") { event.stopPropagation(); setMode(null); }
@@ -3152,7 +3210,7 @@ function CommentBubble({
         : undefined}
       style={{ opacity: comment.pending ? 0.6 : resolved ? 0.75 : 1, boxShadow: active ? `inset 2px 0 0 ${c.brand}` : "none", cursor: comment.anchor && onJump ? "pointer" : undefined }}>
       {byClaude
-        ? <ClaudeIcon size={isReply ? 20 : 32} />
+        ? <ClaudeIcon size={isReply ? 20 : 32} className="eon-comment-avatar" />
         : <ProfileIcon email={author.email} name={name} src={author.avatar_url} size={isReply ? 20 : 32} className="eon-comment-avatar" />}
       <div className="eon-comment-body">
         <div className="eon-comment-meta">
@@ -3343,7 +3401,7 @@ function PinRing({ c, x, y, onPick, onWrite, onSuggest, onCancel }) {
 }
 
 /* ---- Inline composer at the pin: type, Enter posts the anchored comment ---- */
-function PinComposer({ c, x, y, frameWidth, quote = "", below = null, onSubmit, onCancel }) {
+function PinComposer({ c, x, y, frameWidth, quote = "", below = null, canTag, onSubmit, onCancel }) {
   // With a quote this suggests copy: it starts from the original text, and
   // sends once the text is different.
   const [draft, setDraft] = useState(quote);
@@ -3364,7 +3422,7 @@ function PinComposer({ c, x, y, frameWidth, quote = "", below = null, onSubmit, 
         // A copy suggestion sits under the text it rewrites, so both stay in view.
         : { left: Math.max(4, Math.min(x, frameWidth - width - 4)), top: below, translate: "none", width, background: c.panel, borderColor: c.border }}>
       {quote && <del className="eon-pin-composer-quote" style={{ color: c.muted }}>{quote}</del>}
-      <Textarea ref={inputRef} value={draft} maxLength={quote ? 1000 : 4000} rows={2}
+      <CommentInput c={c} canTag={canTag} inputRef={inputRef} value={draft} maxLength={quote ? 1000 : 4000} rows={2}
         onChange={(event) => setDraft(event.target.value)}
         onKeyDown={(event) => {
           if (finePointer && event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
@@ -3396,7 +3454,7 @@ function emojiOnlyBody(body) {
 /* ---- Pins on the canvas: dots over the iframe at each anchored comment ---- */
 const PENDING_PIN_KEY = "pending";
 function PinOverlay({
-  c, pins, pendingAnchor, rects, scroll, vp, frameScale, activeAnchorId, currentUserId, onPickPin,
+  c, pins, pendingAnchor, rects, scroll, vp, frameScale, activeAnchorId, currentUserId, canTag, onPickPin,
   ringOpen, pinWriteOpen, onQuickComment, onWriteComment, onCancelRing,
   onSuggestCopy, onSuggestForPin, textSelection, onSuggestForSelection,
 }) {
@@ -3471,7 +3529,7 @@ function PinOverlay({
           )}
           {pinWriteOpen && (
             <PinComposer key={pendingAnchor.quote || ""} c={c} x={pendingPoint.left} y={pendingPoint.top} frameWidth={vp.w * frameScale}
-              quote={pendingAnchor.quote || ""} below={pendingBelow}
+              quote={pendingAnchor.quote || ""} below={pendingBelow} canTag={canTag && !pendingAnchor.quote}
               onSubmit={pendingAnchor.quote ? onSuggestCopy : onQuickComment} onCancel={onCancelRing} />
           )}
         </>

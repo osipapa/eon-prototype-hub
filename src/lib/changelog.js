@@ -30,7 +30,7 @@ export const CHANGELOG = [
           "Claude can read a prototype's comments through the hub connector, with what each pin points at.",
           "While Claude works on a comment it shows ⏳, then ✅ when it's done. Claude can also reply under it. Resolving stays with you.",
           "Claude replies with its own icon, in one-line roasts from an unhinged, drunk designer who swears a lot.",
-          "Admins can tag @claude in a comment to have Claude make the change. One session works per prototype, and later tags wait their turn.",
+          "Admins can tag @claude in a comment to have Claude make the change. Typing @ suggests it. One session works per prototype, and later tags wait their turn.",
           "Anyone can reply under a comment.",
         ],
       },

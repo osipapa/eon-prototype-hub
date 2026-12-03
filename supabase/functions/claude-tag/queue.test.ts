@@ -1,5 +1,5 @@
 import { assertEquals } from "jsr:@std/assert@1";
-import { splitTags, tagsClaude } from "../_shared/mention.js";
+import { splitTags, tagBeingTyped, tagsClaude } from "../_shared/mention.js";
 import { DONE, QUIET_MS, sessionRunning, type TaggedComment, threads, WORKING } from "./queue.ts";
 
 const NOW = Date.parse("2026-12-03T12:00:00Z");
@@ -12,6 +12,13 @@ Deno.test("only a real tag counts, wherever it sits", () => {
   for (const text of ["@claude fix this", "can you, @Claude?", "(@claude)", "thanks\n@claude."]) assertEquals(tagsClaude(text), true, text);
   for (const text of ["claude", "me@claude.ai", "ask @claude.ai", "@claudette", "", null]) assertEquals(tagsClaude(text), false, String(text));
   assertEquals(splitTags("Hey @claude go").filter((_: string, index: number) => index % 3 === 2), ["@claude"]);
+});
+
+Deno.test("a tag is offered while it's being typed, and only then", () => {
+  // "|" is the caret.
+  const typed = (text: string) => tagBeingTyped(text.replace("|", ""), text.indexOf("|"));
+  for (const [text, length] of [["@|", 1], ["@cl|", 3], ["make it blue @Cl|", 3], ["@cl| make it blue", 3], ["first line\n(@claud|)", 6]] as const) assertEquals(typed(text), length, text);
+  for (const text of ["|", "cl|", "@claude|", "@clau|de", "@clara|", "me@cl|", "@cl |", "@@|", "@cl ok|"]) assertEquals(typed(text), 0, text);
 });
 
 Deno.test("the first tag on a prototype starts a session", () => {
