@@ -105,3 +105,61 @@ Deno.test("empty HTML asks for no crop", () => {
   assertEquals(crop(""), ["0px", "0px"]);
   assertEquals(crop(undefined), ["0px", "0px"]);
 });
+
+Deno.test("a plain length on the root lowers the crop too", () => {
+  assertEquals(crop(sheet(`
+    :root { --safe-top: max(59px, env(safe-area-inset-top)); }
+    @media (pointer: coarse) { :root { --safe-top: 12px; } }
+  `)), ["12px", "0px"]);
+});
+
+Deno.test("a reserve the root drops to the bare inset crops nothing", () => {
+  assertEquals(crop(sheet(`
+    :root { --safe-bottom: max(34px, env(safe-area-inset-bottom)); }
+    @media (pointer: coarse) { :root { --safe-bottom: env(safe-area-inset-bottom, 0px); } }
+  `)), ["0px", "0px"]);
+});
+
+// One prototype lowers its reserve under html[data-runtime="standalone"] and
+// never sets the attribute. A state that may not be on can only say less.
+Deno.test("a reserve lowered behind a state the page may not be in is left out", () => {
+  assertEquals(crop(sheet(`
+    :root{--safe-top:max(59px,env(safe-area-inset-top,0px));--safe-bottom:max(34px,env(safe-area-inset-bottom,0px))}
+    @media(max-width:699px){
+      html[data-runtime="standalone"]{--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px)}
+    }
+  `)), ["59px", "34px"]);
+});
+
+Deno.test("a negated width query still reaches the phone", () => {
+  assertEquals(crop(sheet(`
+    :root { --safe-top: max(59px, env(safe-area-inset-top)); }
+    @media not all and (min-width: 700px) { :root { --safe-top: 10px; } }
+  `)), ["10px", "0px"]);
+});
+
+Deno.test("the reserve is read off the root, not off a component", () => {
+  assertEquals(crop(sheet(`
+    :root { --safe-bottom: max(34px, env(safe-area-inset-bottom)); }
+    .sheet { --safe-bottom: 4px; }
+  `)), ["0px", "34px"]);
+});
+
+// Three prototypes start from the device's own inset and raise it to the
+// mockup's at phone size. The crop runs inside that query, so the raise is
+// what applies there.
+Deno.test("a query that raises the reserve where the crop runs raises the crop", () => {
+  assertEquals(crop(sheet(`
+    :root{--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px)}
+    @media(max-width:600px){
+      :root{--safe-top:max(59px,env(safe-area-inset-top,0px));--safe-bottom:max(34px,env(safe-area-inset-bottom,0px))}
+    }
+  `)), ["59px", "34px"]);
+});
+
+Deno.test("a raise the phone may miss is not counted on", () => {
+  assertEquals(crop(sheet(`
+    :root { --safe-top: 10px; }
+    @media (min-width: 430px) { :root { --safe-top: max(59px, env(safe-area-inset-top)); } }
+  `)), ["10px", "0px"]);
+});

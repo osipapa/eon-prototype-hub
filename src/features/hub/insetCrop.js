@@ -36,37 +36,113 @@ function mediaBlocks(html) {
   return blocks;
 }
 
+const branches = (query) => query.split(",").filter((branch) => !/\bnot\b/i.test(branch));
+const conditions = (branch) => [...branch.matchAll(/\(([^)]*)\)/g)].map((match) => match[1].trim());
+
 // A query whose every branch waits for a window wider than the crop's own
 // breakpoint can never apply where the crop runs, so what it reserves there
-// says nothing about the phone.
-function tooWideForCrop(query) {
-  return query.split(",").every((branch) => [
+// says nothing about the phone. `not` turns the test around, so leave those in.
+function neverOnPhone(query) {
+  const reachable = branches(query);
+  return reachable.length > 0 && reachable.every((branch) => [
     ...branch.matchAll(/(?:min-width\s*:|width\s*>=)\s*(\d+(?:\.\d+)?)px/gi),
   ].some((match) => Number(match[1]) > CROP_MAX_WIDTH));
 }
 
-// The floor a prototype reserves is not always the one written at the top of
-// the file: a media query can redefine the custom property that holds it, and
-// then the hub cropped a strip the prototype no longer leaves blank — 47px off
-// the top of every screen, in the case this guards against. So a property's
-// smallest definition is all the crop may take. A floor written straight into
-// a declaration has no such second reading, and still counts as it did.
-export function insetCropStyle(html = "") {
-  const wide = mediaBlocks(html).filter((block) => tooWideForCrop(block.query));
-  const onPhone = (index) => !wide.some((block) => index >= block.start && index < block.end);
-  const cropFor = (side, inset) => {
-    const floors = [...html.matchAll(new RegExp(
-      `(?:(--[a-z0-9-]+)\\s*:\\s*)?max\\(\\s*(\\d+(?:\\.\\d+)?)px\\s*,\\s*(?:calc\\(\\s*)?env\\(\\s*safe-area-inset-${side}`,
-      "gi",
-    ))].filter((match) => onPhone(match.index));
-    const byProperty = new Map();
-    floors.forEach(([, property, floor]) => {
-      if (property) byProperty.set(property, [...(byProperty.get(property) || []), Number(floor)]);
+// A query that holds wherever the crop runs. Full view only crops a phone, so
+// a coarse pointer and a width under the breakpoint are given; a min-width is
+// not, since phones come narrower than most of them.
+function alwaysOnPhone(query) {
+  return branches(query).some((branch) => {
+    const parts = conditions(branch);
+    return parts.length > 0 && parts.every((condition) => {
+      const width = condition.match(/^(?:max-width\s*:|width\s*<=)\s*(\d+(?:\.\d+)?)px$/i);
+      if (width) return Number(width[1]) >= CROP_MAX_WIDTH;
+      return /^pointer\s*:\s*coarse$/i.test(condition) || /^hover\s*:\s*none$/i.test(condition);
     });
-    // Only a property that reserves the whole strip somewhere is holding it.
-    const reserves = [...byProperty.values()].filter((values) => Math.max(...values) >= inset);
-    if (reserves.length) return Math.min(inset, ...reserves.map((values) => Math.min(...values)));
-    return floors.some(([, , floor]) => Number(floor) >= inset) ? inset : 0;
+  });
+}
+
+// The selector a declaration sits under, read back from the brace that opens
+// its block: whatever follows the rule before it, the at-rule around it, or
+// the <style> tag the sheet opens with.
+function selectorFor(html, index) {
+  const open = html.lastIndexOf("{", index);
+  if (open < 0) return "";
+  const start = Math.max(
+    html.lastIndexOf("}", open),
+    html.lastIndexOf("{", open - 1),
+    html.lastIndexOf(";", open),
+    html.lastIndexOf(">", open),
+  );
+  return html.slice(start + 1, open).replace(/\/\*[\s\S]*?\*\//g, "").trim();
+}
+
+// A page's own reserve is set on the root. A declaration behind a state that
+// may never be on — html[data-runtime="standalone"] in one prototype, where
+// nothing ever sets the attribute — can only say less than the root does.
+const ROOT_SELECTOR = /^(?::root|html|body|\*)$/;
+const onRoot = (selector) => selector.split(",").every((part) => ROOT_SELECTOR.test(part.trim()));
+
+const floorPattern = (side, flags) => new RegExp(
+  `max\\(\\s*(\\d+(?:\\.\\d+)?)px\\s*,\\s*(?:calc\\(\\s*)?env\\(\\s*safe-area-inset-${side}`,
+  flags,
+);
+
+// What a value leaves blank: a max() floor over the inset, or a plain length.
+// Anything else the crop can't read, and reading it as nothing only costs a
+// band — reading it as more than it is costs content.
+function floorOf(value, side) {
+  const floor = value.match(floorPattern(side, "i"));
+  if (floor) return Number(floor[1]);
+  const length = value.trim().match(/^(\d+(?:\.\d+)?)px$/);
+  return length ? Number(length[1]) : 0;
+}
+
+// The floor a prototype reserves is not always the one written at the top of
+// the file: media queries move it either way. One prototype starts at the
+// device's own inset and raises it to the mockup's at phone size; another
+// started at the mockup's and dropped it to 12px on touch, which the hub read
+// as 59px and cut 47px off the top of every screen.
+//
+// So where the root holds the reserve in a custom property, follow that
+// property down the document: a query that holds wherever the crop runs
+// settles the value, and one that merely might lowers it if it is smaller.
+export function insetCropStyle(html = "") {
+  const blocks = mediaBlocks(html);
+  const around = (index) => blocks.filter((block) => index >= block.start && index < block.end);
+  const scopeOf = (match) => {
+    const enclosing = around(match.index);
+    return {
+      reachable: !enclosing.some((block) => neverOnPhone(block.query)),
+      settles: enclosing.every((block) => alwaysOnPhone(block.query)),
+    };
+  };
+  const rootDeclarations = (pattern) => [...html.matchAll(pattern)]
+    .filter((match) => onRoot(selectorFor(html, match.index)))
+    .map((match) => ({ match, ...scopeOf(match) }))
+    .filter((declaration) => declaration.reachable);
+
+  const cropFor = (side, inset) => {
+    // The properties the root sets to the whole strip somewhere: one of them
+    // is this side's reserve.
+    const held = new Set(rootDeclarations(new RegExp(`(--[a-z0-9-]+)\\s*:\\s*${floorPattern(side, "").source}`, "gi"))
+      .filter(({ match }) => Number(match[2]) >= inset)
+      .map(({ match }) => match[1]));
+    const floors = [...held].map((property) => {
+      let settled = 0;
+      let perhaps = [];
+      rootDeclarations(new RegExp(`${property}\\s*:\\s*([^;}]*)`, "gi")).forEach(({ match, settles }) => {
+        const floor = floorOf(match[1], side);
+        if (settles) { settled = floor; perhaps = []; } else perhaps.push(floor);
+      });
+      return Math.min(settled, ...perhaps);
+    });
+    if (floors.length) return Math.min(inset, ...floors);
+    // No property holds it: any floor deep in the page will do, as before.
+    return [...html.matchAll(floorPattern(side, "gi"))]
+      .some((match) => Number(match[1]) >= inset && !around(match.index).some((block) => neverOnPhone(block.query)))
+      ? inset : 0;
   };
   return {
     "--crop-top": `${cropFor("top", MOBILE_SAFE_AREA.top)}px`,
