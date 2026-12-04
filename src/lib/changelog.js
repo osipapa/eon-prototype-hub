@@ -19,6 +19,18 @@ export const GROUP_ORDER = ["New", "Design", "Behavior", "Under the hood", "Fixe
 
 export const CHANGELOG = [
   {
+    date: "2026-12-04",
+    title: "Full view on a phone crops only what a prototype actually reserves",
+    groups: [
+      {
+        label: "Fixes",
+        items: [
+          "Full view on a phone no longer crops more off a prototype than it reserves. One that lowered its own safe-area inset on touch lost 47px from the top of every screen and 22px from anything sitting on the bottom edge.",
+        ],
+      },
+    ],
+  },
+  {
     date: "2026-12-03",
     title: "Comments open the popup they were left in, and Claude can work through them",
     image: "changelog/2026-12-03-claude-comments.png",

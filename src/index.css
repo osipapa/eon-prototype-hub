@@ -872,7 +872,8 @@ button.eon-save-state { cursor: pointer; }
 /* A phone browser keeps its status bar and toolbar outside the page, so the
    strips a prototype reserves for the mockup's island and home indicator
    (--crop-*, from insetCropStyle) slide out of view instead of showing as
-   bands. */
+   bands. The width below is CROP_MAX_WIDTH in insetCrop.js, which reads a
+   prototype's reserve only from rules that can apply here: keep them in step. */
 @media (max-width: 500px) {
   .eon-touch-full-frame, .eon-mirror-frame { position: absolute; top: calc(-1 * var(--crop-top, 0px)); left: 0; height: calc(100% + var(--crop-top, 0px) + var(--crop-bottom, 0px)); }
 }
