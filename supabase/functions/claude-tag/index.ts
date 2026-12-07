@@ -94,11 +94,11 @@ Deno.serve(async (req: Request) => {
   if (body.action === "status") return json((await lookup(user.id, isAdmin)).status);
   if (body.action === "save") {
     const id = routineId(body.fire_url);
-    if (!id) return json({ error: "That isn't a fire URL. Copy it from the task's API trigger." }, 400);
+    if (!id) return json({ error: "That's not a fire URL. Copy it from the task's API section." }, 400);
     const token = String(body.token ?? "").trim();
-    if (!validToken(token)) return json({ error: "That isn't an API trigger token. It starts with sk-ant-." }, 400);
+    if (!validToken(token)) return json({ error: "That's not the task's token. It starts with sk-ant-." }, 400);
     const key = await sealingKey(Deno.env.get("CLAUDE_TASK_KEY"));
-    if (!key) return json({ error: "The hub can't store tokens yet. A hub admin needs to set CLAUDE_TASK_KEY." }, 503);
+    if (!key) return json({ error: "The hub can't store tokens yet. Ask a hub admin." }, 503);
     const { error } = await service().from("claude_tasks").upsert({
       profile_id: user.id,
       routine_id: id,
@@ -122,7 +122,7 @@ Deno.serve(async (req: Request) => {
     .eq("id", body.comment_id ?? "").maybeSingle();
   if (!comment || comment.author_id !== user.id || !tagsClaude(comment.body)) return json({ error: "no such tag" }, 404);
   const { task } = await lookup(user.id, isAdmin);
-  if (!task) return off("Set up @claude first. Open Connect Claude (the plug in the sidebar), then @claude.");
+  if (!task) return off("Set up @claude first. It's in Connect Claude, the plug in the sidebar.");
   // The hourglass goes on first: it is also this comment's place in the queue. A
   // reply to something already done opens it again.
   const thread: string = comment.anchor?.reply_to ?? comment.id;
@@ -149,6 +149,6 @@ Deno.serve(async (req: Request) => {
   if (started.url !== undefined) return json({ state: "started", url: started.url });
   await unmark(WORKING);
   // The task or its token is gone (deleted, regenerated): only a new one helps.
-  if ([401, 403, 404].includes(started.status)) return off("Your @claude task didn't accept its token. Paste a new one in Connect Claude, then @claude.");
+  if ([401, 403, 404].includes(started.status)) return off("Your @claude token stopped working. Paste a new one in Connect Claude.");
   return off("Claude couldn't start.", true);
 });

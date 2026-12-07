@@ -1989,7 +1989,7 @@ function WorkspaceSidebar({
         {view === "stories" && (
           <div className="eon-sidebar-tools">
             <button data-tutorial="setup-prompt" className="eon-buttonish eon-sidebar-setup" type="button" onClick={copySetupPrompt}
-              title="Copy the prompt that teaches an AI how to build for this hub"
+              title="Copy the prompt that teaches Claude to build for this hub"
               style={{ color: copiedPrompt ? c.brand : c.muted }}>
               {copiedPrompt ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
               {copiedPrompt ? "Copied setup prompt" : "Copy setup prompt"}
@@ -3850,7 +3850,7 @@ function NewPrototypeDialog({ c, groups, restoreFocus, onClose, onCreate }) {
               </label>
             </div>
             <span style={{ fontSize: 11, color: c.muted, lineHeight: 1.5 }}>
-              "Copy setup prompt" gives an AI the theming rules, states, and media tokens such as <code style={{ color: c.text }}>{"{{heroImage}}"}</code>.
+              "Copy setup prompt" gives Claude the theming rules, states, and media tokens like <code style={{ color: c.text }}>{"{{heroImage}}"}</code>.
             </span>
           </div>
         </div>

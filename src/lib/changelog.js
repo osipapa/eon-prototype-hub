@@ -20,15 +20,16 @@ export const GROUP_ORDER = ["New", "Design", "Behavior", "Under the hood", "Fixe
 export const CHANGELOG = [
   {
     date: "2026-12-07",
-    title: "Claude fixes comments, and anyone can set up @claude on their own plan",
+    title: "Claude fixes comments, and anyone can set up @claude",
     image: "changelog/2026-12-07-claude-tag-setup.png",
-    imageAlt: "The @claude tab in Connect Claude. Connect on claude.ai, send Claude the setup message, then paste the task's fire URL and token.",
+    imageAlt: "The @claude tab in Connect Claude.",
     groups: [
       {
         label: "New",
         items: [
-          "Connect Claude has a new Comments tab. It shows how to get your own Claude to fix a prototype's comments, with a prompt to copy.",
-          "Anyone can set up @claude from the new @claude tab. Send Claude one setup message and it creates the task on your own account. Your tags then run on your own Claude plan and edit as you. The hub keeps your token encrypted and never shows it again.",
+          "A Comments tab in Connect Claude shows how to get Claude to fix a prototype's comments.",
+          "Anyone can set up @claude now. Send Claude one message, paste two values into the hub, and your tags run on your own Claude plan.",
+          "Hub copy talks about Claude, not \"an AI\".",
         ],
       },
     ],

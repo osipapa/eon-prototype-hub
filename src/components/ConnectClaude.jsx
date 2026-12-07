@@ -161,7 +161,7 @@ function TagArt({ c }) {
       <span className="eon-art-bubble" style={{ background: c.panel, color: c.text }}>
         <strong style={{ color: c.brand }}>@claude</strong> make Continue the primary button  ⏳
       </span>
-      <span className="eon-art-bubble is-reply" style={{ background: c.active, color: c.secondary }}>Runs on your Claude plan, as you</span>
+      <span className="eon-art-bubble is-reply" style={{ background: c.active, color: c.secondary }}>Runs on your plan</span>
     </div>
   );
 }
@@ -205,11 +205,11 @@ function TaskSetup({ c, task, setTask }) {
   const showForm = task && (!own || replacing);
   const dot = (color) => <span className="eon-connect-dot" style={{ background: color }} aria-hidden="true" />;
   let state = null;
-  if (!task) state = <p style={{ color: c.muted }}>Checking your setup…</p>;
-  else if (own) state = <p className="eon-connect-status">{dot("#40C65A")}Ready. Your task, token ending {task.hint}, saved {savedOn(task.saved_at)}.</p>;
-  else if (task.source === "shared") state = <p className="eon-connect-status">{dot("#40C65A")}Ready. Your tags use the first @claude task you set up. Save one here to replace it.</p>;
-  else if (task.unreadable) state = <p className="eon-connect-status">{dot("#F69800")}Paste your token again. The hub can't read the saved one.</p>;
-  else if (task.failed) state = <p className="eon-connect-status">{dot("#F69800")}Couldn't check your setup. You can still save it.</p>;
+  if (!task) state = <p style={{ color: c.muted }}>Checking…</p>;
+  else if (own) state = <p className="eon-connect-status">{dot("#40C65A")}Set up. Token ending {task.hint}, saved {savedOn(task.saved_at)}.</p>;
+  else if (task.source === "shared") state = <p className="eon-connect-status">{dot("#40C65A")}Set up with your first @claude task.</p>;
+  else if (task.unreadable) state = <p className="eon-connect-status">{dot("#F69800")}Paste your token again.</p>;
+  else if (task.failed) state = <p className="eon-connect-status">{dot("#F69800")}Couldn't check. You can still save.</p>;
 
   return (
     <div className="eon-task-setup" aria-live="polite">
@@ -247,7 +247,7 @@ function TaskSetup({ c, task, setTask }) {
           </div>
         </form>
       )}
-      <p style={{ color: c.muted }}>Each tag runs on your Claude plan and edits as you. The hub keeps your token encrypted on its server and never shows it again.</p>
+      <p style={{ color: c.muted }}>Your tags run on your own Claude plan. The hub stores your token encrypted.</p>
     </div>
   );
 }
@@ -264,7 +264,7 @@ function TerminalArt({ c, lines }) {
 
 const STEPS = {
   app: [
-    { title: "Open Settings → Connectors", art: SettingsArt, body: () => <p>In the Claude app or on claude.ai, then choose Add custom connector.</p> },
+    { title: "Open Settings → Connectors", art: SettingsArt, body: () => <p>In the Claude app or claude.ai. Choose Add custom connector.</p> },
     {
       title: "Paste the Eon Hub URL",
       art: FormArt,
@@ -275,8 +275,8 @@ const STEPS = {
         </>
       ),
     },
-    { title: "Connect, then Allow", art: ConsentArt, body: () => <p>The hub opens. Sign in if it asks, then Allow.</p> },
-    { title: "Ask Claude", art: ChatArt, body: () => <p>Try “Use Eon Hub to list prototypes”, then ask for an edit.</p> },
+    { title: "Connect, then Allow", art: ConsentArt, body: () => <p>Sign in if asked, then press Allow.</p> },
+    { title: "Ask Claude", art: ChatArt, body: () => <p>Try "Use Eon Hub to list prototypes". Then ask for a change.</p> },
   ],
   code: [
     {
@@ -294,40 +294,40 @@ const STEPS = {
       art: (props) => <TerminalArt {...props} lines={[["> /mcp", false], ["  eon-hub · needs sign-in", false], ["  ❯ Authenticate", true]]} />,
       body: () => <p>Start claude, run /mcp, pick eon-hub, and choose Authenticate.</p>,
     },
-    { title: "Allow in the browser", art: ConsentArt, body: () => <p>The hub opens. Sign in if it asks, then Allow.</p> },
+    { title: "Allow in the browser", art: ConsentArt, body: () => <p>Sign in if asked, then press Allow.</p> },
     {
       title: "Ask Claude",
       art: (props) => <TerminalArt {...props} lines={[["> use eon-hub to list", false], ["  prototypes", false], ["● eon-hub · list_prototypes", true]]} />,
-      body: () => <p>Try “use eon-hub to list prototypes”, then ask for an edit.</p>,
+      body: () => <p>Try "use eon-hub to list prototypes". Then ask for a change.</p>,
     },
   ],
   comments: [
-    { title: "Connect Claude once", art: ConnectedArt, body: () => <p>Follow the Claude app or Claude Code steps. Fixing comments works in both.</p> },
-    { title: "Pin your feedback", art: PinArt, body: () => <p>Comment on the prototype in the hub and say what should change. One change per comment works best.</p> },
+    { title: "Connect Claude", art: ConnectedArt, body: () => <p>Do the Claude app or Claude Code tab first.</p> },
+    { title: "Leave comments", art: PinArt, body: () => <p>Pin them on the prototype. One change per comment.</p> },
     {
       title: "Ask Claude to fix them",
       art: FixChatArt,
       body: (c) => (
         <>
-          <p>Paste this and swap in the prototype's name:</p>
+          <p>Send Claude this, with the prototype's name:</p>
           <CopyField c={c} label="prompt" value={FIX_PROMPT} />
         </>
       ),
     },
-    { title: "Check, then resolve", art: DoneArt, body: () => <p>Each comment shows ⏳ while Claude works, then ✅ and a reply saying what changed. Check it, then resolve the comment yourself.</p> },
+    { title: "Check, then resolve", art: DoneArt, body: () => <p>⏳ means Claude is on it. ✅ and a reply mean it's done. Check the change, then resolve.</p> },
   ],
   tag: [
-    { title: "Connect Eon Hub on claude.ai", art: ConnectedArt, body: () => <p>Do the Claude app tab first. The task uses your claude.ai connectors.</p> },
+    { title: "Connect on claude.ai", art: ConnectedArt, body: () => <p>Do the Claude app tab first.</p> },
     {
-      title: "Let Claude create the task",
+      title: "Send Claude this message",
       art: SetupChatArt,
       body: (c) => (
         <>
-          <p>Copy this message and send it to Claude Code. It creates the same task the hub already runs, on your own account.</p>
-          <CopyField c={c} label="setup message" value={SETUP_MESSAGE} display="Setup message for @claude" />
+          <p>Paste it into Claude Code. It sets up @claude on your account.</p>
+          <CopyField c={c} label="setup message" value={SETUP_MESSAGE} display="Setup message" />
           <p>
-            No Claude Code? On claude.ai open <a href="https://claude.ai/code/routines" target="_blank" rel="noreferrer" style={{ color: c.brand }}>Scheduled tasks</a>,
-            choose New task, then Create with Claude, and send it there.
+            No Claude Code? Use <a href="https://claude.ai/code/routines" target="_blank" rel="noreferrer" style={{ color: c.brand }}>Scheduled tasks</a> on
+            claude.ai, then New task → Create with Claude.
           </p>
         </>
       ),
@@ -335,7 +335,7 @@ const STEPS = {
     {
       title: "Copy the fire URL and token",
       art: TriggerArt,
-      body: () => <p>Open the task and choose Edit. Under API, copy the fire URL, then the token. No API there yet? Press + next to Trigger, choose API and save. If the token shows masked, press Regenerate and copy the new one.</p>,
+      body: () => <p>Open the new task and press Edit. Both are under API. Token hidden? Press Regenerate. No API section? Add it with + next to Trigger.</p>,
     },
     { title: "Paste them here", art: TagArt, body: (c, ctx) => <TaskSetup c={c} task={ctx.task} setTask={ctx.setTask} /> },
   ],
@@ -351,7 +351,7 @@ function SignInStatus({ c, status, isAdmin }) {
     );
   }
   if (status !== "off" && status !== "no-registration") return null;
-  const title = status === "off" ? "Claude sign-in isn’t on yet." : "Almost: Claude can’t register itself yet.";
+  const title = status === "off" ? "Claude sign-in is off." : "Claude can't register yet.";
   const adminFix = status === "off"
     ? "In Supabase, open Authentication → OAuth Server, turn it on, set the authorization path to /oauth/consent/, and allow dynamic client registration."
     : "In Supabase, open Authentication → OAuth Server and turn on dynamic client registration.";
@@ -360,7 +360,7 @@ function SignInStatus({ c, status, isAdmin }) {
       <span className="eon-connect-dot" style={{ background: "#F69800" }} aria-hidden="true" />
       <p>
         <strong style={{ color: c.text }}>{title}</strong>{" "}
-        {isAdmin ? adminFix : "Ask a hub admin to finish setup, then come back here."}
+        {isAdmin ? adminFix : "Ask a hub admin to finish setup."}
       </p>
     </div>
   );
@@ -414,7 +414,7 @@ function ConnectClaudeDialog({ c, isAdmin, initialPlatform, onClose }) {
           </span>
           <div className="eon-changelog-heading">
             <strong id="eon-connect-title" style={{ color: c.text }}>Connect Claude</strong>
-            <span style={{ color: c.muted }}>Edit prototypes from your own Claude, as you.</span>
+            <span style={{ color: c.muted }}>Use your Claude to edit prototypes.</span>
           </div>
           <button className="eon-buttonish eon-icon-button eon-changelog-close" type="button" onClick={onClose}
             aria-label="Close" style={{ background: c.raised, color: c.muted, boxShadow: "var(--shadow-surface)" }}>
@@ -437,7 +437,7 @@ function ConnectClaudeDialog({ c, isAdmin, initialPlatform, onClose }) {
               <span className="eon-connect-dot" style={{ background: "#F69800" }} aria-hidden="true" />
               <p>
                 <strong style={{ color: c.text }}>Not ready yet.</strong>{" "}
-                {isAdmin ? "The hub can't store tokens until its CLAUDE_TASK_KEY secret is set." : "A hub admin needs to finish setup first."} Wait before you make a token.
+                {isAdmin ? "Set the CLAUDE_TASK_KEY secret first." : "Ask a hub admin to finish setup."}
               </p>
             </div>
           )}
@@ -462,12 +462,12 @@ function ConnectClaudeDialog({ c, isAdmin, initialPlatform, onClose }) {
           </ol>
           {platform === "comments" && (
             <p className="eon-connect-note" style={{ background: c.raised, borderColor: c.border, color: c.secondary }}>
-              You can also tag @claude in a comment, and Claude makes the change by itself on your own Claude plan.{" "}
+              Or tag @claude in a comment and it fixes it for you.{" "}
               <button type="button" className="eon-buttonish eon-inline-link" onClick={() => setPlatform("tag")} style={{ color: c.brand }}>Set up @claude</button>
             </p>
           )}
           <p style={{ color: c.muted }}>
-            Claude can list, read, search, and edit prototype HTML, work through review comments, and read the Eon Design pages (tokens, spacing, Linear, tracking) to build with the right values. Everyone sees its edits live, and it can restore any of the last 30 saved revisions.
+            Claude can read and edit prototypes, fix comments, and use the Eon Design pages. Everyone sees its edits live, and you can restore the last 30 versions.
           </p>
         </div>
       </div>
