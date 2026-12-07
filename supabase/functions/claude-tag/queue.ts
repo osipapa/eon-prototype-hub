@@ -1,4 +1,4 @@
-// One Claude session per prototype. A tagged comment gets an hourglass when it
+// One Claude session per person per prototype. A tagged comment gets an hourglass when it
 // is sent and a check mark when Claude is done with it (hub-mcp swaps them). An
 // older one still waiting means a session is already there, and that session
 // comes to the newer ones before it stops.

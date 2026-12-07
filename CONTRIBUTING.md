@@ -95,14 +95,17 @@ The server is `supabase/functions/hub-mcp` (deploy with `verify_jwt: false`).
 
 **Fix comments with your own Claude** (anyone): once connected, ask "Use Eon Hub to fix
 the open comments on <prototype>". Claude marks each ⏳, makes the change, then ✅ with a
-reply; people resolve after checking. Connect Claude → Fix comments walks through it.
+reply; people resolve after checking. Connect Claude → Comments walks through it.
 
-**@claude in a comment** (admins only) starts a Claude cloud session that does what
-the comment asks, through the same connector. `supabase/functions/claude-tag` starts
-it, one session per prototype. It needs two function secrets: `CLAUDE_ROUTINE_ID` (a
-cloud task from claude.ai/code/routines) and `CLAUDE_ROUTINE_TOKEN` (that task's API
-trigger token). Only the person who owns that task can be the admin tagging: the
-session is signed in as them and looks for their hourglass.
+**@claude in a comment** (admins) starts the tagger's own Claude cloud task, so it runs
+on their Claude plan and edits as them: one session per person per prototype. Each admin
+sets it up once in Connect Claude → @claude: a scheduled task at claude.ai/code with the
+instructions from `TASK_INSTRUCTIONS` (`src/lib/claudeConnect.js`), Eon Hub as its only
+connector, and an API trigger whose fire URL and token they paste into the hub.
+`supabase/functions/claude-tag` keeps the token sealed (AES-GCM, key `CLAUDE_TASK_KEY`,
+bound to the person) in `claude_tasks`, a table only that function can read. The hub's
+original task (`CLAUDE_ROUTINE_ID` / `CLAUDE_ROUTINE_TOKEN`) still runs for its owner,
+`CLAUDE_ROUTINE_OWNER` (a profile id), until they save their own.
 
 ## Guardrails
 

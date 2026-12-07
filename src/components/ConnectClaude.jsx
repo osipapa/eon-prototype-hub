@@ -3,16 +3,18 @@ import { createPortal } from "react-dom";
 import { Check, Copy, Plug, X } from "lucide-react";
 import { tabsStyle } from "@/features/hub/prototypes";
 import { copyText } from "@/lib/uiState";
-import { CLAUDE_CODE_COMMAND, CONNECTOR_URL, fetchSignInStatus } from "@/lib/claudeConnect";
+import { CLAUDE_CODE_COMMAND, CONNECTOR_URL, TASK_INSTRUCTIONS, TASK_NAME, fetchSignInStatus } from "@/lib/claudeConnect";
+import { claudeTask } from "@/lib/data";
 
 const PLATFORMS = [
   { key: "app", label: "Claude app" },
   { key: "code", label: "Claude Code" },
-  { key: "comments", label: "Fix comments" },
+  { key: "comments", label: "Comments" },
+  { key: "tag", label: "@claude", admin: true },
 ];
 const FIX_PROMPT = "Use Eon Hub to fix the open comments on [prototype name]";
 
-function CopyField({ c, label, value }) {
+function CopyField({ c, label, value, display }) {
   const [copied, setCopied] = useState(false);
   const buttonRef = useRef(null);
   const copy = async () => {
@@ -26,7 +28,9 @@ function CopyField({ c, label, value }) {
   };
   return (
     <div className="eon-connect-field" style={{ background: c.raised, borderColor: c.border }}>
-      <code style={{ color: c.text }}>{value}</code>
+      {display
+        ? <span className="eon-connect-field-label" style={{ color: c.secondary }}>{display}</span>
+        : <code style={{ color: c.text }}>{value}</code>}
       <button ref={buttonRef} className="eon-buttonish eon-icon-button" type="button" onClick={copy}
         aria-label={copied ? `${label} copied` : `Copy ${label}`} title={copied ? "Copied" : "Copy"}
         style={{ color: copied ? c.brand : c.muted }}>
@@ -130,6 +134,136 @@ function DoneArt({ c }) {
   );
 }
 
+function TaskArt({ c }) {
+  return (
+    <div className="eon-art-form">
+      <span style={{ color: c.muted }}>Name</span>
+      <span className="eon-art-input" style={{ borderColor: c.border, color: c.text }}>{TASK_NAME}</span>
+      <span style={{ color: c.muted }}>Steps</span>
+      <span className="eon-art-input" style={{ borderColor: c.brand, color: c.secondary }}>You fix design feedback…</span>
+      <span style={{ color: c.muted }}>Uses</span>
+      <span className="eon-art-input" style={{ borderColor: c.border, color: c.text }}>Eon Hub</span>
+    </div>
+  );
+}
+
+function TriggerArt({ c }) {
+  return (
+    <div className="eon-art-form">
+      <span style={{ color: c.muted }}>Fire URL</span>
+      <span className="eon-art-input" style={{ borderColor: c.brand, color: c.text }}>…/routines/trig_…/fire</span>
+      <span style={{ color: c.muted }}>Token</span>
+      <span className="eon-art-input" style={{ borderColor: c.brand, color: c.text }}>sk-ant-•••••••</span>
+      <span className="eon-art-button" style={{ background: c.text, color: c.nav }}>Generate</span>
+    </div>
+  );
+}
+
+function TagArt({ c }) {
+  return (
+    <div className="eon-art-chat">
+      <span className="eon-art-bubble" style={{ background: c.panel, color: c.text }}>
+        <strong style={{ color: c.brand }}>@claude</strong> make Continue the primary button  ⏳
+      </span>
+      <span className="eon-art-bubble is-reply" style={{ background: c.active, color: c.secondary }}>Runs on your Claude plan, as you</span>
+    </div>
+  );
+}
+
+const savedOn = (iso) => new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+
+// Dev preview: ?claude-task=own|shared|none shows that state without the server.
+const PREVIEW_TASKS = {
+  own: { ready: true, source: "own", hint: "Q7xa", saved_at: "2026-12-07T10:00:00Z" },
+  shared: { ready: true, source: "shared" },
+  none: { ready: false, source: null },
+};
+
+// Where your own @claude task stands, and the fields to paste it into. The
+// token goes to the hub's server once and is never shown again.
+function TaskSetup({ c }) {
+  const forced = import.meta.env.DEV ? PREVIEW_TASKS[new URLSearchParams(window.location.search).get("claude-task")] : null;
+  const [task, setTask] = useState(forced ?? null);
+  const [replacing, setReplacing] = useState(false);
+  const [fireUrl, setFireUrl] = useState("");
+  const [token, setToken] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (forced) return undefined;
+    let stale = false;
+    claudeTask().then((value) => { if (!stale) setTask(value); })
+      .catch(() => { if (!stale) setTask({ ready: false, source: null, failed: true }); });
+    return () => { stale = true; };
+  }, []);
+
+  const run = async (action, fields) => {
+    setBusy(true);
+    setError("");
+    try {
+      setTask(await claudeTask(action, fields));
+      setFireUrl("");
+      setToken("");
+      setReplacing(false);
+    } catch (problem) {
+      setError(problem.message || "Something went wrong. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const own = task?.ready && task.source === "own";
+  const showForm = task && (!own || replacing);
+  const dot = (color) => <span className="eon-connect-dot" style={{ background: color }} aria-hidden="true" />;
+  let state = null;
+  if (!task) state = <p style={{ color: c.muted }}>Checking your setup…</p>;
+  else if (own) state = <p className="eon-connect-status">{dot("#40C65A")}Ready: your task, token ending {task.hint}, saved {savedOn(task.saved_at)}.</p>;
+  else if (task.source === "shared") state = <p className="eon-connect-status">{dot("#40C65A")}Ready on the hub’s original task. Save your own to replace it.</p>;
+  else if (task.unreadable) state = <p className="eon-connect-status">{dot("#F69800")}Paste your token again: the hub can’t read the saved one.</p>;
+  else if (task.failed) state = <p className="eon-connect-status">{dot("#F69800")}Couldn’t check your setup. You can still save it.</p>;
+
+  return (
+    <div className="eon-task-setup" aria-live="polite">
+      {state}
+      {own && !replacing && (
+        <div className="eon-task-actions">
+          <button type="button" className="eon-buttonish eon-task-button" disabled={busy} onClick={() => setReplacing(true)}
+            style={{ background: c.raised, borderColor: c.border, color: c.text }}>Replace</button>
+          <button type="button" className="eon-buttonish eon-task-button" disabled={busy} onClick={() => run("remove")}
+            style={{ background: "transparent", borderColor: c.border, color: c.muted }}>Remove</button>
+        </div>
+      )}
+      {showForm && (
+        <form className="eon-task-form" onSubmit={(event) => { event.preventDefault(); run("save", { fire_url: fireUrl, token }); }}>
+          <label style={{ color: c.secondary }}>
+            Fire URL
+            <input className="eon-task-input" required value={fireUrl} onChange={(event) => setFireUrl(event.target.value)}
+              placeholder="https://api.anthropic.com/v1/claude_code/routines/trig_…/fire" autoComplete="off" spellCheck={false}
+              style={{ background: c.raised, borderColor: c.border, color: c.text }} />
+          </label>
+          <label style={{ color: c.secondary }}>
+            Token
+            <input className="eon-task-input" required type="password" value={token} onChange={(event) => setToken(event.target.value)}
+              placeholder="sk-ant-…" autoComplete="off" spellCheck={false}
+              style={{ background: c.raised, borderColor: c.border, color: c.text }} />
+          </label>
+          {error && <p role="alert" style={{ color: "#F69800" }}>{error}</p>}
+          <div className="eon-task-actions">
+            <button type="submit" className="eon-buttonish eon-task-button is-primary" disabled={busy}
+              style={{ background: c.text, borderColor: c.text, color: c.nav }}>{busy ? "Saving…" : "Save"}</button>
+            {replacing && (
+              <button type="button" className="eon-buttonish eon-task-button" disabled={busy} onClick={() => { setReplacing(false); setError(""); setToken(""); }}
+                style={{ background: "transparent", borderColor: c.border, color: c.muted }}>Cancel</button>
+            )}
+          </div>
+        </form>
+      )}
+      <p style={{ color: c.muted }}>Each tag runs on your Claude plan and edits as you. The hub keeps your token encrypted on its server and never shows it again.</p>
+    </div>
+  );
+}
+
 function TerminalArt({ c, lines }) {
   return (
     <div className="eon-art-terminal">
@@ -193,6 +327,25 @@ const STEPS = {
       ),
     },
     { title: "Check, then resolve", art: DoneArt, body: () => <p>Each comment shows ⏳ while Claude works, then ✅ and a reply saying what changed. Check it, then resolve the comment yourself.</p> },
+  ],
+  tag: [
+    { title: "Connect Eon Hub on claude.ai", art: ConnectedArt, body: () => <p>Do the Claude app tab first. Cloud tasks use your claude.ai connectors, not Claude Code’s.</p> },
+    {
+      title: "Create a scheduled task",
+      art: TaskArt,
+      body: (c) => (
+        <>
+          <p>
+            Open <a href="https://claude.ai/code/routines" target="_blank" rel="noreferrer" style={{ color: c.brand }}>Scheduled tasks</a> → New
+            task → Set up manually. Name it {TASK_NAME} and paste these instructions:
+          </p>
+          <CopyField c={c} label="instructions" value={TASK_INSTRUCTIONS} display="Instructions for @claude" />
+          <p>Under Advanced settings → Connectors, keep only Eon Hub. If it asks for a repository, any one works: the task doesn’t use it.</p>
+        </>
+      ),
+    },
+    { title: "Add an API trigger", art: TriggerArt, body: () => <p>Under Trigger, press + and choose API. Copy the fire URL, then generate a token and copy it. If there’s a schedule, set it to one time, years ahead: tags start the task, not a timer.</p> },
+    { title: "Paste them here", art: TagArt, body: (c) => <TaskSetup c={c} /> },
   ],
 };
 
@@ -269,7 +422,7 @@ function ConnectClaudeDialog({ c, isAdmin, initialPlatform, onClose }) {
         <div className="eon-modal-body eon-connect-body" style={{ color: c.secondary }}>
           <SignInStatus c={c} status={status} isAdmin={isAdmin} />
           <div className="eon-tabs" role="tablist" aria-label="Setup guides" style={tabsStyle(c)}>
-            {PLATFORMS.map((item) => (
+            {PLATFORMS.filter((item) => !item.admin || isAdmin).map((item) => (
               <button key={item.key} type="button" role="tab" id={`eon-connect-tab-${item.key}`}
                 aria-selected={platform === item.key} aria-controls="eon-connect-steps"
                 className="eon-buttonish" onClick={() => setPlatform(item.key)}>
@@ -298,7 +451,8 @@ function ConnectClaudeDialog({ c, isAdmin, initialPlatform, onClose }) {
           </ol>
           {platform === "comments" && isAdmin && (
             <p className="eon-connect-note" style={{ background: c.raised, borderColor: c.border, color: c.secondary }}>
-              <strong style={{ color: c.text }}>Admins:</strong> tagging @claude in a comment starts a cloud session on the hub’s shared Claude task instead. It only picks up tags from that task’s owner.
+              <strong style={{ color: c.text }}>Admins:</strong> you can also tag @claude in a comment and it fixes it on its own, on your Claude plan.{" "}
+              <button type="button" className="eon-buttonish eon-inline-link" onClick={() => setPlatform("tag")} style={{ color: c.brand }}>Set up @claude</button>
             </p>
           )}
           <p style={{ color: c.muted }}>
@@ -311,7 +465,7 @@ function ConnectClaudeDialog({ c, isAdmin, initialPlatform, onClose }) {
 }
 
 export function ConnectClaudeButton({ c, isAdmin = false }) {
-  // Dev preview: ?connect-claude[=code|comments] opens the dialog, for screenshots.
+  // Dev preview: ?connect-claude[=code|comments|tag] opens the dialog, for screenshots.
   const previewParam = import.meta.env.DEV ? new URLSearchParams(window.location.search).get("connect-claude") : null;
   const [open, setOpen] = useState(previewParam !== null);
   return (
@@ -324,7 +478,7 @@ export function ConnectClaudeButton({ c, isAdmin = false }) {
       {/* Portaled: the footer can sit inside the phone nav drawer, whose
           transform would otherwise trap the fixed overlay at drawer width. */}
       {open && createPortal(
-        <ConnectClaudeDialog c={c} isAdmin={isAdmin} initialPlatform={STEPS[previewParam] ? previewParam : "app"}
+        <ConnectClaudeDialog c={c} isAdmin={isAdmin} initialPlatform={STEPS[previewParam] && (previewParam !== "tag" || isAdmin) ? previewParam : "app"}
           onClose={() => setOpen(false)} />,
         document.body,
       )}

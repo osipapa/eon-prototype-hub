@@ -223,6 +223,18 @@ export async function tagClaude(commentId) {
   return data;
 }
 
+// Your own @claude cloud task (claude-tag): action "status", "save" (fire_url,
+// token) or "remove". Resolves to { ready, source: "own" | "shared" | null,
+// hint, saved_at, unreadable }. The token itself never comes back.
+export async function claudeTask(action = "status", fields = {}) {
+  const { data, error } = await supabase.functions.invoke("claude-tag", { body: { action, ...fields } });
+  if (error) {
+    const detail = await error.context?.json?.().catch(() => null);
+    throw new Error(detail?.error || error.message);
+  }
+  return data;
+}
+
 export function subscribeComments(cb) {
   const ch = supabase
     .channel("comments-changes")

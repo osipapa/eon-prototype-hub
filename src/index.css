@@ -1538,11 +1538,20 @@ button.eon-save-state { cursor: pointer; }
 .eon-art-cta { justify-self: start; padding: 3px 12px; border: 1px solid; border-radius: var(--radius-xs); font-weight: 600; }
 .eon-art-pin { position: absolute; top: 12px; left: 62px; display: grid; width: 15px; height: 15px; place-items: center; border-radius: 50% 50% 50% 2px; font-weight: 700; }
 .eon-art-bubble.is-reply { margin-left: 10px; }
+.eon-connect-field-label { flex: 1; min-width: 0; font-size: 12px; font-weight: 600; }
+.eon-task-setup { display: grid; gap: 10px; }
+.eon-task-form { display: grid; gap: 8px; }
+.eon-task-form label { display: grid; gap: 4px; font-size: 12px; font-weight: 600; }
+.eon-task-input { width: 100%; min-width: 0; padding: 7px 10px; border: 1px solid; border-radius: var(--radius-sm); font: inherit; font-size: 12px; font-weight: 400; }
+.eon-task-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.eon-task-button { padding: 6px 14px; border: 1px solid; border-radius: var(--radius-sm); font-size: 12px; font-weight: 600; }
+.eon-task-button:disabled { opacity: 0.6; cursor: default; }
 .eon-connect-note { padding: 10px 12px; border: 1px solid; border-radius: var(--radius-md); }
 .eon-art-terminal { display: grid; gap: 3px; width: calc(100% + 20px); height: calc(100% + 20px); align-content: center; margin: -10px; padding: 10px 12px; background: #0B0D10; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; white-space: nowrap; }
 .eon-art-terminal span { overflow: hidden; white-space: pre; text-overflow: ellipsis; }
 @media (max-width: 560px) {
   .eon-connect-step { grid-template-columns: 1fr; gap: 8px; }
+  .eon-connect-body .eon-tabs { flex-wrap: wrap; gap: 0 10px; }
   .eon-connect-art { height: 96px; }
 }
 @starting-style { .eon-modal { opacity: 0; transform: scale(.97) translateY(6px); } }
