@@ -49,6 +49,8 @@ async function lookup(userId: string) {
     saved_at: task?.source === "own" ? row!.updated_at : null,
     // Saved, but this key can't open it (the key changed): paste it again.
     unreadable: Boolean(row && !token),
+    // No CLAUDE_TASK_KEY yet: nothing can be saved, so don't make a token.
+    can_save: Boolean(key),
   };
   return { task, status };
 }
