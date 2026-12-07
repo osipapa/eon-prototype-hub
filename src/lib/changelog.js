@@ -19,6 +19,20 @@ export const GROUP_ORDER = ["New", "Design", "Behavior", "Under the hood", "Fixe
 
 export const CHANGELOG = [
   {
+    date: "2026-12-07",
+    title: "A setup guide for fixing comments with Claude",
+    image: "changelog/2026-12-07-fix-comments-guide.png",
+    imageAlt: "The Fix comments tab in Connect Claude: connect once, pin feedback, ask Claude to fix it, then check and resolve.",
+    groups: [
+      {
+        label: "New",
+        items: [
+          "Connect Claude has a Fix comments tab: four steps, with a prompt to copy, for getting your own Claude to work through a prototype's comments.",
+        ],
+      },
+    ],
+  },
+  {
     date: "2026-12-04",
     title: "Full view on a phone crops only what a prototype actually reserves",
     groups: [

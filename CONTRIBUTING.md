@@ -93,6 +93,10 @@ library files used as `{{key}}`), the `kb_*` knowledge base tools, and `whoami`.
 SHA-256, the same value as `shasum -a 256` on a local copy.
 The server is `supabase/functions/hub-mcp` (deploy with `verify_jwt: false`).
 
+**Fix comments with your own Claude** (anyone): once connected, ask "Use Eon Hub to fix
+the open comments on <prototype>". Claude marks each ⏳, makes the change, then ✅ with a
+reply; people resolve after checking. Connect Claude → Fix comments walks through it.
+
 **@claude in a comment** (admins only) starts a Claude cloud session that does what
 the comment asks, through the same connector. `supabase/functions/claude-tag` starts
 it, one session per prototype. It needs two function secrets: `CLAUDE_ROUTINE_ID` (a

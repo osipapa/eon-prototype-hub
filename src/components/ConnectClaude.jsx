@@ -8,7 +8,9 @@ import { CLAUDE_CODE_COMMAND, CONNECTOR_URL, fetchSignInStatus } from "@/lib/cla
 const PLATFORMS = [
   { key: "app", label: "Claude app" },
   { key: "code", label: "Claude Code" },
+  { key: "comments", label: "Fix comments" },
 ];
+const FIX_PROMPT = "Use Eon Hub to fix the open comments on [prototype name]";
 
 function CopyField({ c, label, value }) {
   const [copied, setCopied] = useState(false);
@@ -85,6 +87,49 @@ function ChatArt({ c }) {
   );
 }
 
+function ConnectedArt({ c }) {
+  return (
+    <div className="eon-art-consent">
+      <span className="eon-art-row" style={{ borderColor: c.border, color: c.text }}>
+        Eon Hub
+        <span className="eon-art-toggle" style={{ background: "#40C65A" }} />
+      </span>
+      <span style={{ color: c.muted }}>Connected as you</span>
+    </div>
+  );
+}
+
+function PinArt({ c }) {
+  return (
+    <div className="eon-art-pinned">
+      <span className="eon-art-line" style={{ background: c.border }} />
+      <span className="eon-art-cta" style={{ borderColor: c.border, color: c.muted }}>Continue</span>
+      <span className="eon-art-pin" style={{ background: c.brand, color: "#fff" }}>1</span>
+      <span className="eon-art-bubble" style={{ background: c.panel, color: c.text }}>Make this the primary button</span>
+    </div>
+  );
+}
+
+function FixChatArt({ c }) {
+  return (
+    <div className="eon-art-chat">
+      <span className="eon-art-bubble is-me" style={{ background: c.active, color: c.text }}>Fix the open comments on Sign in</span>
+      <span className="eon-art-bubble" style={{ background: c.panel, color: c.secondary }}>Working on 3 comments…</span>
+    </div>
+  );
+}
+
+function DoneArt({ c }) {
+  return (
+    <div className="eon-art-chat">
+      <span className="eon-art-bubble" style={{ background: c.panel, color: c.text }}>Make this the primary button  ✅</span>
+      <span className="eon-art-bubble is-reply" style={{ background: c.active, color: c.secondary }}>
+        <strong style={{ color: c.brand }}>Claude</strong> Made Continue the primary button.
+      </span>
+    </div>
+  );
+}
+
 function TerminalArt({ c, lines }) {
   return (
     <div className="eon-art-terminal">
@@ -133,6 +178,21 @@ const STEPS = {
       art: (props) => <TerminalArt {...props} lines={[["> use eon-hub to list", false], ["  prototypes", false], ["● eon-hub · list_prototypes", true]]} />,
       body: () => <p>Try “use eon-hub to list prototypes”, then ask for an edit.</p>,
     },
+  ],
+  comments: [
+    { title: "Connect Claude once", art: ConnectedArt, body: () => <p>Follow the Claude app or Claude Code steps. Fixing comments works in both.</p> },
+    { title: "Pin your feedback", art: PinArt, body: () => <p>Comment on the prototype in the hub and say what should change. One change per comment works best.</p> },
+    {
+      title: "Ask Claude to fix them",
+      art: FixChatArt,
+      body: (c) => (
+        <>
+          <p>Paste this and swap in the prototype’s name:</p>
+          <CopyField c={c} label="prompt" value={FIX_PROMPT} />
+        </>
+      ),
+    },
+    { title: "Check, then resolve", art: DoneArt, body: () => <p>Each comment shows ⏳ while Claude works, then ✅ and a reply saying what changed. Check it, then resolve the comment yourself.</p> },
   ],
 };
 
@@ -208,7 +268,7 @@ function ConnectClaudeDialog({ c, isAdmin, initialPlatform, onClose }) {
         </div>
         <div className="eon-modal-body eon-connect-body" style={{ color: c.secondary }}>
           <SignInStatus c={c} status={status} isAdmin={isAdmin} />
-          <div className="eon-tabs" role="tablist" aria-label="Where you use Claude" style={tabsStyle(c)}>
+          <div className="eon-tabs" role="tablist" aria-label="Setup guides" style={tabsStyle(c)}>
             {PLATFORMS.map((item) => (
               <button key={item.key} type="button" role="tab" id={`eon-connect-tab-${item.key}`}
                 aria-selected={platform === item.key} aria-controls="eon-connect-steps"
@@ -236,8 +296,13 @@ function ConnectClaudeDialog({ c, isAdmin, initialPlatform, onClose }) {
               );
             })}
           </ol>
+          {platform === "comments" && isAdmin && (
+            <p className="eon-connect-note" style={{ background: c.raised, borderColor: c.border, color: c.secondary }}>
+              <strong style={{ color: c.text }}>Admins:</strong> tagging @claude in a comment starts a cloud session on the hub’s shared Claude task instead. It only picks up tags from that task’s owner.
+            </p>
+          )}
           <p style={{ color: c.muted }}>
-            Claude can list, read, search, and edit prototype HTML, and read the Eon Design pages (tokens, spacing, Linear, tracking) to build with the right values. Everyone sees its edits live, and it can restore any of the last 30 saved revisions.
+            Claude can list, read, search, and edit prototype HTML, work through review comments, and read the Eon Design pages (tokens, spacing, Linear, tracking) to build with the right values. Everyone sees its edits live, and it can restore any of the last 30 saved revisions.
           </p>
         </div>
       </div>
@@ -246,7 +311,7 @@ function ConnectClaudeDialog({ c, isAdmin, initialPlatform, onClose }) {
 }
 
 export function ConnectClaudeButton({ c, isAdmin = false }) {
-  // Dev preview: ?connect-claude[=code] opens the dialog, for screenshots.
+  // Dev preview: ?connect-claude[=code|comments] opens the dialog, for screenshots.
   const previewParam = import.meta.env.DEV ? new URLSearchParams(window.location.search).get("connect-claude") : null;
   const [open, setOpen] = useState(previewParam !== null);
   return (
@@ -259,7 +324,7 @@ export function ConnectClaudeButton({ c, isAdmin = false }) {
       {/* Portaled: the footer can sit inside the phone nav drawer, whose
           transform would otherwise trap the fixed overlay at drawer width. */}
       {open && createPortal(
-        <ConnectClaudeDialog c={c} isAdmin={isAdmin} initialPlatform={previewParam === "code" ? "code" : "app"}
+        <ConnectClaudeDialog c={c} isAdmin={isAdmin} initialPlatform={STEPS[previewParam] ? previewParam : "app"}
           onClose={() => setOpen(false)} />,
         document.body,
       )}
