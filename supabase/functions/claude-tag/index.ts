@@ -3,8 +3,8 @@
 // hub connector, or lets the session already there pick this one up. The hub
 // calls it after a tagged comment is saved.
 //
-// Each admin sets up their own task (Connect Claude → @claude): the session runs
-// on their Claude plan and acts as them. Actions: "status", "save" and "remove"
+// Anyone on the team sets up their own task (Connect Claude → @claude). The
+// session runs on their Claude plan and acts as them. Actions: "status", "save" and "remove"
 // for that setup; a comment_id alone is a tag. Queries about comments run as the
 // caller; only the claude_tasks table is read with the service role.
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -37,11 +37,11 @@ async function saved(userId: string): Promise<Saved | null> {
 }
 
 // The task a tag from this person starts, and what the setup screen shows.
-async function lookup(userId: string) {
+async function lookup(userId: string, isAdmin: boolean) {
   const row = await saved(userId);
   const key = await sealingKey(Deno.env.get("CLAUDE_TASK_KEY"));
   const token = row && key ? await unseal(key, userId, row.token_sealed) : null;
-  const task = pickTask(row && token ? { id: row.routine_id, token } : null, shared(), userId);
+  const task = pickTask(row && token ? { id: row.routine_id, token } : null, shared(), userId, isAdmin);
   const status = {
     ready: Boolean(task),
     source: task?.source ?? null,
@@ -88,17 +88,17 @@ Deno.serve(async (req: Request) => {
 
   const body = await req.json().catch(() => ({}));
   const { data: profile } = await db.from("profiles").select("role,team_id").eq("id", user.id).single();
-  const isAdmin = profile?.role === "admin";
+  if (!profile) return json({ error: "no hub profile" }, 403);
+  const isAdmin = profile.role === "admin";
 
-  if (body.action === "status") return json((await lookup(user.id)).status);
+  if (body.action === "status") return json((await lookup(user.id, isAdmin)).status);
   if (body.action === "save") {
-    if (!isAdmin) return json({ error: "Only admins can set up @claude for now." }, 403);
     const id = routineId(body.fire_url);
-    if (!id) return json({ error: "That isn’t a fire URL. Copy it from the task’s API trigger." }, 400);
+    if (!id) return json({ error: "That isn't a fire URL. Copy it from the task's API trigger." }, 400);
     const token = String(body.token ?? "").trim();
-    if (!validToken(token)) return json({ error: "That isn’t an API trigger token. It starts with sk-ant-." }, 400);
+    if (!validToken(token)) return json({ error: "That isn't an API trigger token. It starts with sk-ant-." }, 400);
     const key = await sealingKey(Deno.env.get("CLAUDE_TASK_KEY"));
-    if (!key) return json({ error: "The hub can’t store tokens yet: CLAUDE_TASK_KEY isn’t set." }, 503);
+    if (!key) return json({ error: "The hub can't store tokens yet. A hub admin needs to set CLAUDE_TASK_KEY." }, 503);
     const { error } = await service().from("claude_tasks").upsert({
       profile_id: user.id,
       routine_id: id,
@@ -108,22 +108,21 @@ Deno.serve(async (req: Request) => {
     });
     if (error) {
       console.error("claude-tag save", error.message);
-      return json({ error: "Couldn’t save it. Try again." }, 500);
+      return json({ error: "Couldn't save it. Try again." }, 500);
     }
-    return json((await lookup(user.id)).status);
+    return json((await lookup(user.id, isAdmin)).status);
   }
   if (body.action === "remove") {
     const { error } = await service().from("claude_tasks").delete().eq("profile_id", user.id);
-    if (error) return json({ error: "Couldn’t remove it. Try again." }, 500);
-    return json((await lookup(user.id)).status);
+    if (error) return json({ error: "Couldn't remove it. Try again." }, 500);
+    return json((await lookup(user.id, isAdmin)).status);
   }
 
   const { data: comment } = await db.from("comments").select("id,body,anchor,author_id,project_id,project:projects(slug)")
     .eq("id", body.comment_id ?? "").maybeSingle();
   if (!comment || comment.author_id !== user.id || !tagsClaude(comment.body)) return json({ error: "no such tag" }, 404);
-  if (!isAdmin) return off("Only admins can tag Claude for now.");
-  const { task } = await lookup(user.id);
-  if (!task) return off("Set up @claude first: Connect Claude (the plug in the sidebar) → @claude.");
+  const { task } = await lookup(user.id, isAdmin);
+  if (!task) return off("Set up @claude first. Open Connect Claude (the plug in the sidebar), then @claude.");
   // The hourglass goes on first: it is also this comment's place in the queue. A
   // reply to something already done opens it again.
   const thread: string = comment.anchor?.reply_to ?? comment.id;
@@ -150,6 +149,6 @@ Deno.serve(async (req: Request) => {
   if (started.url !== undefined) return json({ state: "started", url: started.url });
   await unmark(WORKING);
   // The task or its token is gone (deleted, regenerated): only a new one helps.
-  if ([401, 403, 404].includes(started.status)) return off("Your @claude task didn’t accept its token. Paste a new one in Connect Claude → @claude.");
+  if ([401, 403, 404].includes(started.status)) return off("Your @claude task didn't accept its token. Paste a new one in Connect Claude, then @claude.");
   return off("Claude couldn't start.", true);
 });

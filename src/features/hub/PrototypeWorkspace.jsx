@@ -1670,7 +1670,7 @@ export default function PrototypeWorkspace({
                       c={c} pins={visiblePins} pendingAnchor={pendingAnchor} scroll={anchorScroll}
                       // A pin whose element is gone has no tracked place, so it falls back to its saved one.
                       rects={seeking?.lost ? { ...anchorRects, [seeking.id]: null } : anchorRects}
-                      vp={vp} frameScale={frameScale} activeAnchorId={activeAnchorId} currentUserId={profile?.id} canTag={profile?.role === "admin"}
+                      vp={vp} frameScale={frameScale} activeAnchorId={activeAnchorId} currentUserId={profile?.id} canTag={Boolean(profile)}
                       ringOpen={ringOpen} pinWriteOpen={pinWriteOpen} onQuickComment={(body) => quickComment(body)}
                       onWriteComment={writeComment} onCancelRing={cancelRing}
                       onSuggestCopy={suggestCopy} onSuggestForPin={suggestForPin}
@@ -2980,7 +2980,7 @@ function CommentThread({ c, comments, profile, projectId, onCreateComment, ancho
 
   const canSend = Boolean(draft.trim() || attachment) && !sending;
   const finePointer = hasFinePointer();
-  const canTag = profile?.role === "admin";
+  const canTag = Boolean(profile);
   const status = sending
     ? (attachment ? "Uploading image…" : "Sending comment…")
     : anchors.anchorMode ? (finePointer ? "Click the prototype to place the pin · Esc to cancel" : "Tap the prototype to place the pin")

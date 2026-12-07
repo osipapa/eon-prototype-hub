@@ -13,15 +13,19 @@ Deno.test("only an API trigger token is taken", () => {
   for (const text of ["", "sk-ant-short", "Bearer sk-ant-oat01-AbCdEfGhIjKlMnOpQrStUv", "sk-ant-oat01-AbCdEfGhIjKlMnOpQrStUv\nx"]) assertEquals(validToken(text), false, text);
 });
 
-Deno.test("someone's own task wins, and the hub's original one only runs for its owner", () => {
+Deno.test("someone's own task wins, and the original one never runs for anyone else", () => {
   const shared = { id: "trig_shared000", token: "t-shared", owner: "mate" };
   const own = { id: ID, token: "t-own" };
-  assertEquals(pickTask(own, shared, "mate"), { ...own, source: "own" });
-  assertEquals(pickTask(null, shared, "mate"), { id: "trig_shared000", token: "t-shared", source: "shared" });
-  assertEquals(pickTask(null, shared, "priya"), null);
-  assertEquals(pickTask(null, { id: "trig_shared000", token: "t-shared" }, "priya")?.source, "shared", "no owner set yet: as before");
-  assertEquals(pickTask(null, { id: "trig_shared000" }, "mate"), null);
-  assertEquals(pickTask(own, {}, "priya"), { ...own, source: "own" });
+  assertEquals(pickTask(own, shared, "mate", true), { ...own, source: "own" });
+  assertEquals(pickTask(null, shared, "mate", true), { id: "trig_shared000", token: "t-shared", source: "shared" });
+  assertEquals(pickTask(null, shared, "priya", true), null, "another admin");
+  assertEquals(pickTask(null, shared, "sam"), null, "a member");
+  assertEquals(pickTask(own, shared, "sam"), { ...own, source: "own" }, "a member with their own task");
+  // Before CLAUDE_ROUTINE_OWNER is set: admins only, as before. Never members.
+  const unowned = { id: "trig_shared000", token: "t-shared" };
+  assertEquals(pickTask(null, unowned, "mate", true)?.source, "shared");
+  assertEquals(pickTask(null, unowned, "sam", false), null);
+  assertEquals(pickTask(null, { id: "trig_shared000" }, "mate", true), null);
 });
 
 Deno.test("a sealed token opens only with its key and for its person", async () => {

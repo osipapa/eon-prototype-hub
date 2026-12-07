@@ -14,12 +14,13 @@ export function routineId(input: unknown): string | null {
 
 export const validToken = (token: string) => /^sk-ant-[A-Za-z0-9_-]{20,400}$/.test(token);
 
-// Someone's own task first. The hub's original task (function secrets) only
-// runs for the person who owns it (CLAUDE_ROUTINE_OWNER): it is signed in as
-// them. Before that secret is set it runs for every admin, as it always did.
-export function pickTask(own: { id: string; token: string } | null, shared: SharedTask, userId: string): Task | null {
+// Someone's own task first. The original task (function secrets) is signed in
+// as its owner, so it runs only for CLAUDE_ROUTINE_OWNER. Until that secret is
+// set it runs for admins, as it always did. It never runs for a member.
+export function pickTask(own: { id: string; token: string } | null, shared: SharedTask, userId: string, isAdmin = false): Task | null {
   if (own) return { ...own, source: "own" };
-  if (shared.id && shared.token && (!shared.owner || shared.owner === userId)) return { id: shared.id, token: shared.token, source: "shared" };
+  const allowed = shared.owner ? shared.owner === userId : isAdmin;
+  if (shared.id && shared.token && allowed) return { id: shared.id, token: shared.token, source: "shared" };
   return null;
 }
 
