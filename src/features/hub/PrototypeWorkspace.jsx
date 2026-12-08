@@ -22,7 +22,7 @@ import {
   AlertCircle, Archive, ArchiveRestore, ArrowDown, ArrowUp, Camera, Check, ChevronDown, ChevronLeft, Circle, Copy,
   Download, ExternalLink, FolderInput, History, ImagePlus, LayoutGrid, Loader2,
   Pin, Maximize2, Minimize2, MessageSquare, Minus, Monitor, Laptop, Columns2,
-  Menu, MoreHorizontal, Package, PanelLeftClose, PanelLeftOpen, Pencil, Plus, Search, Send, SlidersHorizontal, Smartphone, SmilePlus, Square, SquareCheck, SquareMinus,
+  Menu, MoreHorizontal, Package, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, Pencil, Plus, Search, Send, SlidersHorizontal, Smartphone, SmilePlus, Square, SquareCheck, SquareMinus,
   Tablet, Trash2, Upload, X,
 } from "lucide-react";
 import {
@@ -194,7 +194,11 @@ export default function PrototypeWorkspace({
   // edge, where hovering slides it back over the canvas.
   const [navCollapsedValue, setNavCollapsedValue] = useStoredState("eon-sidebar-collapsed", "open");
   const [groupBy, setGroupBy] = useStoredState("eon-sidebar-group-by", "status");
-  const [inspectorOpen, setInspectorOpen] = useState(() => window.innerWidth > 1180);
+  // Desktop: the context panel can be collapsed too, and the choice is remembered.
+  const [inspectorCollapsedValue, setInspectorCollapsedValue] = useStoredState("eon-inspector-collapsed", "open");
+  const inspectorCollapsedRef = useRef(inspectorCollapsedValue === "collapsed");
+  inspectorCollapsedRef.current = inspectorCollapsedValue === "collapsed";
+  const [inspectorOpen, setInspectorOpen] = useState(() => window.innerWidth > 1180 && inspectorCollapsedValue !== "collapsed");
   // Split view: which prototype sits on each side. The active pane is the one
   // showing the prototype in the address bar. Sides are stored, not derived,
   // because the router updates the address in a transition: a pane switch is
@@ -317,7 +321,7 @@ export default function PrototypeWorkspace({
       });
       if (!navDrawer) setNavOpen(true);
       else if (!wasDrawer.nav) setNavOpen(false);
-      if (!inspectorDrawer) setInspectorOpen(true);
+      if (!inspectorDrawer) { if (!inspectorCollapsedRef.current) setInspectorOpen(true); }
       else if (!wasDrawer.inspector) setInspectorOpen(false);
       wasDrawer.nav = navDrawer;
       wasDrawer.inspector = inspectorDrawer;
@@ -1631,7 +1635,8 @@ export default function PrototypeWorkspace({
           onToggleInspector={() => {
             const opening = !inspectorOpen;
             setInspectorOpen(opening);
-            if (opening) setNavOpen(false);
+            if (breakpoints.inspectorDrawer) { if (opening) setNavOpen(false); }
+            else setInspectorCollapsedValue(opening ? "open" : "collapsed");
           }}
           openFull={openFull} fullOpensTab={fullOpensTab && hasFinePointer()}
           viewport={viewport} setViewport={setViewport} layout={layout} setLayout={setLayout}
@@ -2318,19 +2323,17 @@ function WorkspaceToolbar({
               style={{ borderColor: c.border, background: c.panel, color: c.secondary }}>
               {fullOpensTab ? <ExternalLink size={15} /> : <Maximize2 size={15} />} <span>Full view</span>
             </button>
-            {inspectorDrawer && (
-              <button
-                data-tutorial="review-toggle"
-                className="eon-buttonish eon-icon-button"
-                onClick={onToggleInspector}
-                aria-label={inspectorOpen ? "Close the context panel" : "Open the context panel"}
-                aria-pressed={inspectorOpen}
-                title="Context panel"
-                style={{ color: inspectorOpen ? c.brand : c.muted, boxShadow: hubShadow(c) }}
-              >
-                <MessageSquare size={16} />
-              </button>
-            )}
+            <button
+              data-tutorial="review-toggle"
+              className="eon-buttonish eon-icon-button"
+              onClick={onToggleInspector}
+              aria-label={inspectorOpen ? (inspectorDrawer ? "Close the context panel" : "Collapse the context panel") : "Open the context panel"}
+              aria-pressed={inspectorOpen}
+              title={inspectorOpen ? "Hide context panel" : "Show context panel"}
+              style={{ color: inspectorOpen ? c.brand : c.muted, boxShadow: hubShadow(c) }}
+            >
+              {inspectorDrawer ? <MessageSquare size={16} /> : inspectorOpen ? <PanelRightClose size={16} /> : <PanelRightOpen size={16} />}
+            </button>
           </>
         )}
       </div>
