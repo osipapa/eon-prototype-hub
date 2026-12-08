@@ -35,6 +35,13 @@ export const CHANGELOG = [
         ],
       },
       {
+        label: "Design",
+        items: [
+          "Design tokens in Eon Design pages show as token chips, with the token's color beside color tokens. Click one to copy it.",
+          "Every color value in the Color and Elevation tables shows its swatch next to it.",
+        ],
+      },
+      {
         label: "Behavior",
         items: [
           "On desktop, the context panel collapses from the canvas toolbar so the prototype gets the full width.",

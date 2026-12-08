@@ -5,6 +5,7 @@ import { Check, Copy, Link2 } from "lucide-react";
 import { headings, parseRef } from "@kb/okf.js";
 import { copyText } from "@/lib/uiState";
 import GuideBlock from "./GuideBlocks";
+import { ColorValue, TokenChip, isColorValue, isToken } from "./TokenChip";
 import TokenTable from "./TokenTable";
 
 const SAFE_URL = /^(kb:|#|https?:|mailto:|\/)/i;
@@ -79,6 +80,9 @@ export default function DocsArticle({ entry, c, onOpenRef, onOpenRoute, onOpenPr
     },
     code({ className, children }) {
       if (className) return <code className={className}>{children}</code>;
+      const text = String(children ?? "");
+      if (isToken(text)) return <TokenChip name={text} c={c} />;
+      if (isColorValue(text)) return <code className="eon-docs-inline-code" style={{ background: c.raised, color: c.text }}><ColorValue value={text} c={c} /></code>;
       return <code className="eon-docs-inline-code" style={{ background: c.raised, color: c.text }}>{children}</code>;
     },
     table: ({ children }) => <div className="eon-token-table-wrap" style={{ borderColor: c.border }}><table className="eon-token-table">{children}</table></div>,
