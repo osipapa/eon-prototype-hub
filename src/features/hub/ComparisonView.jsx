@@ -46,6 +46,28 @@ export function figmaEmbedUrl(value) {
   }
 }
 
+// Loads the team's comparisons and keeps them live. The workspace owns this, so
+// the sidebar list and the viewer share one copy.
+export function useComparisons(store = liveComparisonStore, enabled = true) {
+  const [items, setItems] = useState([]);
+  const [loaded, setLoaded] = useState(false);
+  const [loadError, setLoadError] = useState("");
+  const refresh = useCallback(() => store.list()
+    .then((rows) => { setItems(rows || []); setLoadError(""); })
+    .catch((error) => setLoadError(
+      // PGRST205 / 42P01: the comparisons table isn't in the database yet.
+      ["PGRST205", "42P01"].includes(error?.code)
+        ? "Comparisons aren't set up yet. An admin needs to run supabase/migrations/20261208_comparisons.sql."
+        : error?.message || "Comparisons couldn't load."))
+    .finally(() => setLoaded(true)), [store]);
+  useEffect(() => {
+    if (!enabled) return undefined;
+    refresh();
+    return store.subscribe(() => { refresh(); });
+  }, [enabled, refresh, store]);
+  return { items, loaded, loadError, setLoadError, refresh };
+}
+
 const fullDate = (iso) => new Date(iso).toLocaleString(undefined, { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
 const EMPTY_SIDE = { link: "", file: null, existing: null };
 
@@ -95,11 +117,11 @@ function Frame({ side }) {
     : <img src={side.url} alt="" draggable={false} />;
 }
 
-export default function ComparisonView({ c, profile, isAdmin, store = liveComparisonStore }) {
-  const [items, setItems] = useState([]);
-  const [loaded, setLoaded] = useState(false);
-  const [loadError, setLoadError] = useState("");
-  const [currentId, setCurrentId] = useState(null);
+export default function ComparisonView({
+  c, profile, isAdmin, store = liveComparisonStore, comparisons, currentId: wantedId, onSelect, newRequest = 0,
+}) {
+  const { items, loaded, loadError, setLoadError, refresh } = comparisons;
+  const setCurrentId = (id) => onSelect?.(id);
   const [editing, setEditing] = useState(null); // null | "new" | comparison id
   const [form, setForm] = useState({ title: "", before: EMPTY_SIDE, after: EMPTY_SIDE, notes: "" });
   const [formError, setFormError] = useState("");
@@ -112,21 +134,7 @@ export default function ComparisonView({ c, profile, isAdmin, store = liveCompar
   const stageRef = useRef(null);
   const viewerRef = useRef(null);
 
-  const refresh = useCallback(() => store.list()
-    .then((rows) => { setItems(rows || []); setLoadError(""); })
-    .catch((error) => setLoadError(
-      // PGRST205 / 42P01: the comparisons table isn't in the database yet.
-      ["PGRST205", "42P01"].includes(error?.code)
-        ? "Comparisons aren't set up yet. An admin needs to run supabase/migrations/20261208_comparisons.sql."
-        : error?.message || "Comparisons couldn't load."))
-    .finally(() => setLoaded(true)), [store]);
-
-  useEffect(() => {
-    refresh();
-    return store.subscribe(() => { refresh(); });
-  }, [refresh, store]);
-
-  const current = items.find((item) => item.id === currentId) || items[0] || null;
+  const current = items.find((item) => item.id === wantedId) || items[0] || null;
   useEffect(() => { if (loaded && !items.length && !loadError) setEditing((value) => value || "new"); }, [loaded, items.length, loadError]);
   useEffect(() => {
     const onChange = () => setFullscreen(document.fullscreenElement === viewerRef.current);
@@ -139,6 +147,11 @@ export default function ComparisonView({ c, profile, isAdmin, store = liveCompar
     const rect = stageRef.current.getBoundingClientRect();
     return clamp(((event.clientX - rect.left) / rect.width) * 100);
   };
+
+  // The sidebar's New button asks for a fresh editor.
+  useEffect(() => { if (newRequest) openEditor(null); }, [newRequest]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Picking a comparison in the sidebar closes any open editor or delete prompt.
+  useEffect(() => { setEditing((value) => (value === "new" && !items.length ? value : null)); setConfirmDelete(false); setPos(50); }, [wantedId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const sideFrom = (row, side) => ({ kind: row[`${side}_kind`], url: row[`${side}_url`] });
   const openEditor = (row) => {
@@ -233,13 +246,8 @@ export default function ComparisonView({ c, profile, isAdmin, store = liveCompar
     <div className="eon-media-page eon-ba-page">
       <header className="eon-media-head">
         <div className="eon-ba-pick">
-          {items.length > 0 && !editing && (
-            <select value={current?.id || ""} onChange={(event) => { setCurrentId(event.target.value); setConfirmDelete(false); }}
-              aria-label="Choose a comparison"
-              style={{ background: c.raised, borderColor: c.border, color: c.text }}>
-              {items.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
-            </select>
-          )}
+          {current && !editing && <h2 className="eon-ba-title" style={{ color: c.text }}>{current.title}</h2>}
+          {editing && <h2 className="eon-ba-title" style={{ color: c.text }}>{editing === "new" ? "New comparison" : "Edit comparison"}</h2>}
           {current && !editing && <span style={{ color: c.muted }}>Last updated {fullDate(current.updated_at)}</span>}
         </div>
         {!editing && (

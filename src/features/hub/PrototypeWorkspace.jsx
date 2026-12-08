@@ -12,7 +12,7 @@ import { HubChangelogDialog, useHubChangelog } from "@/components/HubChangelog";
 import HubSidebarFooter from "@/components/HubSidebarFooter";
 import LiquidSegmentedControl from "@/components/LiquidSegmentedControl";
 import AssetsList, { assetsSummary } from "./AssetsPanel";
-import ComparisonView from "./ComparisonView";
+import ComparisonView, { liveComparisonStore, useComparisons } from "./ComparisonView";
 import { extractAnimations } from "./animations";
 import { stageDevice } from "./DeviceStage";
 import ProfileIcon from "@/components/ProfileIcon";
@@ -196,6 +196,12 @@ export default function PrototypeWorkspace({
   const [navCollapsedValue, setNavCollapsedValue] = useStoredState("eon-sidebar-collapsed", "open");
   const [groupBy, setGroupBy] = useStoredState("eon-sidebar-group-by", "status");
   // Desktop: the context panel can be collapsed too, and the choice is remembered.
+  // Comparisons: listed in the sidebar, shown in the main area.
+  const comparisonSource = comparisonStore || liveComparisonStore;
+  const comparisons = useComparisons(comparisonSource, view === "compare");
+  const [comparisonId, setComparisonId] = useState(null);
+  const [newComparisonRequest, setNewComparisonRequest] = useState(0);
+  const activeComparisonId = comparisons.items.some((item) => item.id === comparisonId) ? comparisonId : comparisons.items[0]?.id || null;
   const [inspectorCollapsedValue, setInspectorCollapsedValue] = useStoredState("eon-inspector-collapsed", "open");
   const inspectorCollapsedRef = useRef(inspectorCollapsedValue === "collapsed");
   inspectorCollapsedRef.current = inspectorCollapsedValue === "collapsed";
@@ -1621,6 +1627,8 @@ export default function PrototypeWorkspace({
           collapsed={navCollapsed}
           onToggleCollapse={focusMode || breakpoints.navDrawer ? null : () => setNavCollapsedFromUser(!navCollapsed)}
           peeking={focusMode || navCollapsed ? peek === "nav" : null} onPeekEnd={() => setPeek(null)} onPeekStart={() => setPeek("nav")}
+          comparisons={comparisons.items} comparisonsLoaded={comparisons.loaded} activeComparisonId={activeComparisonId}
+          onSelectComparison={setComparisonId} onNewComparison={() => setNewComparisonRequest((n) => n + 1)}
         />
       )}
 
@@ -1661,7 +1669,8 @@ export default function PrototypeWorkspace({
         {view === "media" ? (
           <div className="eon-media-scroll"><MediaManager c={c} assets={assets} onSetAsset={onSetAsset} onDeleteAsset={onDeleteAsset} /></div>
         ) : view === "compare" ? (
-          <div className="eon-media-scroll"><ComparisonView c={c} profile={profile} isAdmin={isAdmin} store={comparisonStore} /></div>
+          <div className="eon-media-scroll"><ComparisonView c={c} profile={profile} isAdmin={isAdmin} store={comparisonSource}
+            comparisons={comparisons} currentId={activeComparisonId} onSelect={setComparisonId} newRequest={newComparisonRequest} /></div>
         ) : (
           <div ref={compareRef} className={`eon-compare${splitDragging ? " is-dragging" : ""}`}>
             {paneViews.map((pane) => {
@@ -1828,6 +1837,7 @@ function WorkspaceSidebar({
   unreadByProject,
   resize,
   isDrawer, onClose, collapsed = false, onToggleCollapse, peeking = null, onPeekStart, onPeekEnd,
+  comparisons = [], comparisonsLoaded = false, activeComparisonId = null, onSelectComparison, onNewComparison,
 }) {
   const hasResults = sections.length > 0;
   const [collapsedGroups, setCollapsedGroups] = useState({});
@@ -1992,6 +2002,14 @@ function WorkspaceSidebar({
               title="New prototype" aria-label="New prototype"
               style={{ background: c.primary, color: c.primaryText }}>
               <Plus size={16} aria-hidden="true" />
+            </Button>
+          </div>
+        )}
+        {view === "compare" && (
+          <div className="eon-sidebar-search-row">
+            <Button className="eon-buttonish eon-sidebar-new-wide" type="button" onClick={() => { onNewComparison(); if (isDrawer) onClose(); }}
+              style={{ flex: 1, minHeight: 40, background: c.primary, color: c.primaryText, borderRadius: "var(--radius-md)", fontSize: 13, fontWeight: 600 }}>
+              <Plus size={15} aria-hidden="true" /> New comparison
             </Button>
           </div>
         )}
@@ -2167,11 +2185,31 @@ function WorkspaceSidebar({
             })}
           </div>
           ))}
-        </> : view === "compare" ? (
+        </> : view === "compare" && comparisons.length > 0 ? (
+          <div role="list" aria-label="Comparisons">
+            {comparisons.map((item) => {
+              const active = activeComparisonId === item.id;
+              return (
+                <div role="listitem" className="eon-story-row" key={item.id}
+                  style={{ background: active ? c.active : "transparent", borderTopColor: "transparent" }}>
+                  <button className="eon-buttonish eon-story-select" aria-current={active ? "page" : undefined}
+                    onClick={() => { onSelectComparison(item.id); if (isDrawer) onClose(); }}
+                    style={{ color: active ? c.text : c.secondary, fontWeight: active ? 600 : 400 }}>
+                    <Columns2 size={13} aria-hidden="true" style={{ color: active ? c.brand : c.muted, flexShrink: 0 }} />
+                    <span className="eon-story-title">{item.title}</span>
+                    <span className="eon-compare-row-meta" style={{ color: c.muted }}>
+                      {new Date(item.updated_at).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
+                    </span>
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        ) : view === "compare" ? (
           <div className="eon-sidebar-mode-info" style={{ color: c.muted }}>
             <span className="eon-sidebar-mode-icon eon-accent-icon" style={{ background: c.active, color: c.brand }}><Columns2 size={18} /></span>
             <strong style={{ color: c.text }}>Before and after</strong>
-            <span>Put two designs side by side and drag the handle to compare. Shared with the team.</span>
+            <span>{comparisonsLoaded ? "Put two designs side by side and drag the handle to compare. Shared with the team." : "Loading comparisons…"}</span>
           </div>
         ) : (
           <div className="eon-sidebar-mode-info" style={{ color: c.muted }}>
