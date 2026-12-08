@@ -1,5 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { AlertTriangle, Check, Copy, Layers, Link2, Palette, X } from "lucide-react";
+import { AlertTriangle, Check, Copy, Diamond, Layers, Link2, Palette, X } from "lucide-react";
+import { listKbEntries } from "@/lib/data";
+import { allTokens, learnTokensFromMarkdown, onTokensChange } from "@/lib/tokenRegistry";
 
 /* Aligned sides ----------------------------------------------------------------
    A side with a render ({ image, width, height }) can sit on a shared scale.
@@ -115,6 +117,66 @@ export function AlignedStage({ c, sides, pos, inspect, layersFor, picked, onPick
   );
 }
 
+/* Naming a color ------------------------------------------------------------------
+   Figma shares variable names only on Enterprise plans, so a color is named by
+   matching its value (hex and opacity) to the design system's tokens, in
+   either mode: the Safari tokens, kept current from Eon Design pages. */
+const cssVarOf = (name) => (name.startsWith("--") ? name : `--${name.replace(/[./]/g, "-")}`);
+const tokenIndex = () => allTokens().filter((token) => !token.name.startsWith("--")).flatMap((token) => ["light", "dark"].map((mode) => {
+  const hex = token[mode];
+  return { name: token.name, cssVar: cssVarOf(token.name), mode, rgb: hex.slice(0, 7), alpha: hex.length === 9 ? parseInt(hex.slice(7), 16) / 255 : 1 };
+}));
+
+// Learn the tokens on Eon Design pages once, so Inspect names what they list.
+let kbLoaded = false;
+export function useDesignTokens() {
+  const [, setVersion] = useState(0);
+  useEffect(() => {
+    const off = onTokensChange(() => setVersion((value) => value + 1));
+    if (!kbLoaded) {
+      kbLoaded = true;
+      listKbEntries().then((rows) => (rows || []).forEach((row) => learnTokensFromMarkdown(row.body_md))).catch(() => { kbLoaded = false; });
+    }
+    return off;
+  }, []);
+}
+
+// Which token families suit where the color sits, best first.
+const PREFER = {
+  text: ["color.text."],
+  stroke: ["color.border."],
+  fill: ["color.background.", "elevation.surface", "color.icon.", "color.overlay"],
+};
+const rank = (name, where) => {
+  const list = PREFER[where] || [];
+  const at = list.findIndex((prefix) => `${name}.`.startsWith(prefix) || name.startsWith(prefix));
+  return at < 0 ? list.length : at;
+};
+
+export function matchTokens(paint, where = "fill") {
+  if (paint?.type !== "solid") return [];
+  const matches = tokenIndex().filter((entry) => entry.rgb === paint.hex && Math.abs(entry.alpha - (paint.opacity ?? 1)) <= 0.006);
+  // One row per token; note both modes when a token has the same value in each.
+  const byName = new Map();
+  for (const entry of matches) {
+    const seen = byName.get(entry.name);
+    byName.set(entry.name, seen ? { ...seen, mode: "both" } : entry);
+  }
+  return [...byName.values()].sort((a, b) => rank(a.name, where) - rank(b.name, where) || a.name.length - b.name.length);
+}
+
+function TokenName({ c, match, extra, others }) {
+  return (
+    <span className="eon-ba-token" title={`${match.cssVar}${match.mode === "both" ? "" : ` · ${match.mode} mode`}${others?.length ? `\nAlso matches: ${others.join(", ")}` : ""}\nMatched by value: Figma shares variable names only on Enterprise plans.`}
+      style={{ color: c.text, background: `color-mix(in srgb, ${c.brand} 10%, transparent)`, boxShadow: `inset 0 0 0 1px color-mix(in srgb, ${c.brand} 28%, transparent)` }}>
+      <Diamond size={10} aria-hidden="true" style={{ color: c.brand }} />
+      <span>{match.name}</span>
+      {match.mode !== "both" && <span className="eon-ba-token-mode" style={{ color: c.muted }}>{match.mode}</span>}
+      {extra > 0 && <span className="eon-ba-token-mode" style={{ color: c.muted }}>+{extra}</span>}
+    </span>
+  );
+}
+
 /* The inspector panel ---------------------------------------------------------- */
 const pct = (value) => `${Math.round((value ?? 1) * 100)}%`;
 
@@ -129,14 +191,32 @@ function CopyHex({ c, hex }) {
 }
 
 // Where a color comes from: a style, a variable, or nothing (hardcoded).
-function Source({ c, paint }) {
-  if (paint.style) return <span className="eon-ba-src-tag" style={{ color: c.text, background: c.active }}><Palette size={11} aria-hidden="true" /> {paint.style}</span>;
-  if (paint.bound) return <span className="eon-ba-src-tag" style={{ color: c.text, background: c.active }} title="Figma shares variable names only on Enterprise plans."><Link2 size={11} aria-hidden="true" /> Variable</span>;
+function Source({ c, paint, where }) {
   if (paint.type === "image" || paint.type === "video") return null;
-  return <span className="eon-ba-src-tag is-warn" style={{ color: c.danger, background: c.dangerSoft }}><AlertTriangle size={11} aria-hidden="true" /> No style or variable</span>;
+  const matches = matchTokens(paint, where);
+  const token = matches[0] && <TokenName c={c} match={matches[0]} extra={matches.length - 1} others={matches.slice(1).map((m) => m.name)} />;
+  if (paint.style) {
+    return (
+      <span className="eon-ba-sources">
+        <span className="eon-ba-src-tag" style={{ color: c.text, background: c.active }}><Palette size={11} aria-hidden="true" /> {paint.style}</span>
+        {token}
+      </span>
+    );
+  }
+  if (paint.bound) {
+    return token || <span className="eon-ba-src-tag" style={{ color: c.text, background: c.active }} title="Bound to a variable that isn't a Safari token. Figma shares variable names only on Enterprise plans."><Link2 size={11} aria-hidden="true" /> Variable</span>;
+  }
+  return (
+    <span className="eon-ba-sources">
+      <span className="eon-ba-src-tag is-warn" style={{ color: c.danger, background: c.dangerSoft }}>
+        <AlertTriangle size={11} aria-hidden="true" /> {token ? "Not bound to the token" : "No style or variable"}
+      </span>
+      {token}
+    </span>
+  );
 }
 
-function PaintRow({ c, paint }) {
+function PaintRow({ c, paint, where }) {
   if (paint.type === "gradient") {
     return (
       <li className="eon-ba-paint">
@@ -145,7 +225,7 @@ function PaintRow({ c, paint }) {
           <span style={{ color: c.text }}>{paint.kind} gradient</span>
           <span className="eon-ba-stops">{paint.stops.map((stop, index) => <CopyHex key={index} c={c} hex={stop.hex} />)}</span>
         </span>
-        <Source c={c} paint={paint} />
+        <Source c={c} paint={paint} where={where} />
       </li>
     );
   }
@@ -159,7 +239,7 @@ function PaintRow({ c, paint }) {
         <CopyHex c={c} hex={paint.hex} />
         {paint.opacity < 1 && <span style={{ color: c.muted }}>{pct(paint.opacity)}</span>}
       </span>
-      <Source c={c} paint={paint} />
+      <Source c={c} paint={paint} where={where} />
     </li>
   );
 }
@@ -167,6 +247,7 @@ function PaintRow({ c, paint }) {
 const TYPE_LABEL = { FRAME: "Frame", GROUP: "Group", INSTANCE: "Instance", COMPONENT: "Component", TEXT: "Text", RECTANGLE: "Rectangle", ELLIPSE: "Ellipse", VECTOR: "Vector", LINE: "Line", BOOLEAN_OPERATION: "Boolean", SECTION: "Section" };
 
 export function LayerPanel({ c, pick, onClose }) {
+  useDesignTokens();
   const layer = pick?.layer;
   return (
     <aside className="eon-ba-panel" aria-label="Layer details" style={{ background: c.panel, borderColor: c.border, color: c.text }}>
@@ -208,13 +289,13 @@ export function LayerPanel({ c, pick, onClose }) {
           {layer.fills?.length > 0 && (
             <section>
               <h4 style={{ color: c.muted }}>{layer.type === "TEXT" ? "Text color" : "Fill"}</h4>
-              <ul>{layer.fills.map((paint, index) => <PaintRow key={index} c={c} paint={paint} />)}</ul>
+              <ul>{layer.fills.map((paint, index) => <PaintRow key={index} c={c} paint={paint} where={layer.type === "TEXT" ? "text" : "fill"} />)}</ul>
             </section>
           )}
           {layer.strokes?.length > 0 && (
             <section>
               <h4 style={{ color: c.muted }}>Stroke{layer.strokeWeight ? ` · ${layer.strokeWeight}px` : ""}</h4>
-              <ul>{layer.strokes.map((paint, index) => <PaintRow key={index} c={c} paint={paint} />)}</ul>
+              <ul>{layer.strokes.map((paint, index) => <PaintRow key={index} c={c} paint={paint} where="stroke" />)}</ul>
             </section>
           )}
           {!layer.fills?.length && !layer.strokes?.length && !layer.text && <p style={{ color: c.muted }}>No fills or strokes on this layer.</p>}

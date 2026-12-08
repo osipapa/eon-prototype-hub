@@ -38,7 +38,8 @@ export const CHANGELOG = [
         label: "Design",
         items: [
           "Design tokens in Eon Design pages show as token chips, with the token's color beside color tokens. Click one to copy it.",
-          "Every color value in the Color and Elevation tables shows its swatch next to it.",
+          "Every color value in Eon Design tables shows its swatch next to it, including Safari tokens written as color.text, color/…/default, or var(--…).",
+          "Inspect names a bound Figma color by its Safari token, such as color.text.subtle.",
         ],
       },
       {

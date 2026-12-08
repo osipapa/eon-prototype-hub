@@ -16,6 +16,7 @@ const frameLayers = (bg, fg, height, tokens) => ({
     { id: "1:3", name: "Summary card", type: "FRAME", depth: 1, x: 80, y: 220, w: 500, h: 440, radius: 24, fills: [solid(fg, { opacity: 0.25, ...tokens.card })], strokes: [solid("#C9CED6", { opacity: 0.15 })], strokeWeight: 1 },
     { id: "1:4", name: "Promo card", type: "FRAME", depth: 1, x: 620, y: 220, w: 500, h: 200, radius: 24, fills: [solid(fg, { opacity: 0.25 })] },
     { id: "1:5", name: "Title", type: "TEXT", depth: 1, x: 420, y: 495, w: 360, h: 86, fills: [solid(fg, tokens.title)], text: { font: "DM Sans", size: 72, weight: 700, lineHeight: 86, style: tokens.titleStyle || null } },
+    { id: "1:6", name: "Subtitle", type: "TEXT", depth: 1, x: 640, y: 250, w: 300, h: 40, fills: [solid("#FBFBFA", { opacity: 0.64, bound: true })], text: { font: "Funnel Sans", size: 16, weight: 400, lineHeight: 22, style: "Safari/body/regular" } },
   ],
 });
 function makePreviewComparisonStore() {

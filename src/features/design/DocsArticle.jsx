@@ -1,14 +1,16 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Check, Copy, Link2 } from "lucide-react";
 import { headings, parseRef } from "@kb/okf.js";
 import { copyText } from "@/lib/uiState";
 import GuideBlock from "./GuideBlocks";
-import { ColorValue, TokenChip, isColorValue, isToken } from "./TokenChip";
+import { onTokensChange } from "@/lib/tokenRegistry";
+import { ColorValue, Swatch, TokenChip, isColorValue, isToken, rehypeTokenRows, richCellText } from "./TokenChip";
 import TokenTable from "./TokenTable";
 
 const SAFE_URL = /^(kb:|#|https?:|mailto:|\/)/i;
+const REHYPE = [rehypeTokenRows];
 const BLOCK_CLASS = /^language-(tokens|eon):([a-z0-9-]+)$/;
 
 export function sectionLink(slug, id) {
@@ -37,6 +39,9 @@ const textOf = (node) => (node?.type === "text" ? node.value : (node?.children ?
 /* One knowledge base page body: GitHub-flavored markdown, with token tables,
    interactive blocks, kb: links between pages, and linkable headings. */
 export default function DocsArticle({ entry, c, onOpenRef, onOpenRoute, onOpenPrompts }) {
+  // Token colors come partly from other pages, so redraw when they arrive.
+  const [, setTokenVersion] = useState(0);
+  useEffect(() => onTokensChange(() => setTokenVersion((value) => value + 1)), []);
   const idByLine = useMemo(() => new Map(headings(entry.body_md).map((h) => [h.line, h.id])), [entry.body_md]);
 
   const Heading = (Tag) => function DocsHeading({ node, children }) {
@@ -87,14 +92,25 @@ export default function DocsArticle({ entry, c, onOpenRef, onOpenRoute, onOpenPr
     },
     table: ({ children }) => <div className="eon-token-table-wrap" style={{ borderColor: c.border }}><table className="eon-token-table">{children}</table></div>,
     th: ({ children, style }) => <th style={{ ...style, borderColor: c.border }}>{children}</th>,
-    td: ({ children, style }) => <td style={{ ...style, borderColor: c.border, color: c.secondary }}>{children}</td>,
+    td: ({ node, children, style, ...rest }) => {
+      // Plain-text cells: tokens become chips and hex values get swatches; a
+      // Light / Dark cell in a token's row shows that token's color.
+      let content = children;
+      if (node?.children?.every((child) => child.type === "text")) {
+        const text = node.children.map((child) => child.value).join("");
+        const rich = richCellText(text, c);
+        if (rich) content = rich;
+        else if (rest["data-swatch"]) content = <span className="eon-color-value is-text"><Swatch value={rest["data-swatch"]} c={c} size="md" /><span>{text}</span></span>;
+      }
+      return <td style={{ ...style, borderColor: c.border, color: c.secondary }}>{content}</td>;
+    },
     blockquote: ({ children }) => <blockquote style={{ borderColor: c.brand, background: c.panel }}>{children}</blockquote>,
     hr: () => <hr style={{ borderColor: c.border }} />,
   };
 
   return (
     <div className="eon-docs-body" style={{ "--docs-secondary": c.secondary, "--docs-text": c.text }}>
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components} urlTransform={(url) => (SAFE_URL.test(url) ? url : "")}>
+      <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={REHYPE} components={components} urlTransform={(url) => (SAFE_URL.test(url) ? url : "")}>
         {entry.body_md}
       </ReactMarkdown>
     </div>

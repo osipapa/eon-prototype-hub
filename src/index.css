@@ -2201,3 +2201,6 @@ button.eon-save-state { cursor: pointer; }
   .eon-prompt-breadcrumbs .eon-docs-crumb { display: none; }
 }
 .eon-docs-body :is(p, li) > .eon-docs-inline-code { white-space: nowrap; }
+.eon-ba-sources { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.eon-ba-token { display: inline-flex; max-width: 100%; align-items: center; gap: 5px; padding: 2px 8px; border-radius: var(--radius-pill); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; overflow-wrap: anywhere; }
+.eon-ba-token-mode { font-family: var(--font-sans, inherit); font-size: 10px; }

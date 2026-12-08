@@ -6,6 +6,7 @@ import HubSidebarFooter from "@/components/HubSidebarFooter";
 import SidebarResizeHandle, { useResizableSidebar } from "@/components/SidebarResizeHandle";
 import { HUB } from "@/features/hub/prototypes";
 import { useSystemTheme } from "@/lib/systemTheme";
+import { learnTokensFromMarkdown } from "@/lib/tokenRegistry";
 import { zipFiles } from "@/lib/zip";
 import { headings, okfBundle, parseRef, sortEntries } from "@kb/okf.js";
 import DocsArticle from "./DocsArticle";
@@ -54,6 +55,8 @@ export default function DesignGuide({
   const changelog = useHubChangelog();
   const sidebarResize = useResizableSidebar("eon-sidebar-width");
   const entries = kb.entries;
+  // Token tables on any page teach the hub those tokens' colors.
+  useEffect(() => { entries.forEach((item) => learnTokensFromMarkdown(item.body_md)); }, [entries]);
   const firstPublished = sortEntries(entries).find((item) => item.status !== "draft");
   const entry = entries.find((item) => item.slug === activeSlug) || entries.find((item) => item.slug === DEFAULT_DESIGN_PAGE) || firstPublished;
   const toc = useMemo(() => headings(entry?.body_md), [entry?.body_md]);
