@@ -3,6 +3,7 @@ import ReactDOM from "react-dom/client";
 import App from "./App";
 import { AuthProvider } from "./lib/auth";
 import EonAccentDefs from "./components/EonAccentDefs";
+import { captureFigmaReturn } from "./lib/figmaConnect";
 import "./index.css";
 
 // Dev-only preview routes. The DEV check sits on each import so the production
@@ -27,7 +28,8 @@ const isConsentPreview = import.meta.env.DEV && previewParams.has("consent-previ
 const isAdminPreview = import.meta.env.DEV && previewParams.has("admin-preview");
 const isAnimationsPreview = import.meta.env.DEV && previewParams.has("animations-preview");
 
-ReactDOM.createRoot(document.getElementById("root")).render(
+// Back from Figma's consent screen in a popup: hand over and close.
+if (!captureFigmaReturn()) ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <EonAccentDefs />
     {isAnimationsPreview ? (

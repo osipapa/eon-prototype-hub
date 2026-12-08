@@ -486,25 +486,50 @@ export function subscribeKb(cb) {
 /* Comparisons (before/after) ------------------------------------------------*/
 // Each side is { kind: "figma" | "image", url }. Screenshots live in the media
 // bucket under comparisons/, so they never show up in the media library.
+// Every column but the layer data, which is fetched only to inspect.
+const BASE_COMPARISON_COLUMNS = "id,team_id,title,before_kind,before_url,after_kind,after_url,notes,created_by,created_at,updated_at";
+const COMPARISON_COLUMNS = `${BASE_COMPARISON_COLUMNS},before_render,after_render`;
+const RENDER_FIELDS = ["before_render", "after_render", "before_layers", "after_layers"];
+// Until supabase/migrations/20261209_figma_connections.sql runs, the render
+// columns don't exist (42703 / PGRST204): carry on without them.
+let hasRenderColumns = true;
+const missingColumn = (error) => ["42703", "PGRST204"].includes(error?.code);
+const withoutRenders = (row) => Object.fromEntries(Object.entries(row).filter(([key]) => !RENDER_FIELDS.includes(key)));
+async function comparisonQuery(run) {
+  const result = await run(hasRenderColumns ? COMPARISON_COLUMNS : BASE_COMPARISON_COLUMNS, hasRenderColumns);
+  if (!result.error || !hasRenderColumns || !missingColumn(result.error)) return result;
+  hasRenderColumns = false;
+  return run(BASE_COMPARISON_COLUMNS, false);
+}
+
 export async function listComparisons() {
-  const { data, error } = await supabase
-    .from("comparisons").select("*").order("updated_at", { ascending: false });
+  const { data, error } = await comparisonQuery((columns) => supabase
+    .from("comparisons").select(columns).order("updated_at", { ascending: false }));
   if (error) throw error;
   return data;
 }
 
 export async function createComparison(comparison) {
-  const { data, error } = await supabase.from("comparisons").insert(comparison).select().single();
+  const { data, error } = await comparisonQuery((columns, renders) => supabase
+    .from("comparisons").insert(renders ? comparison : withoutRenders(comparison)).select(columns).single());
   if (error) throw error;
   return data;
 }
 
 export async function updateComparison(id, patch) {
-  const { data, error } = await supabase
-    .from("comparisons").update({ ...patch, updated_at: new Date().toISOString() })
-    .eq("id", id).select().single();
+  const { data, error } = await comparisonQuery((columns, renders) => supabase
+    .from("comparisons").update({ ...(renders ? patch : withoutRenders(patch)), updated_at: new Date().toISOString() })
+    .eq("id", id).select(columns).single());
   if (error) throw error;
   return data;
+}
+
+// The layers of one side ("before" | "after"), for the inspector.
+export async function getComparisonLayers(id, side) {
+  const column = side === "after" ? "after_layers" : "before_layers";
+  const { data, error } = await supabase.from("comparisons").select(column).eq("id", id).single();
+  if (error) throw error;
+  return data?.[column] || null;
 }
 
 export async function deleteComparison(id) {
@@ -541,4 +566,18 @@ export async function removeComparisonFile(url) {
   const path = decodeURI(url.slice(base.length).split(/[?#]/)[0]);
   const { error } = await supabase.storage.from("media").remove([path]);
   if (error) throw error;
+}
+
+/* Figma (each person's own connection) --------------------------------------*/
+// Actions: status, start (→ consent URL), complete (code + state), disconnect,
+// render (a frame link → its image at real size, plus its layers).
+export async function figmaRequest(action, fields = {}) {
+  const { data, error } = await supabase.functions.invoke("figma", { body: { action, ...fields } });
+  if (error) {
+    const detail = await error.context?.json?.().catch(() => null);
+    // The function isn't deployed yet.
+    if (error.context?.status === 404 && !detail?.error) throw new Error("Figma isn't set up for the hub yet.");
+    throw new Error(detail?.error || error.message);
+  }
+  return data;
 }

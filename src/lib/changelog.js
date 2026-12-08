@@ -20,15 +20,18 @@ export const GROUP_ORDER = ["New", "Design", "Behavior", "Under the hood", "Fixe
 export const CHANGELOG = [
   {
     date: "2026-12-08",
-    title: "Compare before and after",
+    title: "Compare before and after, and inspect Figma colors",
     image: "changelog/2026-12-08-comparison-view.png",
-    imageAlt: "A before and after comparison with the divider dragged across.",
+    imageAlt: "Inspecting the After side's header: its fill, opacity, and Brand/Bold style.",
     groups: [
       {
         label: "New",
         items: [
           "A Comparison tab next to Prototypes and Media puts two designs under a divider you drag to compare.",
           "Each side is a Figma frame link or an uploaded screenshot. Comparisons are shared with the team.",
+          "The sidebar lists every comparison, newest first.",
+          "Connect Figma to line frames up at their real size, then Inspect any layer for its colors, styles, and component.",
+          "Inspect flags colors that don't use a style or variable.",
         ],
       },
       {

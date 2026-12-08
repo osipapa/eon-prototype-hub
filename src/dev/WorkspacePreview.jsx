@@ -4,22 +4,41 @@ import PrototypeWorkspace from "../features/hub/PrototypeWorkspace";
 import FirstRunTutorial from "../features/onboarding/FirstRunTutorial";
 import { tagsClaude } from "../../supabase/functions/_shared/mention.js";
 
-// Comparisons live only in memory here, seeded with one before/after pair.
-const shot = (bg, fg, label) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760"><rect width="1200" height="760" fill="${bg}"/><rect x="80" y="80" width="1040" height="90" rx="20" fill="${fg}" opacity=".35"/><rect x="80" y="220" width="500" height="440" rx="24" fill="${fg}" opacity=".25"/><rect x="620" y="220" width="500" height="200" rx="24" fill="${fg}" opacity=".25"/><text x="600" y="560" font-family="sans-serif" font-size="72" font-weight="700" fill="${fg}" text-anchor="middle">${label}</text></svg>`)}`;
+// Comparisons live only in memory here, seeded with one before/after pair of
+// "Figma frames" (rendered images plus layers), so Inspect has data to show.
+const shot = (bg, fg, label, height = 760) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="${height}"><rect width="1200" height="${height}" fill="${bg}"/><rect x="80" y="80" width="1040" height="90" rx="20" fill="${fg}" opacity=".35"/><rect x="80" y="220" width="500" height="440" rx="24" fill="${fg}" opacity=".25"/><rect x="620" y="220" width="500" height="200" rx="24" fill="${fg}" opacity=".25"/><text x="600" y="560" font-family="sans-serif" font-size="72" font-weight="700" fill="${fg}" text-anchor="middle">${label}</text></svg>`)}`;
+const solid = (hex, extra = {}) => ({ type: "solid", hex, opacity: 1, bound: false, style: null, ...extra });
+const frameLayers = (bg, fg, height, tokens) => ({
+  width: 1200, height, truncated: false,
+  layers: [
+    { id: "1:1", name: "Checkout", type: "FRAME", depth: 0, x: 0, y: 0, w: 1200, h: height, fills: [solid(bg, tokens.bg)] },
+    { id: "1:2", name: "Header", type: "INSTANCE", component: "Header / Size=Large", depth: 1, x: 80, y: 80, w: 1040, h: 90, radius: 20, fills: [solid(fg, { opacity: 0.35, ...tokens.header })] },
+    { id: "1:3", name: "Summary card", type: "FRAME", depth: 1, x: 80, y: 220, w: 500, h: 440, radius: 24, fills: [solid(fg, { opacity: 0.25, ...tokens.card })], strokes: [solid("#C9CED6", { opacity: 0.15 })], strokeWeight: 1 },
+    { id: "1:4", name: "Promo card", type: "FRAME", depth: 1, x: 620, y: 220, w: 500, h: 200, radius: 24, fills: [solid(fg, { opacity: 0.25 })] },
+    { id: "1:5", name: "Title", type: "TEXT", depth: 1, x: 420, y: 495, w: 360, h: 86, fills: [solid(fg, tokens.title)], text: { font: "DM Sans", size: 72, weight: 700, lineHeight: 86, style: tokens.titleStyle || null } },
+  ],
+});
 function makePreviewComparisonStore() {
   const listeners = new Set();
   const now = new Date().toISOString();
+  const figmaRender = (image, height) => ({ kind: "figma", image, width: 1200, height, scale: 2, name: "Checkout", node_id: "1:1", file_key: "preview", fetched_at: now });
+  const beforeImage = shot("#E1E3E6", "#0B0D10", "Before");
+  const afterImage = shot("#F5D2EC", "#A30FB8", "After", 900);
   let rows = [{
     id: "cmp-1", team_id: "preview-team", title: "Checkout header refresh",
-    before_kind: "image", before_url: shot("#E1E3E6", "#0B0D10", "Before"),
-    after_kind: "image", after_url: shot("#F5D2EC", "#A30FB8", "After"),
+    before_kind: "figma", before_url: "https://www.figma.com/design/preview/Checkout?node-id=1-1",
+    after_kind: "figma", after_url: "https://www.figma.com/design/preview/Checkout?node-id=2-1",
+    before_render: figmaRender(beforeImage, 760), after_render: figmaRender(afterImage, 900),
+    before_layers: frameLayers("#E1E3E6", "#0B0D10", 760, { bg: { style: "Surface/Sunken" }, header: { style: "Neutral/Bold" }, title: { style: "Text/Default" }, titleStyle: "Display/Large" }),
+    after_layers: frameLayers("#F5D2EC", "#A30FB8", 900, { bg: { bound: true }, header: { style: "Brand/Bold" }, card: { bound: true }, title: {} }),
     notes: "Bigger title\nPrimary button moved up", created_by: "preview-user", created_at: now, updated_at: now,
   }];
   const emit = () => listeners.forEach((cb) => cb());
+  const visible = ({ before_layers, after_layers, ...row }) => row; // eslint-disable-line no-unused-vars
   return {
-    list: async () => [...rows].sort((a, b) => b.updated_at.localeCompare(a.updated_at)),
-    create: async (row) => { const item = { ...row, id: `cmp-${Date.now()}`, created_at: new Date().toISOString(), updated_at: new Date().toISOString() }; rows = [item, ...rows]; emit(); return item; },
-    update: async (id, patch) => { rows = rows.map((row) => (row.id === id ? { ...row, ...patch, updated_at: new Date().toISOString() } : row)); emit(); return rows.find((row) => row.id === id); },
+    list: async () => [...rows].sort((a, b) => b.updated_at.localeCompare(a.updated_at)).map(visible),
+    create: async (row) => { const item = { ...row, id: `cmp-${Date.now()}`, created_at: new Date().toISOString(), updated_at: new Date().toISOString() }; rows = [item, ...rows]; emit(); return visible(item); },
+    update: async (id, patch) => { rows = rows.map((row) => (row.id === id ? { ...row, ...patch, updated_at: new Date().toISOString() } : row)); emit(); return visible(rows.find((row) => row.id === id)); },
     remove: async (id) => { rows = rows.filter((row) => row.id !== id); emit(); },
     subscribe: (cb) => { listeners.add(cb); return () => listeners.delete(cb); },
     uploadImage: async (file) => new Promise((resolve, reject) => {
@@ -29,6 +48,14 @@ function makePreviewComparisonStore() {
       reader.readAsDataURL(file);
     }),
     removeFile: async () => {},
+    layers: async (id, side) => rows.find((row) => row.id === id)?.[`${side}_layers`] || null,
+    // Stands in for the figma function: already connected, and any frame link
+    // "renders" as the sample frame.
+    figma: async (action) => {
+      if (action === "status") return { configured: true, connected: true, handle: "Mate" };
+      if (action === "render") return { render: figmaRender(shot("#DDE7F7", "#1D4ED8", "Figma"), 760), layers: frameLayers("#DDE7F7", "#1D4ED8", 760, { header: { style: "Info/Bold" } }) };
+      throw new Error("Connecting Figma isn't available in the preview.");
+    },
   };
 }
 const previewComparisonStore = makePreviewComparisonStore();

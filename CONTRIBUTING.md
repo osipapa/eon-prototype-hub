@@ -108,6 +108,32 @@ that function can read. The original task (`CLAUDE_ROUTINE_ID` / `CLAUDE_ROUTINE
 only for its owner, `CLAUDE_ROUTINE_OWNER` (a profile id), or for admins until that is set.
 It never runs for members.
 
+## Connect Figma (Comparison → Inspect)
+
+Each person connects their own Figma account from the Comparison view, so the hub
+reads files with their own Figma permissions. `supabase/functions/figma` keeps their
+tokens sealed (AES-GCM, key `FIGMA_TOKEN_KEY`, bound to the person) in
+`figma_connections`, a table only that function can read. With a connection, a frame
+link is rendered at its real size (so both sides share a scale) and its layers are
+saved for Inspect: fills, strokes, and text with their style names, the component,
+and a flag on colors that use no style or variable. Variable names need Figma's
+Enterprise plan; on other plans Inspect shows "Variable" for a bound color.
+
+One-time setup (an admin):
+
+1. Run `supabase/migrations/20261209_figma_connections.sql` in the SQL editor.
+2. At https://www.figma.com/developers/apps create an app associated with the Eon team.
+   Redirect URL: `https://<project-ref>.supabase.co/functions/v1/figma`. Scopes:
+   `current_user:read`, `file_content:read`. Publish it as a **private** app (no
+   Figma review).
+3. Set the function's secrets: `FIGMA_CLIENT_ID`, `FIGMA_CLIENT_SECRET`, and
+   `FIGMA_TOKEN_KEY` (`openssl rand -base64 32`). Optional `HUB_ORIGINS`: the hub's
+   origins, comma-separated (default `https://osipapa.github.io,http://localhost:5173`).
+4. Deploy with JWT verification off (Figma's redirect has no hub session; the function
+   checks it on every POST): `npx supabase functions deploy figma --no-verify-jwt`.
+
+Until then the Comparison view works as before, without Connect Figma.
+
 ## Guardrails
 
 - Only the **public anon key** belongs in the client. Never add the Supabase
