@@ -12,6 +12,7 @@ import { HubChangelogDialog, useHubChangelog } from "@/components/HubChangelog";
 import HubSidebarFooter from "@/components/HubSidebarFooter";
 import LiquidSegmentedControl from "@/components/LiquidSegmentedControl";
 import AssetsList, { assetsSummary } from "./AssetsPanel";
+import ComparisonView from "./ComparisonView";
 import { extractAnimations } from "./animations";
 import { stageDevice } from "./DeviceStage";
 import ProfileIcon from "@/components/ProfileIcon";
@@ -139,7 +140,7 @@ export default function PrototypeWorkspace({
   projects, assets = {}, comments = [], activity = [], coViewers = [],
   toasts = [], onDismissToast, isAdmin, profile, userEmail,
   activeId, onSelectStory,
-  onPatchProject, onPublishHtml, onFetchHtml, onNeedHtml, onSetAsset, onDeleteAsset, onNewProject, onDeleteProject, onReorder, initialView = "stories",
+  onPatchProject, onPublishHtml, onFetchHtml, onNeedHtml, onSetAsset, onDeleteAsset, onNewProject, onDeleteProject, onReorder, initialView = "stories", comparisonStore,
   onCreateComment, onResolveComment, onEditComment, onDeleteComment, onToggleReaction, claudeRuns, onAskClaude, onOpenDesign, onOpenPrompts, onOpenTracking, onOpenAdmin, onSignOut,
   saveState = "idle", onRetrySave, loadError, onRetryLoad,
   mirrorTransport = "supabase", loadLinearIssue = fetchLinearIssue,
@@ -1659,6 +1660,8 @@ export default function PrototypeWorkspace({
 
         {view === "media" ? (
           <div className="eon-media-scroll"><MediaManager c={c} assets={assets} onSetAsset={onSetAsset} onDeleteAsset={onDeleteAsset} /></div>
+        ) : view === "compare" ? (
+          <div className="eon-media-scroll"><ComparisonView c={c} profile={profile} isAdmin={isAdmin} store={comparisonStore} /></div>
         ) : (
           <div ref={compareRef} className={`eon-compare${splitDragging ? " is-dragging" : ""}`}>
             {paneViews.map((pane) => {
@@ -1974,6 +1977,7 @@ function WorkspaceSidebar({
           <TabsList variant="line" className="eon-tabs" aria-label="Prototype library view" style={tabsStyle(c)}>
             <TabsTrigger variant="line" value="stories">Prototypes</TabsTrigger>
             <TabsTrigger variant="line" value="media">Media</TabsTrigger>
+            <TabsTrigger variant="line" value="compare">Comparison</TabsTrigger>
           </TabsList>
         </Tabs>
         {view === "stories" && (
@@ -2163,7 +2167,13 @@ function WorkspaceSidebar({
             })}
           </div>
           ))}
-        </> : (
+        </> : view === "compare" ? (
+          <div className="eon-sidebar-mode-info" style={{ color: c.muted }}>
+            <span className="eon-sidebar-mode-icon eon-accent-icon" style={{ background: c.active, color: c.brand }}><Columns2 size={18} /></span>
+            <strong style={{ color: c.text }}>Before and after</strong>
+            <span>Put two designs side by side and drag the handle to compare. Shared with the team.</span>
+          </div>
+        ) : (
           <div className="eon-sidebar-mode-info" style={{ color: c.muted }}>
             <span className="eon-sidebar-mode-icon eon-accent-icon" style={{ background: c.active, color: c.brand }}><Upload size={18} /></span>
             <strong style={{ color: c.text }}>Shared media</strong>
@@ -2258,7 +2268,7 @@ function WorkspaceToolbar({
           </button>
         )}
         <div data-tutorial="prototype-title" className="eon-toolbar-title">
-          <span>{view === "media" ? "Shared media" : story.title}</span>
+          <span>{view === "media" ? "Shared media" : view === "compare" ? "Before and after" : story.title}</span>
           {view === "stories" && (
             <button
               data-tutorial="review-status"

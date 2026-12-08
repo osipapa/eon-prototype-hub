@@ -482,3 +482,63 @@ export function subscribeKb(cb) {
     .subscribe();
   return () => supabase.removeChannel(ch);
 }
+
+/* Comparisons (before/after) ------------------------------------------------*/
+// Each side is { kind: "figma" | "image", url }. Screenshots live in the media
+// bucket under comparisons/, so they never show up in the media library.
+export async function listComparisons() {
+  const { data, error } = await supabase
+    .from("comparisons").select("*").order("updated_at", { ascending: false });
+  if (error) throw error;
+  return data;
+}
+
+export async function createComparison(comparison) {
+  const { data, error } = await supabase.from("comparisons").insert(comparison).select().single();
+  if (error) throw error;
+  return data;
+}
+
+export async function updateComparison(id, patch) {
+  const { data, error } = await supabase
+    .from("comparisons").update({ ...patch, updated_at: new Date().toISOString() })
+    .eq("id", id).select().single();
+  if (error) throw error;
+  return data;
+}
+
+export async function deleteComparison(id) {
+  const { error } = await supabase.from("comparisons").delete().eq("id", id);
+  if (error) throw error;
+}
+
+export function subscribeComparisons(cb) {
+  const ch = supabase
+    .channel("comparisons-changes")
+    .on("postgres_changes", { event: "*", schema: "public", table: "comparisons" }, cb)
+    .subscribe();
+  return () => supabase.removeChannel(ch);
+}
+
+const COMPARISON_FOLDER = "comparisons/";
+
+export async function uploadComparisonImage(file) {
+  if (!MEDIA_IMAGE_TYPES.includes(file?.type)) throw new Error("Use an image (PNG, JPG, GIF, WebP, SVG, AVIF).");
+  if (file.size > MAX_MEDIA_BYTES) throw new Error("Images need to be under 10 MB.");
+  const safeName = (file.name || "screenshot.png").replace(/[^\w.-]+/g, "-");
+  const path = `${COMPARISON_FOLDER}${crypto.randomUUID()}-${safeName}`;
+  const { error } = await supabase.storage
+    .from("media").upload(path, file, { contentType: file.type, cacheControl: "31536000" });
+  if (error) throw error;
+  const { data } = supabase.storage.from("media").getPublicUrl(path);
+  return data.publicUrl;
+}
+
+// Remove a comparison screenshot we uploaded. Anything else is ignored.
+export async function removeComparisonFile(url) {
+  const base = supabase.storage.from("media").getPublicUrl("").data.publicUrl;
+  if (typeof url !== "string" || !url.startsWith(base + COMPARISON_FOLDER)) return;
+  const path = decodeURI(url.slice(base.length).split(/[?#]/)[0]);
+  const { error } = await supabase.storage.from("media").remove([path]);
+  if (error) throw error;
+}

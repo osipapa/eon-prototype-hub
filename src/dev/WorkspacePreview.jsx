@@ -4,6 +4,35 @@ import PrototypeWorkspace from "../features/hub/PrototypeWorkspace";
 import FirstRunTutorial from "../features/onboarding/FirstRunTutorial";
 import { tagsClaude } from "../../supabase/functions/_shared/mention.js";
 
+// Comparisons live only in memory here, seeded with one before/after pair.
+const shot = (bg, fg, label) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760"><rect width="1200" height="760" fill="${bg}"/><rect x="80" y="80" width="1040" height="90" rx="20" fill="${fg}" opacity=".35"/><rect x="80" y="220" width="500" height="440" rx="24" fill="${fg}" opacity=".25"/><rect x="620" y="220" width="500" height="200" rx="24" fill="${fg}" opacity=".25"/><text x="600" y="560" font-family="sans-serif" font-size="72" font-weight="700" fill="${fg}" text-anchor="middle">${label}</text></svg>`)}`;
+function makePreviewComparisonStore() {
+  const listeners = new Set();
+  const now = new Date().toISOString();
+  let rows = [{
+    id: "cmp-1", team_id: "preview-team", title: "Checkout header refresh",
+    before_kind: "image", before_url: shot("#E1E3E6", "#0B0D10", "Before"),
+    after_kind: "image", after_url: shot("#F5D2EC", "#A30FB8", "After"),
+    notes: "Bigger title\nPrimary button moved up", created_by: "preview-user", created_at: now, updated_at: now,
+  }];
+  const emit = () => listeners.forEach((cb) => cb());
+  return {
+    list: async () => [...rows].sort((a, b) => b.updated_at.localeCompare(a.updated_at)),
+    create: async (row) => { const item = { ...row, id: `cmp-${Date.now()}`, created_at: new Date().toISOString(), updated_at: new Date().toISOString() }; rows = [item, ...rows]; emit(); return item; },
+    update: async (id, patch) => { rows = rows.map((row) => (row.id === id ? { ...row, ...patch, updated_at: new Date().toISOString() } : row)); emit(); return rows.find((row) => row.id === id); },
+    remove: async (id) => { rows = rows.filter((row) => row.id !== id); emit(); },
+    subscribe: (cb) => { listeners.add(cb); return () => listeners.delete(cb); },
+    uploadImage: async (file) => new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(new Error("That image couldn't be read."));
+      reader.readAsDataURL(file);
+    }),
+    removeFile: async () => {},
+  };
+}
+const previewComparisonStore = makePreviewComparisonStore();
+
 // A small clickable flow, so the preview can exercise interaction mirroring.
 export const CHECKOUT_DEMO = `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>
 body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#0b0b0c;color:#fafafa}
@@ -337,7 +366,7 @@ export default function WorkspacePreview() {
         toasts={toasts}
         onDismissToast={(toastId) => setToasts((items) => items.filter((item) => item.toastId !== toastId))}
         isAdmin
-        profile={{ id: "preview-user", full_name: "Mate", role: "admin" }}
+        profile={{ id: "preview-user", team_id: "preview-team", full_name: "Mate", role: "admin" }}
         userEmail="mate@example.com"
         activeId={activeId}
         onSelectStory={(project) => setActiveId(project?.id)}
@@ -352,7 +381,8 @@ export default function WorkspacePreview() {
         })}
         onNewProject={async () => {}}
         onDeleteProject={(id) => setProjects((items) => items.filter((item) => item.id !== id))}
-        initialView={tutorialParams.has("media") ? "media" : "stories"}
+        initialView={tutorialParams.has("media") ? "media" : tutorialParams.has("compare") ? "compare" : "stories"}
+        comparisonStore={previewComparisonStore}
         onReorder={(orderedIds, groupById = {}) => setProjects((items) => orderedIds.map((id, index) => {
           const item = items.find((project) => project.id === id);
           return { ...item, sort_order: index, group_name: groupById[id] ?? item.group_name };
