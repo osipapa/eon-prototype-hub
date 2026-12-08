@@ -6,6 +6,7 @@ import { headings, parseRef } from "@kb/okf.js";
 import { copyText } from "@/lib/uiState";
 import GuideBlock from "./GuideBlocks";
 import { onTokensChange } from "@/lib/tokenRegistry";
+import { ColorTable } from "./ColorTables";
 import { ColorValue, Swatch, TokenChip, isColorValue, isToken, rehypeTokenRows, richCellText } from "./TokenChip";
 import TokenTable from "./TokenTable";
 
@@ -90,7 +91,8 @@ export default function DocsArticle({ entry, c, onOpenRef, onOpenRoute, onOpenPr
       if (isColorValue(text)) return <code className="eon-docs-inline-code" style={{ background: c.raised, color: c.text }}><ColorValue value={text} c={c} /></code>;
       return <code className="eon-docs-inline-code" style={{ background: c.raised, color: c.text }}>{children}</code>;
     },
-    table: ({ children }) => <div className="eon-token-table-wrap" style={{ borderColor: c.border }}><table className="eon-token-table">{children}</table></div>,
+    // Color scales and role tables draw as cards (ColorTable returns null otherwise).
+    table: ({ node, children }) => ColorTable({ node, c }) || <div className="eon-token-table-wrap" style={{ borderColor: c.border }}><table className="eon-token-table">{children}</table></div>,
     th: ({ children, style }) => <th style={{ ...style, borderColor: c.border }}>{children}</th>,
     td: ({ node, children, style, ...rest }) => {
       // Plain-text cells: tokens become chips and hex values get swatches; a
