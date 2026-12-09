@@ -1382,8 +1382,9 @@ export default function PrototypeWorkspace({
 
   // Keyboard: ⌘K jumps anywhere; [ shows or hides the sidebar; on the canvas,
   // arrows step through states, 1–4 pick the device, G the grid, T the theme,
-  // F full view. Nothing fires while typing, under a dialog, or when a focused
-  // control uses the arrows.
+  // F full view, C the comment tool (Comments panel plus pin placement; C or Esc
+  // again cancels it). Nothing fires while typing, under a dialog, or when a
+  // focused control uses the arrows.
   const shortcutRef = useRef(null);
   shortcutRef.current = (event) => {
     if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === "k") {
@@ -1409,6 +1410,14 @@ export default function PrototypeWorkspace({
     else if (event.key === "g" || event.key === "G") setLayout((current) => (current === "grid" ? "single" : "grid"));
     else if (event.key === "t" || event.key === "T") setProtoTheme((current) => (current === "dark" ? "light" : "dark"));
     else if (event.key === "f" || event.key === "F") { if (focusMode) { setFocusMode(false); setPeek(null); } else openFull(); }
+    else if (event.key === "c" || event.key === "C") {
+      if (anchorMode) setAnchorMode(false);
+      else {
+        // A drawer would cover the prototype, so there C only starts the pin.
+        if (!breakpoints.inspectorDrawer || !canPlacePin) { setInspectorTab("comments"); setInspectorOpen(true); }
+        if (canPlacePin) setAnchorMode(true);
+      }
+    }
     else return;
     event.preventDefault();
   };

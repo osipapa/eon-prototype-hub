@@ -20,8 +20,16 @@ export const GROUP_ORDER = ["New", "Design", "Behavior", "Under the hood", "Fixe
 export const CHANGELOG = [
   {
     date: "2026-12-09",
-    title: "Claude replies in plain words",
+    title: "Press C to comment, and Claude replies in plain words",
+    image: "changelog/2026-12-09-comment-shortcut.png",
+    imageAlt: "C opens Comments and starts placing a pin on the prototype.",
     groups: [
+      {
+        label: "New",
+        items: [
+          "Press C to comment: it opens Comments and starts placing a pin. Press C or Esc again to cancel.",
+        ],
+      },
       {
         label: "Behavior",
         items: [
