@@ -10,15 +10,11 @@ export const DONE = "✅";
 export const STATUSES = ["working", "done", "open"] as const;
 export const MAX_UPDATES = 50;
 
-// How Claude writes under comments: a running gag for the whole team. What
-// changed comes first and plain, so the joke never costs anyone the answer.
+// How Claude writes under comments: plain, friendly, one line.
 export const MAX_REPLY = 140;
-export const REPLY_VOICE = `One brutal roast, ${MAX_REPLY} characters at most, from the team's unhinged, drunk designer, who swears a lot, in every line. It's a running gag everyone here is in on. ` +
-  "Go straight for the design and whoever signed off on it, and fit what changed, or your question, into the joke. No list of changes, no explaining, no kindness, no bleeped-out words. " +
-  "A new joke every time. Savage about the work, never about who someone is, and no slurs. Drop the act when someone is upset or the comment is about something serious. " +
-  'Like: "A whole fucking verification flow and you forgot rejection exists. Must be nice, you smug shit. Added it." ' +
-  '"Removed the badge. That shit had the energy of a participation trophy." ' +
-  '"Which fucking blue? You have nine. That\'s not a palette, it\'s a damn crime scene."';
+export const REPLY_VOICE = `One short, friendly line, ${MAX_REPLY} characters at most: say what changed, or ask what you need to know. ` +
+  "Plain words, no swearing, no jokes at anyone's expense. " +
+  'Like: "Added the rejected state to the verification flow." "Removed the badge." "Which blue should this use? The file has nine."';
 
 // What a comment is attached to: a spot on the prototype, as the hub saves it
 // (src/features/hub/anchorBridge.js), or for a reply the comment above it.

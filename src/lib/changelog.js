@@ -19,6 +19,18 @@ export const GROUP_ORDER = ["New", "Design", "Behavior", "Under the hood", "Fixe
 
 export const CHANGELOG = [
   {
+    date: "2026-12-09",
+    title: "Claude replies in plain words",
+    groups: [
+      {
+        label: "Behavior",
+        items: [
+          "Claude's replies under comments are short and friendly again: what changed, or a question. No more swearing.",
+        ],
+      },
+    ],
+  },
+  {
     date: "2026-12-08",
     title: "Compare before and after, and inspect Figma colors",
     image: "changelog/2026-12-08-comparison-view.png",
